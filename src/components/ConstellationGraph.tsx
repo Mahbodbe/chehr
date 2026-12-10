@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { AtlasEntity } from '../types/atlas';
+import { Focus, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import type { AtlasEntity, TraditionId } from '../types/atlas';
 import { RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 
 interface ConstellationGraphProps {
@@ -7,179 +8,395 @@ interface ConstellationGraphProps {
   onSelectEntity: (id: string) => void;
 }
 
-interface PositionedNode {
+type GraphMode = 'focus' | 'cluster';
+
+interface NodePos {
   entity: AtlasEntity;
   x: number;
   y: number;
-  primaryColor: string;
-  isMultiTradition: boolean;
+  color: string;
+  isMulti: boolean;
 }
 
-const WIDTH = 1120;
-const HEIGHT = 720;
-const CX = WIDTH / 2;
-const CY = HEIGHT / 2;
+const W = 1120;
+const H = 660;
+const CX = W / 2;
+const CY = H / 2;
 
 export function ConstellationGraph({
   entities,
   onSelectEntity,
 }: ConstellationGraphProps) {
+  const [mode, setMode] = useState<GraphMode>('focus');
+  const [focusId, setFocusId] = useState<string>(() =>
+    entities.find((e) => e.id === 'ahura-mazda')?.id ?? entities[0]?.id ?? ''
+  );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
 
-  const nodes = useMemo<PositionedNode[]>(() => {
-    // Place high-connectivity or multi-tradition hubs on the inner ring
-    const sorted = [...entities].sort(
-      (a, b) => b.relations.length + b.traditions.length - (a.relations.length + a.traditions.length)
-    );
-    const innerCount = Math.min(7, sorted.length);
-    const midCount = Math.min(13, Math.max(0, sorted.length - innerCount));
-    const inner = sorted.slice(0, innerCount);
-    const mid = sorted.slice(innerCount, innerCount + midCount);
-    const outer = sorted.slice(innerCount + midCount);
-
-    const placeRing = (list: AtlasEntity[], rx: number, ry: number, offsetAngle: number) =>
-      list.map((entity, idx) => {
-        const angle = offsetAngle + (idx / Math.max(list.length, 1)) * Math.PI * 2;
-        const primaryTrad = TRADITIONS[entity.traditions[0]];
-        return {
-          entity,
-          x: CX + Math.cos(angle) * rx,
-          y: CY + Math.sin(angle) * ry,
-          primaryColor: primaryTrad.hex,
-          isMultiTradition: entity.traditions.length > 1,
-        };
-      });
-
-    return [
-      ...placeRing(inner, 155, 110, -Math.PI / 2),
-      ...placeRing(mid, 325, 220, -Math.PI / 2 + 0.22),
-      ...placeRing(outer, 485, 315, -Math.PI / 2 + 0.12),
-    ];
+  const entityMap = useMemo(() => {
+    const m = new Map<string, AtlasEntity>();
+    for (const e of entities) m.set(e.id, e);
+    return m;
   }, [entities]);
 
-  const nodeMap = useMemo(() => {
-    const m = new Map<string, PositionedNode>();
-    for (const n of nodes) m.set(n.entity.id, n);
-    return m;
-  }, [nodes]);
-
-  const edges = useMemo(() => {
-    const seen = new Set<string>();
-    const list: {
-      key: string;
-      from: PositionedNode;
-      to: PositionedNode;
-      type: AtlasEntity['relations'][number]['type'];
-      note: string;
-    }[] = [];
-
-    for (const node of nodes) {
-      for (const rel of node.entity.relations) {
-        const target = nodeMap.get(rel.targetId);
-        if (!target) continue;
-        const pairKey = [node.entity.id, target.entity.id].sort().join('--');
-        if (seen.has(pairKey)) continue;
-        seen.add(pairKey);
-        list.push({
-          key: pairKey,
-          from: node,
-          to: target,
-          type: rel.type,
-          note: rel.note,
-        });
+  // Build bidirectional adjacency for clean Focus / Ego network
+  const adjacency = useMemo(() => {
+    const adj = new Map<
+      string,
+      { targetId: string; type: AtlasEntity['relations'][number]['type']; note: string }[]
+    >();
+    for (const e of entities) {
+      if (!adj.has(e.id)) adj.set(e.id, []);
+      for (const rel of e.relations) {
+        if (!entityMap.has(rel.targetId)) continue;
+        adj.get(e.id)!.push(rel);
+        if (!adj.has(rel.targetId)) adj.set(rel.targetId, []);
+        if (!adj.get(rel.targetId)!.some((r) => r.targetId === e.id)) {
+          adj.get(rel.targetId)!.push({
+            targetId: e.id,
+            type: rel.type,
+            note: rel.note,
+          });
+        }
       }
     }
-    return list;
-  }, [nodes, nodeMap]);
+    return adj;
+  }, [entities, entityMap]);
+
+  const effectiveFocusId = entityMap.has(focusId) ? focusId : (entities[0]?.id ?? '');
+
+  // Layout for Focus Mode (center node + 1-hop neighbors + 2-hop outer arc — ALWAYS crisp & readable!)
+  const focusLayout = useMemo(() => {
+    const center = entityMap.get(effectiveFocusId);
+    if (!center) return { nodes: [] as NodePos[], edges: [] as { key: string; from: NodePos; to: NodePos; type: AtlasEntity['relations'][number]['type'] }[] };
+
+    const directRels = adjacency.get(center.id) ?? [];
+    const hop1Ids = Array.from(new Set(directRels.map((r) => r.targetId))).slice(0, 14);
+
+    // Gather up to 16 second-hop nodes
+    const hop2Set = new Set<string>();
+    for (const h1 of hop1Ids) {
+      for (const r of adjacency.get(h1) ?? []) {
+        if (r.targetId !== center.id && !hop1Ids.includes(r.targetId)) {
+          hop2Set.add(r.targetId);
+          if (hop2Set.size >= 16) break;
+        }
+      }
+      if (hop2Set.size >= 16) break;
+    }
+    const hop2Ids = Array.from(hop2Set);
+
+    const nodes: NodePos[] = [
+      {
+        entity: center,
+        x: CX,
+        y: CY,
+        color: TRADITIONS[center.traditions[0]].hex,
+        isMulti: center.traditions.length > 1,
+      },
+    ];
+
+    hop1Ids.forEach((id, i) => {
+      const e = entityMap.get(id)!;
+      const angle = -Math.PI / 2 + (i / Math.max(hop1Ids.length, 1)) * Math.PI * 2;
+      nodes.push({
+        entity: e,
+        x: CX + Math.cos(angle) * 225,
+        y: CY + Math.sin(angle) * 165,
+        color: TRADITIONS[e.traditions[0]].hex,
+        isMulti: e.traditions.length > 1,
+      });
+    });
+
+    hop2Ids.forEach((id, i) => {
+      const e = entityMap.get(id)!;
+      const angle = -Math.PI / 2 + 0.18 + (i / Math.max(hop2Ids.length, 1)) * Math.PI * 2;
+      nodes.push({
+        entity: e,
+        x: CX + Math.cos(angle) * 440,
+        y: CY + Math.sin(angle) * 275,
+        color: TRADITIONS[e.traditions[0]].hex,
+        isMulti: e.traditions.length > 1,
+      });
+    });
+
+    const posMap = new Map(nodes.map((n) => [n.entity.id, n]));
+    const seen = new Set<string>();
+    const edges: { key: string; from: NodePos; to: NodePos; type: AtlasEntity['relations'][number]['type'] }[] = [];
+
+    for (const n of nodes) {
+      for (const r of adjacency.get(n.entity.id) ?? []) {
+        const t = posMap.get(r.targetId);
+        if (!t) continue;
+        const key = [n.entity.id, t.entity.id].sort().join('--');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        edges.push({ key, from: n, to: t, type: r.type });
+      }
+    }
+
+    return { nodes, edges };
+  }, [effectiveFocusId, entityMap, adjacency]);
+
+  // Layout for Clustered Mode (grouped cleanly by primary tradition into non-overlapping columns/clusters)
+  const clusterLayout = useMemo(() => {
+    const groups = new Map<TraditionId, AtlasEntity[]>();
+    for (const t of Object.keys(TRADITIONS) as TraditionId[]) groups.set(t, []);
+    for (const e of entities) {
+      groups.get(e.traditions[0])?.push(e);
+    }
+
+    const activeGroups = Array.from(groups.entries()).filter(([, list]) => list.length > 0);
+    const nodes: NodePos[] = [];
+    const clusterHeaders: { label: string; x: number; y: number; color: string; count: number }[] = [];
+
+    const cols = Math.min(3, Math.max(1, activeGroups.length));
+    const cellW = W / cols;
+    const rows = Math.ceil(activeGroups.length / cols);
+    const cellH = H / rows;
+
+    activeGroups.forEach(([tradId, list], gIdx) => {
+      const col = gIdx % cols;
+      const row = Math.floor(gIdx / cols);
+      const gx = col * cellW + cellW / 2;
+      const gy = row * cellH + cellH / 2 + 12;
+      const trad = TRADITIONS[tradId];
+
+      clusterHeaders.push({
+        label: trad.shortLabel,
+        x: gx,
+        y: row * cellH + 26,
+        color: trad.hex,
+        count: list.length,
+      });
+
+      const subCols = Math.ceil(Math.sqrt(list.length * 1.4));
+      const subRows = Math.ceil(list.length / subCols);
+      const padX = Math.min(68, (cellW - 44) / Math.max(subCols, 1));
+      const padY = Math.min(44, (cellH - 64) / Math.max(subRows, 1));
+
+      list.forEach((entity, idx) => {
+        const sc = idx % subCols;
+        const sr = Math.floor(idx / subCols);
+        const x = gx + (sc - (subCols - 1) / 2) * padX;
+        const y = gy + (sr - (subRows - 1) / 2) * padY;
+        nodes.push({
+          entity,
+          x,
+          y,
+          color: trad.hex,
+          isMulti: entity.traditions.length > 1,
+        });
+      });
+    });
+
+    const posMap = new Map(nodes.map((n) => [n.entity.id, n]));
+    const seen = new Set<string>();
+    const edges: { key: string; from: NodePos; to: NodePos; type: AtlasEntity['relations'][number]['type'] }[] = [];
+
+    for (const n of nodes) {
+      for (const r of adjacency.get(n.entity.id) ?? []) {
+        const t = posMap.get(r.targetId);
+        if (!t) continue;
+        const key = [n.entity.id, t.entity.id].sort().join('--');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        edges.push({ key, from: n, to: t, type: r.type });
+      }
+    }
+
+    return { nodes, edges, clusterHeaders };
+  }, [entities, adjacency]);
+
+  const activeNodes = mode === 'focus' ? focusLayout.nodes : clusterLayout.nodes;
+  const activeEdges = mode === 'focus' ? focusLayout.edges : clusterLayout.edges;
 
   const connectedIds = useMemo(() => {
     if (!hoveredId) return null;
     const set = new Set<string>([hoveredId]);
-    for (const e of edges) {
+    for (const e of activeEdges) {
       if (e.from.entity.id === hoveredId) set.add(e.to.entity.id);
       if (e.to.entity.id === hoveredId) set.add(e.from.entity.id);
     }
     return set;
-  }, [hoveredId, edges]);
+  }, [hoveredId, activeEdges]);
+
+  const viewW = W / zoom;
+  const viewH = H / zoom;
+  const viewX = (W - viewW) / 2;
+  const viewY = (H - viewH) / 2;
 
   return (
     <section className="graph-panel" aria-label="شبکه‌ی پیوندهای اساطیر و فلسفه">
       <div className="graph-toolbar">
         <div>
-          <strong style={{ fontSize: '0.95rem' }}>
-            نقشه‌ی پیوندها و تداخل سنت‌ها
+          <strong style={{ fontSize: '0.96rem' }}>
+            شبکه‌ی هوشمند پیوندها ({entities.length} جُستار)
           </strong>
           <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-            موس را روی هر گره ببرید تا پیوندهایش روشن شود؛ با کلیک روی هر گره، پرونده‌ی کاملش باز می‌شود.
+            {mode === 'focus'
+              ? 'روی هر گره کلیک کنید تا به مرکز شبکه بیاید؛ روی دکمه‌ی «باز کردن پرونده» یا گره‌ی مرکزی بزنید تا جُستارش باز شود.'
+              : 'نمای خوشه‌ایِ همه‌ی سنت‌ها: موس را روی هر گره ببرید تا پیوندهایش روشن شود؛ با کلیک روی گره وارد حالت تمرکز شوید.'}
           </div>
         </div>
-        <div className="graph-legend">
-          {Object.values(TRADITIONS).map((t) => (
-            <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <span className="trad-dot" style={{ backgroundColor: t.hex }} />
-              {t.shortLabel}
-            </span>
-          ))}
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span
-              style={{
-                width: 11,
-                height: 11,
-                borderRadius: '50%',
-                border: '1.5px dashed var(--accent-bronze)',
-                display: 'inline-block',
+
+        <div className="graph-controls">
+          <div className="view-tabs" role="group" aria-label="حالت گراف">
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={mode === 'focus'}
+              onClick={() => {
+                setMode('focus');
+                setZoom(1);
               }}
-            />
-            چندسنتی (تداخل فرهنگی)
-          </span>
+            >
+              <Focus size={14} />
+              حالت تمرکز (خلوت)
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={mode === 'cluster'}
+              onClick={() => setMode('cluster')}
+            >
+              <Maximize2 size={14} />
+              نمای خوشه‌ای کل شبکه
+            </button>
+          </div>
+
+          {mode === 'focus' && (
+            <select
+              className="graph-select"
+              value={effectiveFocusId}
+              onChange={(e) => setFocusId(e.target.value)}
+              aria-label="انتخاب جُستار مرکزی"
+            >
+              {entities.map((e) => (
+                <option key={e.id} value={e.id}>
+                  مرکز: {e.title}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <div style={{ display: 'inline-flex', gap: 4 }}>
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.25).toFixed(2)))}
+              title="بزرگ‌نمایی"
+            >
+              <ZoomIn size={16} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
+              title="کوچک‌نمایی"
+            >
+              <ZoomOut size={16} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={() => setZoom(1)}
+              title="بازنشانی زوم"
+            >
+              <RotateCcw size={15} />
+            </button>
+          </div>
         </div>
+      </div>
+
+      <div className="graph-legend" style={{ marginBottom: 12 }}>
+        {Object.values(TRADITIONS).map((t) => (
+          <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span className="trad-dot" style={{ backgroundColor: t.hex }} />
+            {t.shortLabel}
+          </span>
+        ))}
+        {mode === 'focus' && effectiveFocusId && (
+          <button
+            type="button"
+            className="btn"
+            style={{ padding: '4px 12px', fontSize: '0.78rem', marginInlineStart: 'auto' }}
+            onClick={() => onSelectEntity(effectiveFocusId)}
+          >
+            باز کردن پرونده‌ی «{entityMap.get(effectiveFocusId)?.title}»
+          </button>
+        )}
       </div>
 
       <div className="graph-svg-wrap">
         <svg
           className="graph-svg"
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
           role="img"
           aria-label="گراف تعاملی پیوندهای میان جُستارهای چِهر"
         >
-          {/* Decorative subtle orbital guides */}
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx={155}
-            ry={110}
-            fill="none"
-            stroke="var(--border-subtle)"
-            strokeDasharray="4 6"
-          />
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx={325}
-            ry={220}
-            fill="none"
-            stroke="var(--border-subtle)"
-            strokeDasharray="4 6"
-          />
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx={485}
-            ry={315}
-            fill="none"
-            stroke="var(--border-subtle)"
-            strokeDasharray="4 6"
-          />
+          {mode === 'focus' && (
+            <>
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx={225}
+                ry={165}
+                fill="none"
+                stroke="var(--border-subtle)"
+                strokeDasharray="4 6"
+              />
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx={440}
+                ry={275}
+                fill="none"
+                stroke="var(--border-subtle)"
+                strokeDasharray="4 6"
+              />
+            </>
+          )}
+
+          {mode === 'cluster' &&
+            clusterLayout.clusterHeaders.map((h) => (
+              <text
+                key={h.label}
+                x={h.x}
+                y={h.y}
+                textAnchor="middle"
+                fill={h.color}
+                fontSize="13"
+                fontWeight="700"
+              >
+                {h.label} ({h.count})
+              </text>
+            ))}
 
           {/* Edges */}
-          {edges.map((edge) => {
-            const isHighlighted =
-              !hoveredId ||
-              edge.from.entity.id === hoveredId ||
-              edge.to.entity.id === hoveredId;
+          {activeEdges.map((edge) => {
             const isDirect =
-              hoveredId !== null &&
-              (edge.from.entity.id === hoveredId || edge.to.entity.id === hoveredId);
+              (hoveredId !== null &&
+                (edge.from.entity.id === hoveredId || edge.to.entity.id === hoveredId)) ||
+              (mode === 'focus' &&
+                hoveredId === null &&
+                (edge.from.entity.id === effectiveFocusId ||
+                  edge.to.entity.id === effectiveFocusId));
+
+            const opacity =
+              mode === 'cluster'
+                ? isDirect
+                  ? 0.9
+                  : hoveredId
+                    ? 0.04
+                    : 0.14
+                : isDirect
+                  ? 0.85
+                  : hoveredId
+                    ? 0.08
+                    : 0.22;
+
             const mx = (edge.from.x + edge.to.x) / 2;
             const my = (edge.from.y + edge.to.y) / 2;
 
@@ -191,17 +408,17 @@ export function ConstellationGraph({
                   x2={edge.to.x}
                   y2={edge.to.y}
                   stroke={isDirect ? 'var(--accent-bronze)' : 'var(--border-strong)'}
-                  strokeWidth={isDirect ? 2.2 : 1.1}
-                  strokeOpacity={isHighlighted ? (isDirect ? 0.92 : 0.45) : 0.12}
+                  strokeWidth={isDirect ? 2 : 1}
+                  strokeOpacity={opacity}
                   strokeDasharray={edge.type === 'antagonist' ? '5 4' : undefined}
                 />
-                {isDirect && (
+                {isDirect && mode === 'focus' && (
                   <text
                     x={mx}
-                    y={my - 5}
+                    y={my - 4}
                     textAnchor="middle"
                     fill="var(--accent-ochre)"
-                    fontSize="10.5"
+                    fontSize="10"
                     fontWeight="600"
                     style={{ pointerEvents: 'none' }}
                   >
@@ -213,56 +430,65 @@ export function ConstellationGraph({
           })}
 
           {/* Nodes */}
-          {nodes.map((node) => {
-            const dimmed = connectedIds !== null && !connectedIds.has(node.entity.id);
+          {activeNodes.map((node) => {
+            const isCenter = mode === 'focus' && node.entity.id === effectiveFocusId;
             const isHovered = hoveredId === node.entity.id;
-            const radius = node.isMultiTradition ? 20 : 16;
+            const dimmed = connectedIds !== null && !connectedIds.has(node.entity.id);
+            const r = isCenter ? 24 : mode === 'focus' ? 15 : 9;
+            const showLabel =
+              mode === 'focus' || isHovered || (connectedIds?.has(node.entity.id) ?? false);
 
             return (
               <g
                 key={node.entity.id}
                 className="graph-node"
                 transform={`translate(${node.x}, ${node.y})`}
-                opacity={dimmed ? 0.22 : 1}
+                opacity={dimmed ? 0.18 : 1}
                 onMouseEnter={() => setHoveredId(node.entity.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                onClick={() => onSelectEntity(node.entity.id)}
-                role="button"
-                tabIndex={0}
-                aria-label={`باز کردن جُستار ${node.entity.title}`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
+                onClick={() => {
+                  if (mode === 'focus' && isCenter) {
                     onSelectEntity(node.entity.id);
+                  } else {
+                    setFocusId(node.entity.id);
+                    setMode('focus');
+                    setZoom(1);
                   }
                 }}
+                role="button"
+                tabIndex={0}
+                aria-label={`جُستار ${node.entity.title}`}
               >
-                {node.isMultiTradition && (
+                {node.isMulti && (
                   <circle
-                    r={radius + 6}
+                    r={r + 5}
                     fill="none"
-                    stroke={node.primaryColor}
-                    strokeWidth="1.4"
+                    stroke={node.color}
+                    strokeWidth="1.2"
                     strokeDasharray="3 3"
                     opacity={0.75}
                   />
                 )}
                 <circle
-                  r={isHovered ? radius + 3 : radius}
+                  r={isHovered ? r + 3 : r}
                   fill="var(--bg-surface)"
-                  stroke={node.primaryColor}
-                  strokeWidth={isHovered ? 3.5 : 2.2}
+                  stroke={node.color}
+                  strokeWidth={isCenter || isHovered ? 3.2 : 2}
                 />
-                <circle r={5} fill={node.primaryColor} />
-                <text
-                  y={radius + 18}
-                  textAnchor="middle"
-                  fill="var(--ink-primary)"
-                  fontSize="12"
-                  fontWeight={isHovered ? '700' : '600'}
-                >
-                  {node.entity.title}
-                </text>
+                <circle r={isCenter ? 7 : 4} fill={node.color} />
+
+                {showLabel && (
+                  <text
+                    y={r + 16}
+                    textAnchor="middle"
+                    fill="var(--ink-primary)"
+                    fontSize={isCenter ? '13' : '11'}
+                    fontWeight={isCenter || isHovered ? '700' : '500'}
+                    style={{ pointerEvents: 'none' }}
+                  >
+                    {node.entity.title}
+                  </text>
+                )}
               </g>
             );
           })}

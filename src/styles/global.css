@@ -1067,6 +1067,130 @@ dialog::backdrop {
   white-space: pre-line;
 }
 
+/* Graph Controls & Vertical Tree View */
+.graph-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.graph-select {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  max-width: 240px;
+}
+
+.tree-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.tree-header {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tree-root,
+.tree-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree-children {
+  margin-inline-start: 16px;
+  padding-inline-start: 18px;
+  border-inline-start: 1.5px solid var(--border-strong);
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.tree-item {
+  position: relative;
+  padding: 3px 0;
+}
+
+.tree-children > .tree-item::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -18px;
+  top: 19px;
+  width: 14px;
+  height: 1.5px;
+  background: var(--border-strong);
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tree-toggle {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--ink-secondary);
+}
+
+.tree-toggle:hover {
+  border-color: var(--accent-bronze);
+  color: var(--ink-primary);
+}
+
+.tree-leaf-spacer {
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.tree-node-btn,
+.tree-group-btn {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  text-align: right;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.tree-group-btn {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.tree-node-btn:hover,
+.tree-group-btn:hover {
+  border-color: var(--accent-bronze);
+  transform: translateX(-2px);
+}
+
+.tree-node-note {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
 /* Theme toggle icon visibility driven by CSS without JS class hacks */
 .theme-icon-sun {
   display: none;

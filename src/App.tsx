@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpenText, Compass, Dices, LayoutGrid, Network, Search } from 'lucide-react';
+import { BookOpenText, Compass, Dices, GitFork, LayoutGrid, Network, Search } from 'lucide-react';
 import { ATLAS_ENTITIES } from './data/entities';
 import { ATLAS_STORIES } from './data/stories';
 import { ENTITY_KINDS, TRADITIONS } from './data/taxonomy';
@@ -9,8 +9,9 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { EntityDialog } from './components/EntityDialog';
 import { ConstellationGraph } from './components/ConstellationGraph';
 import { StoriesView } from './components/StoriesView';
+import { TreeView } from './components/TreeView';
 
-type ViewMode = 'atlas' | 'stories' | 'graph';
+type ViewMode = 'atlas' | 'tree' | 'stories' | 'graph';
 
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('atlas');
@@ -99,6 +100,15 @@ export function App() {
             <button
               type="button"
               className="view-tab"
+              aria-pressed={viewMode === 'tree'}
+              onClick={() => setViewMode('tree')}
+            >
+              <GitFork size={15} />
+              نمودار درختی
+            </button>
+            <button
+              type="button"
+              className="view-tab"
               aria-pressed={viewMode === 'stories'}
               onClick={() => setViewMode('stories')}
             >
@@ -159,7 +169,7 @@ export function App() {
         </div>
       </section>
 
-      {viewMode !== 'stories' && (
+      {viewMode !== 'stories' && viewMode !== 'tree' && (
         <section className="filter-bar" aria-label="جست‌وجو و فیلتر">
         <div className="search-row">
           <div className="search-box">
@@ -234,7 +244,12 @@ export function App() {
       )}
 
       <main>
-        {viewMode === 'stories' ? (
+        {viewMode === 'tree' ? (
+          <TreeView
+            entities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+          />
+        ) : viewMode === 'stories' ? (
           <StoriesView
             activeStoryId={activeStoryId}
             onSelectStory={(id) => {

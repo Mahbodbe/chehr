@@ -6,6 +6,10 @@ import { ANTAGONISTS_PACK } from './packs/antagonists';
 import { PRE_ZOROASTRIAN_PACK } from './packs/pre-zoroastrian';
 import { LATE_ANCIENT_PACK } from './packs/late-ancient';
 import { SHAHNAMEH_PACK } from './packs/shahnameh';
+import { AVESTA_EXTRA_PACK } from './packs/avesta-extra';
+import { SHAHNAMEH_WOMEN_HEROES_PACK } from './packs/shahnameh-women-heroes';
+import { SHAHNAMEH_SASANIANS_EPICS_PACK } from './packs/shahnameh-sasanians-epics';
+import { IRAN_EVENTS_MYTHS_PACK } from './packs/iran-events-myths';
 
 const CORE_ENTITIES: AtlasEntity[] = [
   {
@@ -1342,9 +1346,13 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...CORE_ENTITIES,
   ...PRE_ZOROASTRIAN_PACK,
   ...DEITIES_PACK,
+  ...AVESTA_EXTRA_PACK,
   ...COSMOLOGY_PACK,
   ...LATE_ANCIENT_PACK,
   ...HEROES_PACK,
   ...SHAHNAMEH_PACK,
+  ...SHAHNAMEH_WOMEN_HEROES_PACK,
+  ...SHAHNAMEH_SASANIANS_EPICS_PACK,
+  ...IRAN_EVENTS_MYTHS_PACK,
   ...ANTAGONISTS_PACK,
 ];

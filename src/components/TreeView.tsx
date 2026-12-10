@@ -1,0 +1,456 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronLeft, GitFork } from 'lucide-react';
+import type { AtlasEntity } from '../types/atlas';
+import { TRADITIONS } from '../data/taxonomy';
+
+interface TreeNodeData {
+  id: string;
+  label: string;
+  note?: string;
+  entityId?: string;
+  children?: TreeNodeData[];
+}
+
+const MYTH_TREE: TreeNodeData[] = [
+  {
+    id: 'branch-cosmology',
+    label: 'کیهان‌شناسی و آفرینش ایران باستان (اوستا و بندهش)',
+    note: 'ساختار هستی، امشاسپندان، ایزدان و نبرد ۱۲هزارساله',
+    children: [
+      {
+        id: 'n-ahura',
+        label: 'اهورامزدا / هرمزد',
+        entityId: 'ahura-mazda',
+        note: 'آفریدگار یکتا در گاهان و فرمانروای روشنایی در بندهش',
+        children: [
+          {
+            id: 'n-amesha',
+            label: 'امشاسپندانِ شش‌گانه',
+            entityId: 'amesha-spentas',
+            children: [
+              { id: 'n-vohu', label: 'وهومنه (بهمن — اندیشه‌ی نیک)', entityId: 'vohu-manah' },
+              { id: 'n-asha', label: 'اَشَه وهیشتَه (اردیبهشت — راستی)', entityId: 'asha' },
+              { id: 'n-khshathra', label: 'خشتروئیریه (شهریور — شهریاری آرمانی)', entityId: 'khshathra-vairya' },
+              { id: 'n-armaiti', label: 'سپنتا آرمیتی (اسفند — فروتنی و زمین)', entityId: 'spenta-armaiti' },
+              { id: 'n-haurvatat', label: 'خرداد و امرداد (کمال و بی‌مرگی)', entityId: 'haurvatat-ameretat' },
+            ],
+          },
+          {
+            id: 'n-yazatas',
+            label: 'ایزدان بزرگِ اوستا',
+            children: [
+              { id: 'n-mithra', label: 'میترا / مهر (پیمان و نور)', entityId: 'mithra' },
+              { id: 'n-anahita', label: 'آناهیتا (آب‌ها و باروری)', entityId: 'anahita' },
+              { id: 'n-verethraghna', label: 'بهرام / وِرِثرَغنَه (پیروزی، ۱۰ کالبد)', entityId: 'verethraghna' },
+              { id: 'n-sraosha', label: 'سروش و رشن (نگهبان شب و ترازودار عدالت)', entityId: 'sraosha-rashnu' },
+              { id: 'n-atar', label: 'آذر (آتش مقدس و سه آتشکده‌ی بزرگ)', entityId: 'atar' },
+              { id: 'n-tishtrya', label: 'تیشتر / تیر (ستاره‌ی شباهنگ و باران)', entityId: 'tishtrya' },
+              { id: 'n-stars', label: 'ستوس، ونند و هفتورنگ (سه سپهبد دیگر آسمان)', entityId: 'satavaesa-vanant-haptoiringa' },
+              { id: 'n-haoma', label: 'هوم / سُومه (گیاه و ایزد بی‌مرگی)', entityId: 'haoma-soma' },
+              { id: 'n-fravashi', label: 'فروشی / فروهر (روان‌های نگهبان)', entityId: 'fravashi' },
+              { id: 'n-ashtad', label: 'اَشتاد و رام', entityId: 'ashtad-ram' },
+              { id: 'n-manthra', label: 'مانثره سپنته (کلام ورجاوند)', entityId: 'manthra-spenta' },
+              { id: 'n-zam', label: 'زَم / زامیاد (ایزدبانوی زمین)', entityId: 'zam-zamyad' },
+            ],
+          },
+          {
+            id: 'n-creatures',
+            label: 'موجودات و جغرافیای کیهانی فراخکرت',
+            children: [
+              { id: 'n-xar', label: 'خرِ سه‌پای (پالاینده‌ی اقیانوس)', entityId: 'three-legged-ass' },
+              { id: 'n-kara', label: 'ماهیِ کَر و چمروش', entityId: 'kara-chamrosh' },
+              { id: 'n-simurgh', label: 'سیمرغ (درخت همه‌تخم و البرز)', entityId: 'simurgh' },
+              { id: 'n-sarsaok', label: 'گاوِ سَرسَئوک', entityId: 'sarsaok' },
+              { id: 'n-airyanem', label: 'ایران‌ویج، کوه هرا و هفت‌کِشور', entityId: 'airyanem-vaeja' },
+            ],
+          },
+          {
+            id: 'n-eschatology',
+            label: 'آخرت‌شناسی و نوسازی جهان',
+            children: [
+              { id: 'n-chinvat', label: 'پل چینوَد و دِئنا', entityId: 'chinvat-bridge' },
+              { id: 'n-ardaviraf', label: 'ارداویراف‌نامه', entityId: 'ardaviraf' },
+              { id: 'n-immortals', label: 'جاودانان ایران باستان (پشوتن و بهرام ورجاوند)', entityId: 'immortals-iran' },
+              { id: 'n-saoshyant', label: 'سوشیانت', entityId: 'saoshyant' },
+              { id: 'n-frasho', label: 'فرشگرد (تازه‌سازی نهایی جهان)', entityId: 'frashokereti' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'n-ahriman-branch',
+        label: 'انگره‌مینو / اهریمن و نیروهای تقابل',
+        entityId: 'two-spirits',
+        children: [
+          { id: 'n-druj', label: 'دروج (دروغ کیهانی)', entityId: 'druj' },
+          { id: 'n-daeva', label: 'دیو / دِوا (وارونگی هندوایرانی)', entityId: 'daeva-deva' },
+          { id: 'n-apaosha', label: 'اَپوش (دیو خشکسالی)', entityId: 'apaosha' },
+          { id: 'n-aeshma', label: 'خشم و آز', entityId: 'aeshma-az' },
+          { id: 'n-bushyasta', label: 'بوشاسب (دیو خواب‌آلودگی)', entityId: 'bushyasta' },
+          { id: 'n-nasu', label: 'نَسو (دیو فساد)', entityId: 'nasu' },
+          { id: 'n-asto', label: 'استوویهاد (دیو مرگ)', entityId: 'astovidhatu' },
+          { id: 'n-akomana', label: 'اکومنه (بداندیشی)', entityId: 'akomana' },
+          { id: 'n-jahi', label: 'جَهی', entityId: 'jahi' },
+          { id: 'n-pairika', label: 'پری / پیریکه و فولکلور آل', entityId: 'pairika' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'branch-elam-pre',
+    label: 'ایرانِ پیشازرتشتی و تمدن عیلام',
+    note: 'کهن‌ترین لایه‌های دینی فلات ایران (۲۷۰۰ پ.م تا هندوایرانی باستان)',
+    children: [
+      {
+        id: 'n-elam-pantheon',
+        label: 'پانتئون تمدن عیلام (شوش، انشان و چغازنبیل)',
+        children: [
+          { id: 'n-inshushinak', label: 'اینشوشیناک (سرور شوش و چغازنبیل)', entityId: 'inshushinak' },
+          { id: 'n-humban', label: 'هومبان (خدای آسمان تا تخت‌جمشید)', entityId: 'humban' },
+          { id: 'n-napirisha', label: 'ناپیرشا (خدای انشان)', entityId: 'napirisha' },
+          { id: 'n-kiririsha', label: 'کیریریشا و پینیکیر (ایزدبانوان مادر)', entityId: 'kiririsha-pinikir' },
+        ],
+      },
+      {
+        id: 'n-indo-iranian',
+        label: 'ایزدان مشترکِ هندوایرانیِ پیشازرتشتی',
+        children: [
+          { id: 'n-vayu', label: 'وای / وایه (باد و فضا)', entityId: 'vayu' },
+          { id: 'n-apam', label: 'اپام‌نپات (فرزند آب‌ها)', entityId: 'apam-napat' },
+          { id: 'n-airyaman', label: 'آرْیَمَن و اَشی', entityId: 'airyaman-ashi' },
+          { id: 'n-hvar', label: 'خورشید، ماه و دْرواسپ', entityId: 'hvar-mah-drvaspa' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'branch-shahnameh-dynasties',
+    label: 'تبارنامه‌ی خاندان‌ها و شهریاران در شاهنامه',
+    note: 'درختِ عمودیِ نسل به نسل از کیومرث تا ساسانیان',
+    children: [
+      {
+        id: 'n-pishdadian',
+        label: 'خاندان پیشدادیان (آغاز تمدن)',
+        children: [
+          {
+            id: 'n-gayomart',
+            label: 'کیومرث (نخستین انسان / شهریار)',
+            entityId: 'gayomart',
+            children: [
+              { id: 'n-mashya', label: 'مَشی و مَشیانه (در روایت بندهش)', entityId: 'mashya-mashyana' },
+              {
+                id: 'n-hushang',
+                label: 'هوشنگ (کشف آتش و جشن سده)',
+                entityId: 'fire-myth',
+                children: [
+                  {
+                    id: 'n-tahmuras',
+                    label: 'تهمورث دیوبند (آموزگار خط)',
+                    entityId: 'tahmuras',
+                    children: [
+                      { id: 'n-jamshid', label: 'جمشید (نوروز و وَرِ جمکرد)', entityId: 'jamshid' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          { id: 'n-zahhak', label: 'ضحاک ماردوش (هزار سال ستم)', entityId: 'zahhak' },
+          {
+            id: 'n-fereydun',
+            label: 'فریدون و کاوه‌ی آهنگر',
+            entityId: 'fereydun-kaveh',
+            children: [
+              {
+                id: 'n-iraj',
+                label: 'ایرج، سلم و تور (تقسیم جهان)',
+                entityId: 'iraj-salm-tur',
+                children: [
+                  {
+                    id: 'n-manuchehr',
+                    label: 'منوچهر (دوران آرش کمانگیر)',
+                    entityId: 'manuchehr',
+                    children: [
+                      { id: 'n-arash', label: 'آرش کمانگیر', entityId: 'arash' },
+                      { id: 'n-nowzar', label: 'نوذر ← توسِ نوذر', entityId: 'nowzar' },
+                    ],
+                  },
+                  {
+                    id: 'n-afrasiyab',
+                    label: 'شاخه‌ی تور ← افراسیاب (توران)',
+                    entityId: 'afrasiyab',
+                    children: [
+                      { id: 'n-aghrires', label: 'اَغریرث (برادر نیک‌نهاد)', entityId: 'aghrires' },
+                      { id: 'n-piran', label: 'پیرانِ ویسه (وزیر خردمند توران)', entityId: 'piran-viseh' },
+                      { id: 'n-farangis', label: 'فرنگیس (مادر کیخسرو)', entityId: 'farangis' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'n-sistan',
+        label: 'خاندان پهلوانیِ سیستان (گرشاسب تا رستم)',
+        children: [
+          {
+            id: 'n-garshasp',
+            label: 'گرشاسب (نیای اژدهاکش)',
+            entityId: 'garshasp',
+            children: [
+              {
+                id: 'n-sam',
+                label: 'سام نریمان',
+                entityId: 'sam-nariman',
+                children: [
+                  {
+                    id: 'n-zal',
+                    label: 'زال و رودابه (پرورده‌ی سیمرغ)',
+                    entityId: 'zal-rudabeh',
+                    children: [
+                      {
+                        id: 'n-rostam',
+                        label: 'رستم دستان (و رخش)',
+                        entityId: 'rostam',
+                        children: [
+                          { id: 'n-rakhsh', label: 'رخش (اسب افسانه‌ای)', entityId: 'rakhsh' },
+                          {
+                            id: 'n-sohrab',
+                            label: 'سهراب (از تهمینه) ← برّزو',
+                            entityId: 'sohrab',
+                            children: [
+                              { id: 'n-tahmineh', label: 'تهمینه', entityId: 'tahmineh' },
+                              { id: 'n-gordafarid', label: 'گُردآفرید (نبرد با سهراب)', entityId: 'gordafarid' },
+                              { id: 'n-barzu', label: 'برّزو (پسر سهراب)', entityId: 'barzu' },
+                            ],
+                          },
+                          { id: 'n-faramarz', label: 'فرامرز', entityId: 'faramarz' },
+                          { id: 'n-banu', label: 'بانوگشسب (دختر جنگجوی رستم)', entityId: 'banu-goshasp' },
+                        ],
+                      },
+                      { id: 'n-shaghad', label: 'شغاد (برادر ناتنی و پایان رستم)', entityId: 'shaghad' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'n-kayanian',
+        label: 'خاندان کیانیان',
+        children: [
+          {
+            id: 'n-kayqobad',
+            label: 'کی‌قباد (بنیان‌گذار کیانیان)',
+            entityId: 'kay-qobad',
+            children: [
+              {
+                id: 'n-kaykavus',
+                label: 'کیکاووس (و سودابه)',
+                entityId: 'kay-kavus',
+                children: [
+                  { id: 'n-sudabeh', label: 'سودابه', entityId: 'sudabeh' },
+                  {
+                    id: 'n-siyavash',
+                    label: 'سیاوش (گذر از آتش)',
+                    entityId: 'siyavash',
+                    children: [
+                      {
+                        id: 'n-kaykhosrow',
+                        label: 'کیخسرو (شهریار آرمانی)',
+                        entityId: 'kay-khosrow',
+                        children: [
+                          { id: 'n-goudarz', label: 'گودرز و گیو ← بیژن و منیژه', entityId: 'goudarz-giv' },
+                          { id: 'n-bijan', label: 'بیژن و منیژه', entityId: 'bijan-manijeh' },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'n-lohrasp',
+                label: 'لهراسب',
+                entityId: 'lohrasp',
+                children: [
+                  {
+                    id: 'n-goshtasp',
+                    label: 'گشتاسب، جاماسب و زرتشت',
+                    entityId: 'goshtasp-jamasp',
+                    children: [
+                      { id: 'n-zarathushtra', label: 'اَشو زرتشت', entityId: 'zarathushtra' },
+                      { id: 'n-katayun', label: 'کتایون (مادر اسفندیار)', entityId: 'katayun' },
+                      { id: 'n-zarir', label: 'زریر (یادگار زریران)', entityId: 'zarir' },
+                      {
+                        id: 'n-esfandiyar',
+                        label: 'اسفندیارِ رویین‌تن',
+                        entityId: 'esfandiyar',
+                        children: [
+                          {
+                            id: 'n-bahman',
+                            label: 'بهمنِ اسفندیار ← همای چهرآزاد ← داراب و اسکندر',
+                            entityId: 'bahman-esfandiyar',
+                            children: [
+                              { id: 'n-homay', label: 'همای چهرآزاد', entityId: 'homay-chehrazad' },
+                              { id: 'n-darab', label: 'داراب و اسکندر', entityId: 'darab-eskandar' },
+                            ],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'n-sasanians',
+        label: 'دوره‌ی ساسانیان در شاهنامه و تاریخ',
+        children: [
+          { id: 'n-ardashir', label: 'اردشیر بابکان', entityId: 'ardashir-babakan' },
+          { id: 'n-bahramgur', label: 'بهرام گور', entityId: 'bahram-gur' },
+          { id: 'n-mazdak', label: 'مزدک', entityId: 'mazdak' },
+          { id: 'n-anushirvan', label: 'انوشیروان و بزرگمهر حکیم', entityId: 'anushirvan-bozorgmehr' },
+          { id: 'n-bahramchobin', label: 'بهرام چوبین', entityId: 'bahram-chobin' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'branch-events',
+    label: 'جشن‌ها و رویدادهای بزرگ اسطوره‌ای و حماسی',
+    note: 'آیین‌ها و نبردهای ماندگار ایران باستان',
+    children: [
+      { id: 'ev-nowruz', label: 'نوروز و تخت جمشید', entityId: 'event-nowruz-jamshid' },
+      { id: 'ev-sadeh', label: 'جشن سده و پیدایش آتش', entityId: 'event-sadeh-fire' },
+      { id: 'ev-tirgan', label: 'تیراندازی آرش و جشن تیرگان', entityId: 'event-tirgan-arrow' },
+      { id: 'ev-mehregan', label: 'جشن مهرگان و پیروزی فریدون', entityId: 'event-mehregan' },
+      { id: 'ev-yalda', label: 'شب یلدا (چله) و زایش خورشید', entityId: 'event-yalda-mithra' },
+      { id: 'ev-gahanbar', label: 'جشن‌های شش‌گانه‌ی گهنبار', entityId: 'event-gahanbar' },
+      { id: 'ev-fravardigan', label: 'جشن فروردگان (پنجه)', entityId: 'event-fravardigan' },
+      { id: 'ev-12rokh', label: 'جنگ دوازده‌رخ', entityId: 'event-twelve-rokh' },
+      { id: 'ev-esf7', label: 'هفت‌خوان اسفندیار', entityId: 'event-haft-khan-esfandiyar' },
+      { id: 'ev-akvan', label: 'نبرد رستم و اکوان دیو', entityId: 'event-akvan-div' },
+      { id: 'ev-whitediv', label: 'نبرد رستم و دیو سپید', entityId: 'event-white-div' },
+      { id: 'ev-shaghad', label: 'چاهِ نیزه‌ی شغاد', entityId: 'event-pit-of-shaghad' },
+      { id: 'ev-chess', label: 'شطرنج و نرد (بزرگمهر)', entityId: 'event-chess-india' },
+      { id: 'ev-cypress', label: 'سرو کاشمر', entityId: 'event-cypress-kashmar' },
+      { id: 'ev-sog', label: 'سووشون (سوگ سیاوش)', entityId: 'event-sog-siyavash' },
+    ],
+  },
+];
+
+interface TreeViewProps {
+  entities: AtlasEntity[];
+  onSelectEntity: (id: string) => void;
+}
+
+function TreeBranch({
+  node,
+  entityMap,
+  onSelectEntity,
+  depth = 0,
+}: {
+  node: TreeNodeData;
+  entityMap: Map<string, AtlasEntity>;
+  onSelectEntity: (id: string) => void;
+  depth?: number;
+}) {
+  const [expanded, setExpanded] = useState(depth < 2);
+  const hasChildren = Boolean(node.children && node.children.length > 0);
+  const entity = node.entityId ? entityMap.get(node.entityId) : undefined;
+  const dotColor = entity ? TRADITIONS[entity.traditions[0]].colorVar : 'var(--accent-bronze)';
+
+  return (
+    <li className="tree-item">
+      <div className="tree-row">
+        {hasChildren ? (
+          <button
+            type="button"
+            className="tree-toggle"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-label={expanded ? 'بستن شاخه' : 'باز کردن شاخه'}
+          >
+            {expanded ? <ChevronDown size={15} /> : <ChevronLeft size={15} />}
+          </button>
+        ) : (
+          <span className="tree-leaf-spacer" aria-hidden="true" />
+        )}
+
+        {entity ? (
+          <button
+            type="button"
+            className="tree-node-btn"
+            onClick={() => onSelectEntity(entity.id)}
+          >
+            <span className="trad-dot" style={{ backgroundColor: dotColor }} />
+            <strong>{node.label}</strong>
+            {node.note && <span className="tree-node-note">— {node.note}</span>}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="tree-group-btn"
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <GitFork size={14} color="var(--accent-bronze)" />
+            <strong>{node.label}</strong>
+            {node.note && <span className="tree-node-note">— {node.note}</span>}
+          </button>
+        )}
+      </div>
+
+      {hasChildren && expanded && (
+        <ul className="tree-children">
+          {node.children!.map((child) => (
+            <TreeBranch
+              key={child.id}
+              node={child}
+              entityMap={entityMap}
+              onSelectEntity={onSelectEntity}
+              depth={depth + 1}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+export function TreeView({ entities, onSelectEntity }: TreeViewProps) {
+  const entityMap = new Map(entities.map((e) => [e.id, e]));
+
+  return (
+    <section className="tree-panel" aria-label="نمودار درختی خاندان‌ها و اساطیر">
+      <div className="tree-header">
+        <div>
+          <strong style={{ fontSize: '1.02rem' }}>
+            نمودار درختی خاندان‌ها، ایزدان و رویدادهای ایران باستان
+          </strong>
+          <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+            هر رسته به‌صورت عمودی و نسل‌به‌نسل مرتب شده؛ با کلیک روی هر گره، پرونده‌ی کامل جُستار باز می‌شود.
+          </div>
+        </div>
+      </div>
+
+      <ul className="tree-root">
+        {MYTH_TREE.map((rootNode) => (
+          <TreeBranch
+            key={rootNode.id}
+            node={rootNode}
+            entityMap={entityMap}
+            onSelectEntity={onSelectEntity}
+            depth={0}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
