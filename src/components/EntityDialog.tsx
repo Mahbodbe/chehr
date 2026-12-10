@@ -134,13 +134,14 @@ export function EntityDialog({
                   target="_blank"
                   rel="noopener noreferrer"
                   title="مشاهده‌ی نگاره در اندازه‌ی کامل"
-                  style={{ display: 'block' }}
+                  className="dialog-figure-frame"
                 >
                   <img
                     src={entity.image.url}
                     alt={entity.image.caption}
                     loading="eager"
                     decoding="async"
+                    fetchPriority="high"
                   />
                 </a>
                 <figcaption>

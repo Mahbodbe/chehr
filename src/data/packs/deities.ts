@@ -67,7 +67,7 @@ export const DEITIES_PACK: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'rostam-club',
     image: {
-      url: './images/verethraghna.jpg',
+      url: './images/verethraghna.webp',
       caption: 'نقش‌برجسته‌ی تاج‌گذاری بهرام یکم ساسانی در تنگ چوگانِ بیشاپور؛ شاهان ساسانی نام و شکوه خود را به ایزد بهرام پیوند می‌زدند',
       credit: 'تنگ چوگان، بیشاپور — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bishapur_V_relief_Bahram_Ist.JPG',
@@ -184,7 +184,7 @@ export const DEITIES_PACK: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'fire-torch',
     image: {
-      url: './images/atar.jpg',
+      url: './images/atar.webp',
       caption: 'آتشکده‌ی بهرام یزد (آتشِ ورهرام)؛ یکی از کهن‌ترین آتش‌های فروزان در سنت زرتشتی',
       credit: 'آتشکده‌ی یزد — Wikimedia Commons (Diego Delso)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Templo_zoroastrista,_Yazd,_Ir%C3%A1n,_2016-09-21,_DD_45.jpg',
@@ -246,7 +246,7 @@ export const DEITIES_PACK: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'simurgh-feather',
     image: {
-      url: './images/haoma-soma.jpg',
+      url: './images/haoma-soma.webp',
       caption: 'گیاه اِفدرا (Ephedra)؛ نامزد اصلیِ گیاه‌شناسان و ایران‌شناسان برای گیاه «هوم» در آیین‌های زرتشتی',
       credit: 'Wikimedia Commons (Public Domain / CC)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ephedra_distachya.jpg',

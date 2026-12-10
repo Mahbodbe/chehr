@@ -15,7 +15,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'sun-lotus',
     image: {
-      url: './images/ahura-mazda.jpg',
+      url: './images/ahura-mazda.webp',
       caption: 'نقش‌برجسته‌ی تاج‌گذاری خسرو دوم در طاق‌بستان: اهورامزدا (راست) در حال اهدای حلقه‌ی فرّه و شهریاری',
       credit: 'طاق‌بستان، کرمانشاه (دوره‌ی ساسانی) — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Taq-e_Bostan_-_High-relief_of_Anahita,_Khosro_II,_Ahura_Mazda.jpg',
@@ -178,7 +178,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'mithra-chariot',
     image: {
-      url: './images/mithra.jpg',
+      url: './images/mithra.webp',
       caption: 'نقش‌برجسته‌ی میتراییِ گاو‌کشی (تائوروکتونی) — موزه‌ی لوور (AO22256)',
       credit: 'موزه‌ی لوور، پاریس — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mithraic_tauroctony_Louvre_AO22256_n01.jpg',
@@ -258,7 +258,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'cosmology',
     emblem: 'cosmic-wheel',
     image: {
-      url: './images/asha.jpg',
+      url: './images/asha.webp',
       caption: 'کتیبه‌ی میخی فارسی باستان در تخت‌جمشید؛ جایی که واژه‌ی «اَرتَه» (اَشَه) به‌عنوان نظم راستین جهان به کار رفته است',
       credit: 'تخت‌جمشید (دوره‌ی هخامنشی) — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Persepolis_Old_Persian_inscription.jpg',
@@ -323,7 +323,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'cosmology',
     emblem: 'polarity-mask',
     image: {
-      url: './images/daeva-deva.jpg',
+      url: './images/daeva-deva.webp',
       caption: 'نبرد رستم با دیو سپید — نگاره‌ای از شاهنامه‌ی بایسنقری (قرن ۱۵ میلادی)',
       credit: 'شاهنامه‌ی بایسنقری، کاخ گلستان — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rostam_and_the_White_Div_from_Baysanghar_Shahnameh.jpg',
@@ -401,7 +401,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'sirius-star',
     image: {
-      url: './images/tishtrya.jpg',
+      url: './images/tishtrya.webp',
       caption: 'ستاره‌ی شباهنگ (Sirius A و B) ثبت‌شده با تلسکوپ فضایی هابل — هم‌تراز نجومیِ ایزد تیشتر در اوستا',
       credit: 'NASA / ESA Hubble Space Telescope — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sirius_A_and_B_Hubble_photo.jpg',
@@ -517,7 +517,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'creature',
     emblem: 'simurgh-feather',
     image: {
-      url: './images/simurgh.jpg',
+      url: './images/simurgh.webp',
       caption: 'بشقاب نقره‌ی زراندود با نقش سیمرغ به سبک ساسانی (سده‌ی ۷ تا ۸ میلادی) — موزه‌ی بریتانیا',
       credit: 'British Museum (1922,0308.1) — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Gilded_silver_plate_depicting_a_simorgh_with_a_leaf_hanging_from_its_mouth,_Sasanian_style,_Early_Islamic_period,_7th-8th_century_-_British_Museum_1922,0308.1.jpg',
@@ -585,7 +585,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'first-mortal',
     image: {
-      url: './images/gayomart.jpg',
+      url: './images/gayomart.webp',
       caption: 'بارگاه کیومرث — نگاره‌ی مشهور سلطان محمد از شاهنامه‌ی شاه‌طهماسبی (حدود ۱۵۲۵ میلادی)',
       credit: 'شاهنامه‌ی شاه‌طهماسبی، موزه‌ی آقاخان — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Court_of_Gayumars_Persian_miniature.jpg',
@@ -649,7 +649,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'chalice-crown',
     image: {
-      url: './images/jamshid.png',
+      url: './images/jamshid.webp',
       caption: 'بر تخت نشستن جمشید — برگی از شاهنامه‌ی شاه‌طهماسبی (سده‌ی ۱۶ میلادی)',
       credit: 'شاهنامه‌ی شاه‌طهماسبی — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Jamshid_(The_Shahnama_of_Shah_Tahmasp).png',
@@ -727,7 +727,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'creature',
     emblem: 'serpent-peak',
     image: {
-      url: './images/zahhak.jpg',
+      url: './images/zahhak.webp',
       caption: 'ضحاک در حال رایزنی با پزشکان درباره‌ی مارهای روی دوش — شاهنامه‌ی شاه‌اسماعیل دوم (۱۵۷۶–۱۵۷۷ میلادی)',
       credit: 'موزه‌ی متروپولیتن / شاهنامه‌ی شاه‌اسماعیل دوم — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Zahhak_Consults_the_Physicians,_Folio_from_the_Shahnameh_of_Shah_Ismail_II.jpg',
@@ -846,7 +846,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'hourglass-time',
     image: {
-      url: './images/zurvan.jpg',
+      url: './images/zurvan.webp',
       caption: 'نقش‌برجسته‌ی ایزد زمانِ شیرسر (کرونوس-آیون / زروان در آیین میترایی) — موزه‌ی سن‌پیر، وینِ فرانسه',
       credit: 'Musée Saint-Pierre, Vienne — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mithraic_relief_of_Chronos-Aion_(Vienne,_Mus_St-Pierre_R_2001-5-131).jpg',
@@ -910,7 +910,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'philosophy',
     emblem: 'scales-balance',
     image: {
-      url: './images/problem-of-evil.jpg',
+      url: './images/problem-of-evil.webp',
       caption: 'تندیس مرمرین اپیکور (نسخه‌ی رومی از اصل یونانی) — صورت‌بندی کلاسیک معمای شر به او نسبت داده می‌شود',
       credit: 'Wikimedia Commons (Public Domain)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Epicurus,_Roman_Copy.jpg',
@@ -1017,7 +1017,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'philosophy',
     emblem: 'logos-spiral',
     image: {
-      url: './images/logos.jpg',
+      url: './images/logos.webp',
       caption: 'تندیس هراکلیتوس افسوسی؛ فیلسوفی که مفهوم «لوگوس» را به‌عنوان نظم نهانِ هستی در فلسفه‌ی یونان بنیاد نهاد',
       credit: 'Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:5718._Bust_of_Heraclitus_in_Summer_Garden.jpg',
@@ -1073,7 +1073,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'water-lotus',
     image: {
-      url: './images/anahita.jpg',
+      url: './images/anahita.webp',
       caption: 'بشقاب نقره‌ی زراندود ساسانی منسوب به آناهیتا (۴۰۰ تا ۶۰۰ میلادی) — موزه‌ی هنر کلیولند',
       credit: 'Cleveland Museum of Art — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Anahita_Dish,_400-600_AD,_Sasanian,_Iran,_silver_and_gilt_-_Cleveland_Museum_of_Art_-_DSC08123.JPG',
@@ -1150,7 +1150,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'cosmology',
     emblem: 'winged-faravahar',
     image: {
-      url: './images/khvarenah.jpg',
+      url: './images/khvarenah.webp',
       caption: 'نقش‌برجسته‌ی بالدار در تخت‌جمشید؛ برخی پژوهشگران آن را نماد «فرّه ایزدی» (خورنه‌ی شاهی) و برخی نماد «فروهر» می‌دانند',
       credit: 'تخت‌جمشید — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Persepolis_-_carved_Faravahar.JPG',
@@ -1219,7 +1219,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'rostam-club',
     image: {
-      url: './images/rostam.png',
+      url: './images/rostam.webp',
       caption: 'رستم و سهراب — نگاره‌ای از شاهنامه‌ی ویندزور (قرن ۱۷ میلادی)',
       credit: 'Windsor Shahnameh (Royal Collection) — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rostam_and_Sohrab_from_the_Windsor_Shahnameh.png',
@@ -1275,7 +1275,7 @@ const CORE_ENTITIES: AtlasEntity[] = [
     kind: 'cosmology',
     emblem: 'fire-torch',
     image: {
-      url: './images/fire-myth.jpg',
+      url: './images/fire-myth.webp',
       caption: 'پرومتئوس آتش را به انسان‌ها می‌آورد — نقاشی هاینریش فوگر (۱۸۱۷ میلادی)',
       credit: 'Liechtenstein Museum — Wikimedia Commons (Public Domain)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg',

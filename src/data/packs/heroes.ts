@@ -11,7 +11,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'chalice-crown',
     image: {
-      url: './images/fereydun-kaveh.jpg',
+      url: './images/fereydun-kaveh.webp',
       caption: 'بند کردن ضحاک در غار کوه دماوند به دست فریدون — نگاره‌ای از شاهنامه‌ی بایسنقری (۱۴۳۰ میلادی)',
       credit: 'شاهنامه‌ی بایسنقری، کاخ گلستان — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Baysonghori_Shahnameh_6_The_tyrant_Zahhak_is_nailed_to_the_walls_of_a_cave_in_Mount_Damavand.jpg',
@@ -73,7 +73,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'sirius-star',
     image: {
-      url: './images/arash.jpg',
+      url: './images/arash.webp',
       caption: 'تندیس آرش کمانگیر (اثر بهروز حشمت، کاخ سعدآباد تهران) — نماد جان‌فشانی برای مرز و سرزمین',
       credit: 'Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Arash_Kamangir_statue_3.JPG',
@@ -138,7 +138,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'fire-torch',
     image: {
-      url: './images/siyavash.jpg',
+      url: './images/siyavash.webp',
       caption: 'گذر سیاوش از آتش برای اثبات بی‌گناهی — برگی از شاهنامه در موزه‌ی متروپولیتن نیویورک',
       credit: 'Metropolitan Museum of Art — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:%22The_Fire_Ordeal_of_Siyavush%22,_Folio_from_a_Shahnama_(Book_of_Kings)_of_Firdausi_MET_sf45-150r.jpg',
@@ -199,7 +199,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'chalice-crown',
     image: {
-      url: './images/kay-khosrow.jpg',
+      url: './images/kay-khosrow.webp',
       caption: 'کیخسرو در شاهنامه — نگاره‌ای در موزه‌ی متروپولیتن نیویورک (34.24.5)',
       credit: 'Metropolitan Museum of Art — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kai_Khusrau_Shahnameh_Met_34.24.5.jpg',
@@ -302,7 +302,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'renewal-orb',
     image: {
-      url: './images/saoshyant.jpg',
+      url: './images/saoshyant.webp',
       caption: 'دریاچه‌ی هامون (سیستان) — هم‌تراز جغرافیاییِ دریاچه‌ی «کیانسه» (Kąsaoya) در اساطیر اوستا و بندهش',
       credit: 'Wikimedia Commons (Solmaz Daryani)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hamun_Solmaz_Daryani_Hamoun_3.jpg',

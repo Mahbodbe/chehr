@@ -91,7 +91,7 @@ export const ANTAGONISTS_PACK: AtlasEntity[] = [
     kind: 'cosmology',
     emblem: 'polarity-mask',
     image: {
-      url: './images/druj.jpg',
+      url: './images/druj.webp',
       caption: 'کتیبه و نقش‌برجسته‌ی داریوش بزرگ در بیستون؛ جایی که داریوش بارها «دروغ» (Drauga) را سرچشمه‌ی شورش و ویرانی کشور می‌نامد',
       credit: 'بیستون، کرمانشاه — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Behistun_Darius_the_Great.jpg',
