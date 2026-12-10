@@ -1,9 +1,13 @@
-const CACHE_NAME = 'chehr-atlas-v2';
+const CACHE_NAME = 'chehr-atlas-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.webmanifest', './chehr-icon.svg']).catch(() => {}))
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        cache.addAll(['./', './index.html', './manifest.webmanifest', './chehr-icon.svg']).catch(() => {})
+      )
   );
 });
 
@@ -21,18 +25,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-first so fresh deployments show immediately, with offline cache fallback
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
