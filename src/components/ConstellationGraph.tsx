@@ -15,8 +15,8 @@ interface PositionedNode {
   isMultiTradition: boolean;
 }
 
-const WIDTH = 960;
-const HEIGHT = 580;
+const WIDTH = 1120;
+const HEIGHT = 720;
 const CX = WIDTH / 2;
 const CY = HEIGHT / 2;
 
@@ -31,9 +31,11 @@ export function ConstellationGraph({
     const sorted = [...entities].sort(
       (a, b) => b.relations.length + b.traditions.length - (a.relations.length + a.traditions.length)
     );
-    const innerCount = Math.min(6, sorted.length);
+    const innerCount = Math.min(7, sorted.length);
+    const midCount = Math.min(13, Math.max(0, sorted.length - innerCount));
     const inner = sorted.slice(0, innerCount);
-    const outer = sorted.slice(innerCount);
+    const mid = sorted.slice(innerCount, innerCount + midCount);
+    const outer = sorted.slice(innerCount + midCount);
 
     const placeRing = (list: AtlasEntity[], rx: number, ry: number, offsetAngle: number) =>
       list.map((entity, idx) => {
@@ -49,8 +51,9 @@ export function ConstellationGraph({
       });
 
     return [
-      ...placeRing(inner, 185, 130, -Math.PI / 2),
-      ...placeRing(outer, 375, 232, -Math.PI / 2 + 0.28),
+      ...placeRing(inner, 155, 110, -Math.PI / 2),
+      ...placeRing(mid, 325, 220, -Math.PI / 2 + 0.22),
+      ...placeRing(outer, 485, 315, -Math.PI / 2 + 0.12),
     ];
   }, [entities]);
 
@@ -143,8 +146,8 @@ export function ConstellationGraph({
           <ellipse
             cx={CX}
             cy={CY}
-            rx={185}
-            ry={130}
+            rx={155}
+            ry={110}
             fill="none"
             stroke="var(--border-subtle)"
             strokeDasharray="4 6"
@@ -152,8 +155,17 @@ export function ConstellationGraph({
           <ellipse
             cx={CX}
             cy={CY}
-            rx={375}
-            ry={232}
+            rx={325}
+            ry={220}
+            fill="none"
+            stroke="var(--border-subtle)"
+            strokeDasharray="4 6"
+          />
+          <ellipse
+            cx={CX}
+            cy={CY}
+            rx={485}
+            ry={315}
             fill="none"
             stroke="var(--border-subtle)"
             strokeDasharray="4 6"

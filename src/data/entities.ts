@@ -1,6 +1,10 @@
 import type { AtlasEntity } from '../types/atlas';
+import { DEITIES_PACK } from './packs/deities';
+import { COSMOLOGY_PACK } from './packs/cosmology';
+import { HEROES_PACK } from './packs/heroes';
+import { ANTAGONISTS_PACK } from './packs/antagonists';
 
-export const ATLAS_ENTITIES: AtlasEntity[] = [
+const CORE_ENTITIES: AtlasEntity[] = [
   {
     id: 'ahura-mazda',
     title: 'اهورامزدا / هرمزد',
@@ -14,6 +18,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Taq-e_Bostan_-_High-relief_of_Anahita%2C_Khosro_II%2C_Ahura_Mazda.jpg/960px-Taq-e_Bostan_-_High-relief_of_Anahita%2C_Khosro_II%2C_Ahura_Mazda.jpg',
       caption: 'نقش‌برجسته‌ی تاج‌گذاری خسرو دوم در طاق‌بستان: اهورامزدا (راست) در حال اهدای حلقه‌ی فرّه و شهریاری',
       credit: 'طاق‌بستان، کرمانشاه (دوره‌ی ساسانی) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Taq-e_Bostan_-_High-relief_of_Anahita,_Khosro_II,_Ahura_Mazda.jpg',
     },
     traditions: ['iran-ancient', 'vedic-india'],
     era: 'اوستایی کهن تا دوره‌ی ساسانی',
@@ -176,6 +181,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Mithraic_tauroctony_Louvre_AO22256_n01.jpg/960px-Mithraic_tauroctony_Louvre_AO22256_n01.jpg',
       caption: 'نقش‌برجسته‌ی میتراییِ گاو‌کشی (تائوروکتونی) — موزه‌ی لوور (AO22256)',
       credit: 'موزه‌ی لوور، پاریس — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mithraic_tauroctony_Louvre_AO22256_n01.jpg',
     },
     traditions: ['iran-ancient', 'vedic-india', 'greece-rome'],
     era: 'هندوایرانیِ باستان تا روم امپراتوری',
@@ -255,6 +261,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Persepolis_Old_Persian_inscription.jpg/960px-Persepolis_Old_Persian_inscription.jpg',
       caption: 'کتیبه‌ی میخی فارسی باستان در تخت‌جمشید؛ جایی که واژه‌ی «اَرتَه» (اَشَه) به‌عنوان نظم راستین جهان به کار رفته است',
       credit: 'تخت‌جمشید (دوره‌ی هخامنشی) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Persepolis_Old_Persian_inscription.jpg',
     },
     traditions: ['iran-ancient', 'vedic-india', 'philosophy'],
     era: 'هندوایرانیِ باستان تا امروز',
@@ -319,6 +326,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://upload.wikimedia.org/wikipedia/commons/1/16/Rostam_and_the_White_Div_from_Baysanghar_Shahnameh.jpg',
       caption: 'نبرد رستم با دیو سپید — نگاره‌ای از شاهنامه‌ی بایسنقری (قرن ۱۵ میلادی)',
       credit: 'شاهنامه‌ی بایسنقری، کاخ گلستان — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rostam_and_the_White_Div_from_Baysanghar_Shahnameh.jpg',
     },
     traditions: ['iran-ancient', 'vedic-india', 'shahnameh'],
     era: 'انشعاب هندوایرانی تا شاهنامه',
@@ -396,6 +404,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Sirius_A_and_B_Hubble_photo.jpg',
       caption: 'ستاره‌ی شباهنگ (Sirius A و B) ثبت‌شده با تلسکوپ فضایی هابل — هم‌تراز نجومیِ ایزد تیشتر در اوستا',
       credit: 'NASA / ESA Hubble Space Telescope — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sirius_A_and_B_Hubble_photo.jpg',
     },
     traditions: ['iran-ancient'],
     era: 'اوستایی تا دوره‌ی ساسانی',
@@ -511,6 +520,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Gilded_silver_plate_depicting_a_simorgh_with_a_leaf_hanging_from_its_mouth%2C_Sasanian_style%2C_Early_Islamic_period%2C_7th-8th_century_-_British_Museum_1922%2C0308.1.jpg/960px-thumbnail.jpg',
       caption: 'بشقاب نقره‌ی زراندود با نقش سیمرغ به سبک ساسانی (سده‌ی ۷ تا ۸ میلادی) — موزه‌ی بریتانیا',
       credit: 'British Museum (1922,0308.1) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Gilded_silver_plate_depicting_a_simorgh_with_a_leaf_hanging_from_its_mouth,_Sasanian_style,_Early_Islamic_period,_7th-8th_century_-_British_Museum_1922,0308.1.jpg',
     },
     traditions: ['iran-ancient', 'shahnameh'],
     era: 'اوستایی، پهلوی و ادبیات کلاسیک فارسی',
@@ -578,6 +588,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Court_of_Gayumars_Persian_miniature.jpg/960px-Court_of_Gayumars_Persian_miniature.jpg',
       caption: 'بارگاه کیومرث — نگاره‌ی مشهور سلطان محمد از شاهنامه‌ی شاه‌طهماسبی (حدود ۱۵۲۵ میلادی)',
       credit: 'شاهنامه‌ی شاه‌طهماسبی، موزه‌ی آقاخان — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Court_of_Gayumars_Persian_miniature.jpg',
     },
     traditions: ['iran-ancient', 'shahnameh'],
     era: 'اوستایی، پهلوی و شاهنامه',
@@ -641,6 +652,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Jamshid_%28The_Shahnama_of_Shah_Tahmasp%29.png',
       caption: 'بر تخت نشستن جمشید — برگی از شاهنامه‌ی شاه‌طهماسبی (سده‌ی ۱۶ میلادی)',
       credit: 'شاهنامه‌ی شاه‌طهماسبی — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Jamshid_(The_Shahnama_of_Shah_Tahmasp).png',
     },
     traditions: ['iran-ancient', 'shahnameh', 'vedic-india'],
     era: 'هندوایرانیِ باستان تا شاهنامه',
@@ -718,6 +730,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Zahhak_Consults_the_Physicians%2C_Folio_from_the_Shahnameh_of_Shah_Ismail_II.jpg/960px-Zahhak_Consults_the_Physicians%2C_Folio_from_the_Shahnameh_of_Shah_Ismail_II.jpg',
       caption: 'ضحاک در حال رایزنی با پزشکان درباره‌ی مارهای روی دوش — شاهنامه‌ی شاه‌اسماعیل دوم (۱۵۷۶–۱۵۷۷ میلادی)',
       credit: 'موزه‌ی متروپولیتن / شاهنامه‌ی شاه‌اسماعیل دوم — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Zahhak_Consults_the_Physicians,_Folio_from_the_Shahnameh_of_Shah_Ismail_II.jpg',
     },
     traditions: ['iran-ancient', 'shahnameh'],
     era: 'اوستایی تا شاهنامه',
@@ -836,6 +849,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Mithraic_relief_of_Chronos-Aion_%28Vienne%2C_Mus_St-Pierre_R_2001-5-131%29.jpg/960px-Mithraic_relief_of_Chronos-Aion_%28Vienne%2C_Mus_St-Pierre_R_2001-5-131%29.jpg',
       caption: 'نقش‌برجسته‌ی ایزد زمانِ شیرسر (کرونوس-آیون / زروان در آیین میترایی) — موزه‌ی سن‌پیر، وینِ فرانسه',
       credit: 'Musée Saint-Pierre, Vienne — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mithraic_relief_of_Chronos-Aion_(Vienne,_Mus_St-Pierre_R_2001-5-131).jpg',
     },
     traditions: ['iran-ancient', 'philosophy'],
     era: 'اواخر هخامنشی تا دوره‌ی ساسانی',
@@ -899,6 +913,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Marble_Bust_of_Epicurus%2C_Roman_Copy.jpg/960px-Marble_Bust_of_Epicurus%2C_Roman_Copy.jpg',
       caption: 'تندیس مرمرین اپیکور (نسخه‌ی رومی از اصل یونانی) — صورت‌بندی کلاسیک معمای شر به او نسبت داده می‌شود',
       credit: 'Wikimedia Commons (Public Domain)',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Marble_Bust_of_Epicurus,_Roman_Copy.jpg',
     },
     traditions: ['philosophy', 'greece-rome', 'iran-ancient'],
     era: 'باستان تا فلسفه‌ی معاصر',
@@ -1005,6 +1020,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/5718._Bust_of_Heraclitus_in_Summer_Garden.jpg/960px-5718._Bust_of_Heraclitus_in_Summer_Garden.jpg',
       caption: 'تندیس هراکلیتوس افسوسی؛ فیلسوفی که مفهوم «لوگوس» را به‌عنوان نظم نهانِ هستی در فلسفه‌ی یونان بنیاد نهاد',
       credit: 'Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:5718._Bust_of_Heraclitus_in_Summer_Garden.jpg',
     },
     traditions: ['greece-rome', 'philosophy'],
     era: 'قرن ششم پیش از میلاد تا رواقیون',
@@ -1060,6 +1076,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Anahita_Dish%2C_400-600_AD%2C_Sasanian%2C_Iran%2C_silver_and_gilt_-_Cleveland_Museum_of_Art_-_DSC08123.JPG/960px-Anahita_Dish%2C_400-600_AD%2C_Sasanian%2C_Iran%2C_silver_and_gilt_-_Cleveland_Museum_of_Art_-_DSC08123.JPG',
       caption: 'بشقاب نقره‌ی زراندود ساسانی منسوب به آناهیتا (۴۰۰ تا ۶۰۰ میلادی) — موزه‌ی هنر کلیولند',
       credit: 'Cleveland Museum of Art — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Anahita_Dish,_400-600_AD,_Sasanian,_Iran,_silver_and_gilt_-_Cleveland_Museum_of_Art_-_DSC08123.JPG',
     },
     traditions: ['iran-ancient', 'vedic-india', 'greece-rome'],
     era: 'اوستایی، هخامنشی تا ساسانی',
@@ -1136,6 +1153,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Persepolis_-_carved_Faravahar.JPG/960px-Persepolis_-_carved_Faravahar.JPG',
       caption: 'نقش‌برجسته‌ی بالدار در تخت‌جمشید؛ برخی پژوهشگران آن را نماد «فرّه ایزدی» (خورنه‌ی شاهی) و برخی نماد «فروهر» می‌دانند',
       credit: 'تخت‌جمشید — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Persepolis_-_carved_Faravahar.JPG',
     },
     traditions: ['iran-ancient', 'shahnameh'],
     era: 'اوستایی، هخامنشی، ساسانی و شاهنامه',
@@ -1204,6 +1222,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://upload.wikimedia.org/wikipedia/commons/4/4e/Rostam_and_Sohrab_from_the_Windsor_Shahnameh.png',
       caption: 'رستم و سهراب — نگاره‌ای از شاهنامه‌ی ویندزور (قرن ۱۷ میلادی)',
       credit: 'Windsor Shahnameh (Royal Collection) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rostam_and_Sohrab_from_the_Windsor_Shahnameh.png',
     },
     traditions: ['shahnameh', 'iran-ancient'],
     era: 'حماسه‌ی سکایی-سیستانی، متون سغدی و شاهنامه',
@@ -1259,6 +1278,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg/960px-Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg',
       caption: 'پرومتئوس آتش را به انسان‌ها می‌آورد — نقاشی هاینریش فوگر (۱۸۱۷ میلادی)',
       credit: 'Liechtenstein Museum — Wikimedia Commons (Public Domain)',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Heinrich_fueger_1817_prometheus_brings_fire_to_mankind.jpg',
     },
     traditions: ['shahnameh', 'greece-rome'],
     era: 'اساطیر کهن ایران و یونان',
@@ -1313,4 +1333,12 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
       { targetId: 'jamshid', type: 'concept', note: 'گسترش فنون و هنرها از هوشنگ تا جمشید' },
     ],
   },
+];
+
+export const ATLAS_ENTITIES: AtlasEntity[] = [
+  ...CORE_ENTITIES,
+  ...DEITIES_PACK,
+  ...COSMOLOGY_PACK,
+  ...HEROES_PACK,
+  ...ANTAGONISTS_PACK,
 ];

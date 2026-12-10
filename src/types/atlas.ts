@@ -46,6 +46,7 @@ export interface EntityImage {
   url: string;
   caption: string;
   credit: string;
+  sourceUrl?: string;
 }
 
 export interface SourceRef {

@@ -129,19 +129,43 @@ export function EntityDialog({
           <div className="dialog-body">
             {entity.image && (
               <figure className="dialog-figure">
-                <img
-                  src={entity.image.url}
-                  alt={entity.image.caption}
-                  loading="eager"
-                  decoding="async"
-                  onError={(e) => {
-                    const fig = e.currentTarget.closest('figure');
-                    if (fig) fig.style.display = 'none';
-                  }}
-                />
+                <a
+                  href={entity.image.sourceUrl ?? entity.image.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="مشاهده‌ی نگاره در اندازه‌ی کامل"
+                  style={{ display: 'block' }}
+                >
+                  <img
+                    src={entity.image.url}
+                    alt={entity.image.caption}
+                    loading="eager"
+                    decoding="async"
+                    onError={(e) => {
+                      const fig = e.currentTarget.closest('figure');
+                      if (fig) fig.style.display = 'none';
+                    }}
+                  />
+                </a>
                 <figcaption>
                   <span>{entity.image.caption}</span>
-                  <span className="dialog-figure-credit">منبع نگاره: {entity.image.credit}</span>
+                  <span className="dialog-figure-credit">
+                    منبع نگاره: {entity.image.credit}
+                    {entity.image.sourceUrl && (
+                      <>
+                        {' — '}
+                        <a
+                          href={entity.image.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                        >
+                          لینک منبع عکس
+                          <ExternalLink size={11} />
+                        </a>
+                      </>
+                    )}
+                  </span>
                 </figcaption>
               </figure>
             )}
