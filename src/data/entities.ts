@@ -3,6 +3,9 @@ import { DEITIES_PACK } from './packs/deities';
 import { COSMOLOGY_PACK } from './packs/cosmology';
 import { HEROES_PACK } from './packs/heroes';
 import { ANTAGONISTS_PACK } from './packs/antagonists';
+import { PRE_ZOROASTRIAN_PACK } from './packs/pre-zoroastrian';
+import { LATE_ANCIENT_PACK } from './packs/late-ancient';
+import { SHAHNAMEH_PACK } from './packs/shahnameh';
 
 const CORE_ENTITIES: AtlasEntity[] = [
   {
@@ -1337,8 +1340,11 @@ const CORE_ENTITIES: AtlasEntity[] = [
 
 export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...CORE_ENTITIES,
+  ...PRE_ZOROASTRIAN_PACK,
   ...DEITIES_PACK,
   ...COSMOLOGY_PACK,
+  ...LATE_ANCIENT_PACK,
   ...HEROES_PACK,
+  ...SHAHNAMEH_PACK,
   ...ANTAGONISTS_PACK,
 ];

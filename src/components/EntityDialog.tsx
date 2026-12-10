@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, GitBranch, Layers, Sparkles, X } from 'lucide-react';
+import { BookOpen, ExternalLink, GitBranch, Layers, ScrollText, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
+import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 import { Emblem } from './Emblem';
 
@@ -9,6 +10,7 @@ interface EntityDialogProps {
   allEntities: AtlasEntity[];
   onClose: () => void;
   onSelectEntity: (id: string) => void;
+  onOpenStory: (storyId: string) => void;
 }
 
 export function EntityDialog({
@@ -16,6 +18,7 @@ export function EntityDialog({
   allEntities,
   onClose,
   onSelectEntity,
+  onOpenStory,
 }: EntityDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -287,6 +290,38 @@ export function EntityDialog({
                 <p>{entity.aiNote}</p>
               </section>
             )}
+
+            {/* Linked full stories */}
+            {(() => {
+              const relatedStories = ATLAS_STORIES.filter((s) =>
+                s.heroIds.includes(entity.id)
+              );
+              if (relatedStories.length === 0) return null;
+              return (
+                <section className="section-card">
+                  <h3>
+                    <ScrollText size={16} />
+                    داستان‌های کامل مرتبط
+                  </h3>
+                  <div className="relations-grid">
+                    {relatedStories.map((story) => (
+                      <button
+                        key={story.id}
+                        type="button"
+                        className="relation-btn"
+                        onClick={() => onOpenStory(story.id)}
+                      >
+                        <span className="relation-type">{story.category}</span>
+                        <span className="relation-target">{story.title}</span>
+                        <span className="relation-note">
+                          خواندن داستان کامل ({story.chapters.length} بخش • حدود {story.readingMinutes} دقیقه)
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
 
             {/* Related entities */}
             {entity.relations.length > 0 && (

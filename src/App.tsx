@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
-import { Compass, Dices, LayoutGrid, Network, Search } from 'lucide-react';
+import { BookOpenText, Compass, Dices, LayoutGrid, Network, Search } from 'lucide-react';
 import { ATLAS_ENTITIES } from './data/entities';
+import { ATLAS_STORIES } from './data/stories';
 import { ENTITY_KINDS, TRADITIONS } from './data/taxonomy';
 import type { EntityKind, TraditionId } from './types/atlas';
 import { Emblem } from './components/Emblem';
 import { ThemeToggle } from './components/ThemeToggle';
 import { EntityDialog } from './components/EntityDialog';
 import { ConstellationGraph } from './components/ConstellationGraph';
+import { StoriesView } from './components/StoriesView';
 
-type ViewMode = 'atlas' | 'graph';
+type ViewMode = 'atlas' | 'stories' | 'graph';
 
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('atlas');
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTradition, setSelectedTradition] = useState<TraditionId | 'all'>('all');
   const [selectedKind, setSelectedKind] = useState<EntityKind | 'all'>('all');
@@ -96,6 +99,15 @@ export function App() {
             <button
               type="button"
               className="view-tab"
+              aria-pressed={viewMode === 'stories'}
+              onClick={() => setViewMode('stories')}
+            >
+              <BookOpenText size={15} />
+              داستان‌ها
+            </button>
+            <button
+              type="button"
+              className="view-tab"
               aria-pressed={viewMode === 'graph'}
               onClick={() => setViewMode('graph')}
             >
@@ -133,6 +145,10 @@ export function App() {
             <span>جُستار مستند</span>
           </div>
           <div className="stat-pill">
+            <strong>{ATLAS_STORIES.length}</strong>
+            <span>داستان کامل</span>
+          </div>
+          <div className="stat-pill">
             <strong>{totalLenses}</strong>
             <span>لنز و روایت</span>
           </div>
@@ -143,7 +159,8 @@ export function App() {
         </div>
       </section>
 
-      <section className="filter-bar" aria-label="جست‌وجو و فیلتر">
+      {viewMode !== 'stories' && (
+        <section className="filter-bar" aria-label="جست‌وجو و فیلتر">
         <div className="search-row">
           <div className="search-box">
             <Search size={17} />
@@ -214,9 +231,20 @@ export function App() {
           ))}
         </div>
       </section>
+      )}
 
       <main>
-        {filteredEntities.length === 0 ? (
+        {viewMode === 'stories' ? (
+          <StoriesView
+            activeStoryId={activeStoryId}
+            onSelectStory={(id) => {
+              setActiveStoryId(id);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            allEntities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+          />
+        ) : filteredEntities.length === 0 ? (
           <div className="empty-state">
             <p style={{ margin: '0 0 12px', fontSize: '1rem' }}>
               جُستاری با این فیلترها پیدا نشد.
@@ -309,13 +337,19 @@ export function App() {
         allEntities={ATLAS_ENTITIES}
         onClose={() => setActiveEntityId(null)}
         onSelectEntity={(id) => setActiveEntityId(id)}
+        onOpenStory={(storyId) => {
+          setActiveEntityId(null);
+          setActiveStoryId(storyId);
+          setViewMode('stories');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       <footer className="site-footer">
         <span>
           چِهر (Chehr) — پروژه‌ی متن‌باز و پژوهشی • داده‌ها مبتنی بر منابع نخستین و دانشنامه‌های معتبر
         </span>
-        <span>فاز ۱: اساطیر ایران باستان، پیوندهای هندوایرانی و مفاهیم پایه‌ی فلسفه</span>
+        <span>ایرانِ پیشازرتشتی و عیلام، اساطیر اوستایی و پهلوی، شاهنامه و مفاهیم پایه‌ی فلسفه</span>
       </footer>
     </div>
   );

@@ -37,6 +37,7 @@
   --accent-ochre-soft: light-dark(rgba(158, 59, 46, 0.11), rgba(212, 101, 82, 0.15));
 
   /* Mineral Tradition Colors (muted, natural pigments — never neon) */
+  --trad-elam: light-dark(#4e7264, #7fa898);
   --trad-iran: light-dark(#9a6f28, #d1a45c);
   --trad-shahnameh: light-dark(#9e3b2e, #d46552);
   --trad-india: light-dark(#b36b19, #e09643);

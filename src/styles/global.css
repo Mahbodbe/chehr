@@ -913,6 +913,160 @@ dialog::backdrop {
   color: var(--ink-muted);
 }
 
+/* Stories View & Reader */
+.stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.story-card {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--accent-bronze);
+}
+
+.story-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.story-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.story-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.story-read-cta {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-ochre);
+}
+
+.story-reader {
+  max-width: 820px;
+  margin: 0 auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px 34px;
+  box-shadow: var(--shadow-card);
+}
+
+.story-reader-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.story-meta-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.story-reader-header h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.story-reader-header p {
+  margin: 0 0 20px;
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
+}
+
+.story-reader-banner {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 24px;
+  height: 280px;
+  background: var(--bg-subtle);
+}
+
+.story-reader-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.story-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.story-chapter h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--accent-bronze);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chapter-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-bronze-soft);
+  border: 1px solid var(--accent-bronze);
+  color: var(--accent-bronze);
+  font-size: 0.82rem;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.story-chapter p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 2;
+  color: var(--ink-primary);
+  white-space: pre-line;
+}
+
 /* Theme toggle icon visibility driven by CSS without JS class hacks */
 .theme-icon-sun {
   display: none;

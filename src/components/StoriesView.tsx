@@ -1,0 +1,178 @@
+import { useState } from 'react';
+import { ArrowRight, BookOpen, Clock, ExternalLink, ScrollText } from 'lucide-react';
+import { ATLAS_STORIES, type AtlasStory } from '../data/stories';
+import type { AtlasEntity } from '../types/atlas';
+
+interface StoriesViewProps {
+  activeStoryId: string | null;
+  onSelectStory: (id: string | null) => void;
+  allEntities: AtlasEntity[];
+  onSelectEntity: (id: string) => void;
+}
+
+type StoryFilter = 'all' | AtlasStory['category'];
+
+export function StoriesView({
+  activeStoryId,
+  onSelectStory,
+  allEntities,
+  onSelectEntity,
+}: StoriesViewProps) {
+  const [filter, setFilter] = useState<StoryFilter>('all');
+
+  const activeStory = ATLAS_STORIES.find((s) => s.id === activeStoryId) ?? null;
+
+  if (activeStory) {
+    const linkedHeroes = activeStory.heroIds
+      .map((id) => allEntities.find((e) => e.id === id))
+      .filter((e): e is AtlasEntity => Boolean(e));
+
+    return (
+      <article className="story-reader">
+        <div className="story-reader-top">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => onSelectStory(null)}
+          >
+            <ArrowRight size={16} />
+            بازگشت به فهرست داستان‌ها
+          </button>
+
+          <div className="story-meta-badges">
+            <span className="entity-kind-badge">{activeStory.category}</span>
+            <span className="entity-kind-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Clock size={13} />
+              حدود {activeStory.readingMinutes} دقیقه مطالعه
+            </span>
+          </div>
+        </div>
+
+        <header className="story-reader-header">
+          <h2>{activeStory.title}</h2>
+          <p>{activeStory.subtitle}</p>
+        </header>
+
+        {activeStory.image && (
+          <div className="story-reader-banner">
+            <img src={activeStory.image} alt={activeStory.title} loading="eager" decoding="async" />
+          </div>
+        )}
+
+        <div className="story-chapters">
+          {activeStory.chapters.map((ch, idx) => (
+            <section key={ch.heading} className="story-chapter">
+              <h3>
+                <span className="chapter-num">{idx + 1}</span>
+                {ch.heading}
+              </h3>
+              <p>{ch.body}</p>
+            </section>
+          ))}
+        </div>
+
+        {linkedHeroes.length > 0 && (
+          <section className="section-card" style={{ marginTop: 20 }}>
+            <h3>جُستارهای مرتبط در اطلس چِهر</h3>
+            <div className="chip-row" style={{ marginTop: 8 }}>
+              {linkedHeroes.map((hero) => (
+                <button
+                  key={hero.id}
+                  type="button"
+                  className="btn"
+                  onClick={() => onSelectEntity(hero.id)}
+                >
+                  {hero.title}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="section-card" style={{ marginTop: 14 }}>
+          <h3>
+            <BookOpen size={16} />
+            منابع مستند این داستان
+          </h3>
+          <ul className="sources-list">
+            {activeStory.sources.map((src) => (
+              <li key={`${src.title}-${src.locator}`}>
+                <strong>{src.title}</strong>
+                <span>— {src.locator}</span>
+                {src.url && (
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                  >
+                    مشاهده مرجع
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
+    );
+  }
+
+  const visibleStories =
+    filter === 'all'
+      ? ATLAS_STORIES
+      : ATLAS_STORIES.filter((s) => s.category === filter);
+
+  return (
+    <section aria-label="بخش داستان‌های کامل">
+      <div className="chip-row" style={{ marginBottom: 18 }}>
+        <span className="chip-group-label">دسته‌بندی داستان‌ها:</span>
+        {(['all', 'شاهنامه', 'اساطیر کهن ایران (غیرشاهنامه‌ای)'] as StoryFilter[]).map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            className="chip"
+            aria-pressed={filter === cat}
+            onClick={() => setFilter(cat)}
+          >
+            {cat === 'all' ? `همه (${ATLAS_STORIES.length})` : cat}
+          </button>
+        ))}
+      </div>
+
+      <div className="stories-grid">
+        {visibleStories.map((story) => (
+          <button
+            key={story.id}
+            type="button"
+            className="story-card"
+            onClick={() => onSelectStory(story.id)}
+          >
+            {story.image && (
+              <div className="card-media">
+                <img src={story.image} alt={story.title} loading="lazy" decoding="async" />
+                <span className="card-media-badge">{story.category}</span>
+              </div>
+            )}
+            <div className="story-card-body">
+              <div className="story-card-top">
+                {!story.image && <span className="entity-kind-badge">{story.category}</span>}
+                <span className="story-time">
+                  <Clock size={13} />
+                  {story.readingMinutes} دقیقه
+                </span>
+              </div>
+              <h3 className="entity-title">{story.title}</h3>
+              <p className="entity-subtitle">{story.subtitle}</p>
+              <p className="entity-summary">{story.summary}</p>
+              <div className="story-read-cta">
+                <ScrollText size={14} />
+                خواندن داستان کامل ({story.chapters.length} بخش)
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

@@ -1,4 +1,5 @@
 export type TraditionId =
+  | 'elam'
   | 'iran-ancient'
   | 'shahnameh'
   | 'vedic-india'
