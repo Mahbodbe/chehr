@@ -11,11 +11,15 @@ html {
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
+  overflow-x: clip;
+  max-width: 100%;
   background-color: var(--bg-canvas);
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--accent-bronze-soft), transparent 70%),
@@ -139,6 +143,14 @@ dialog::backdrop {
   padding: 4px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .view-tab {
@@ -147,12 +159,14 @@ dialog::backdrop {
   gap: 6px;
   border: none;
   background: transparent;
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: var(--radius-pill);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--ink-secondary);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.18s ease, color 0.18s ease;
 }
 
@@ -366,7 +380,7 @@ dialog::backdrop {
 /* Atlas Grid */
 .atlas-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -916,7 +930,7 @@ dialog::backdrop {
 /* Stories View & Reader */
 .stories-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -1484,16 +1498,54 @@ dialog::backdrop {
 
 @media (max-width: 640px) {
   .app-shell {
-    padding: 12px 12px 48px;
+    padding: 10px 12px 48px;
   }
   .site-header {
     padding: 12px 14px;
+    gap: 12px;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .view-tabs {
+    width: 100%;
+    border-radius: var(--radius-md);
   }
   .hero-intro {
     padding: 16px;
   }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+    gap: 10px;
+  }
+  dialog {
+    max-width: calc(100dvw - 16px);
+    width: calc(100dvw - 16px);
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
   .dialog-header,
   .dialog-body {
-    padding-inline: 16px;
+    padding-inline: 14px;
+  }
+  .dialog-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dialog-title-group h1 {
+    font-size: 1.2rem;
+  }
+  .story-reader,
+  .tree-panel,
+  .guide-detail,
+  .compare-panel,
+  .questions-panel {
+    padding: 16px 14px 24px;
+  }
+  .story-reader-header h2 {
+    font-size: 1.32rem;
   }
 }
