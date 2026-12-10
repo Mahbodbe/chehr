@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, BookOpen, ExternalLink, GitBranch, Layers, ScrollText, Sparkles, X } from 'lucide-react';
+import { Bookmark, BookOpen, Check, ExternalLink, GitBranch, Layers, Link2, ScrollText, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -27,11 +27,25 @@ export function EntityDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [activeLensIndex, setActiveLensIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   // Reset active tab whenever entity changes
   useEffect(() => {
     setActiveLensIndex(0);
+    setCopied(false);
   }, [entity?.id]);
+
+  const handleCopyLink = async () => {
+    if (!entity) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#entity/${entity.id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.hash = `entity/${entity.id}`;
+    }
+  };
 
   // Open/close native <dialog> via showModal()
   useEffect(() => {
@@ -122,6 +136,15 @@ export function EntityDialog({
             </div>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-icon"
+                onClick={handleCopyLink}
+                title={copied ? 'لینک کپی شد!' : 'کپی لینک مستقیم این جُستار'}
+                aria-label="کپی لینک مستقیم این جُستار"
+              >
+                {copied ? <Check size={17} color="var(--accent-bronze)" /> : <Link2 size={17} />}
+              </button>
               <button
                 type="button"
                 className="btn btn-icon"

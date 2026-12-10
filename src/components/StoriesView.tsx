@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, Clock, ExternalLink, ScrollText } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Clock, ExternalLink, Link2, ScrollText } from 'lucide-react';
 import { ATLAS_STORIES, type AtlasStory } from '../data/stories';
 import type { AtlasEntity } from '../types/atlas';
 
@@ -19,8 +19,20 @@ export function StoriesView({
   onSelectEntity,
 }: StoriesViewProps) {
   const [filter, setFilter] = useState<StoryFilter>('all');
+  const [copiedStory, setCopiedStory] = useState(false);
 
   const activeStory = ATLAS_STORIES.find((s) => s.id === activeStoryId) ?? null;
+
+  const handleCopyStoryLink = async (id: string) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#story/${id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedStory(true);
+      setTimeout(() => setCopiedStory(false), 1800);
+    } catch {
+      window.location.hash = `story/${id}`;
+    }
+  };
 
   if (activeStory) {
     const linkedHeroes = activeStory.heroIds
@@ -40,6 +52,15 @@ export function StoriesView({
           </button>
 
           <div className="story-meta-badges">
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: '5px 12px', fontSize: '0.78rem' }}
+              onClick={() => handleCopyStoryLink(activeStory.id)}
+            >
+              {copiedStory ? <Check size={14} color="var(--accent-bronze)" /> : <Link2 size={14} />}
+              {copiedStory ? 'لینک کپی شد' : 'کپی لینک داستان'}
+            </button>
             <span className="entity-kind-badge">{activeStory.category}</span>
             <span className="entity-kind-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <Clock size={13} />
