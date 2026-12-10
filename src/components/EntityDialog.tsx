@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, GitBranch, Layers, ScrollText, Sparkles, X } from 'lucide-react';
+import { Bookmark, BookOpen, ExternalLink, GitBranch, Layers, ScrollText, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -8,6 +8,8 @@ import { Emblem } from './Emblem';
 interface EntityDialogProps {
   entity: AtlasEntity | null;
   allEntities: AtlasEntity[];
+  isBookmarked: boolean;
+  onToggleBookmark: () => void;
   onClose: () => void;
   onSelectEntity: (id: string) => void;
   onOpenStory: (storyId: string) => void;
@@ -16,6 +18,8 @@ interface EntityDialogProps {
 export function EntityDialog({
   entity,
   allEntities,
+  isBookmarked,
+  onToggleBookmark,
   onClose,
   onSelectEntity,
   onOpenStory,
@@ -117,16 +121,31 @@ export function EntityDialog({
               </div>
             </div>
 
-            <form method="dialog">
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               <button
-                type="submit"
+                type="button"
                 className="btn btn-icon"
-                aria-label="بستن پنجره"
-                autoFocus
+                onClick={onToggleBookmark}
+                aria-pressed={isBookmarked}
+                title={isBookmarked ? 'حذف از نشانه‌گذاری‌ها' : 'افزودن به نشانه‌گذاری‌ها'}
               >
-                <X size={18} />
+                <Bookmark
+                  size={17}
+                  color={isBookmarked ? 'var(--accent-bronze)' : 'currentColor'}
+                  fill={isBookmarked ? 'var(--accent-bronze)' : 'none'}
+                />
               </button>
-            </form>
+              <form method="dialog">
+                <button
+                  type="submit"
+                  className="btn btn-icon"
+                  aria-label="بستن پنجره"
+                  autoFocus
+                >
+                  <X size={18} />
+                </button>
+              </form>
+            </div>
           </header>
 
           <div className="dialog-body">

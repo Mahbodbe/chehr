@@ -1,5 +1,16 @@
-import { useMemo, useState } from 'react';
-import { BookOpenText, Compass, Dices, GitFork, LayoutGrid, Network, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeftRight,
+  Bookmark,
+  BookOpenText,
+  Clock,
+  Compass,
+  Dices,
+  GitFork,
+  LayoutGrid,
+  Network,
+  Search,
+} from 'lucide-react';
 import { ATLAS_ENTITIES } from './data/entities';
 import { ATLAS_STORIES } from './data/stories';
 import { ENTITY_KINDS, TRADITIONS } from './data/taxonomy';
@@ -10,8 +21,22 @@ import { EntityDialog } from './components/EntityDialog';
 import { ConstellationGraph } from './components/ConstellationGraph';
 import { StoriesView } from './components/StoriesView';
 import { TreeView } from './components/TreeView';
+import { TimelineAndGuidesView } from './components/TimelineAndGuidesView';
+import { CompareView } from './components/CompareView';
 
-type ViewMode = 'atlas' | 'tree' | 'stories' | 'graph';
+type ViewMode = 'atlas' | 'tree' | 'stories' | 'guides' | 'compare' | 'graph';
+
+const BOOKMARKS_KEY = 'chehr-bookmarks';
+
+function loadBookmarks(): string[] {
+  try {
+    const raw = localStorage.getItem(BOOKMARKS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('atlas');
@@ -20,7 +45,23 @@ export function App() {
   const [selectedTradition, setSelectedTradition] = useState<TraditionId | 'all'>('all');
   const [selectedKind, setSelectedKind] = useState<EntityKind | 'all'>('all');
   const [onlyMultiTradition, setOnlyMultiTradition] = useState(false);
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+    } catch {
+      // ignore storage errors
+    }
+  }, [bookmarks]);
+
+  const toggleBookmark = (id: string) => {
+    setBookmarks((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const filteredEntities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -32,6 +73,9 @@ export function App() {
         return false;
       }
       if (onlyMultiTradition && entity.traditions.length < 2) {
+        return false;
+      }
+      if (onlyBookmarked && !bookmarks.includes(entity.id)) {
         return false;
       }
       if (!q) return true;
@@ -49,7 +93,7 @@ export function App() {
 
       return haystack.includes(q);
     });
-  }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition]);
+  }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked, bookmarks]);
 
   const activeEntity = useMemo(
     () => ATLAS_ENTITIES.find((e) => e.id === activeEntityId) ?? null,
@@ -118,6 +162,24 @@ export function App() {
             <button
               type="button"
               className="view-tab"
+              aria-pressed={viewMode === 'guides'}
+              onClick={() => setViewMode('guides')}
+            >
+              <Clock size={15} />
+              خط زمان و مفاهیم
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={viewMode === 'compare'}
+              onClick={() => setViewMode('compare')}
+            >
+              <ArrowLeftRight size={15} />
+              مقایسه
+            </button>
+            <button
+              type="button"
+              className="view-tab"
               aria-pressed={viewMode === 'graph'}
               onClick={() => setViewMode('graph')}
             >
@@ -169,30 +231,40 @@ export function App() {
         </div>
       </section>
 
-      {viewMode !== 'stories' && viewMode !== 'tree' && (
+      {(viewMode === 'atlas' || viewMode === 'graph') && (
         <section className="filter-bar" aria-label="جست‌وجو و فیلتر">
-        <div className="search-row">
-          <div className="search-box">
-            <Search size={17} />
-            <input
-              type="search"
-              className="search-input"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="جست‌وجو در نام، ریشه، متن یا منبع (مثلاً: میترا، بندهش، آناهیتا، فرّه، ساپولسکی...)"
-              aria-label="جست‌وجو در جُستارها"
-            />
-          </div>
+          <div className="search-row">
+            <div className="search-box">
+              <Search size={17} />
+              <input
+                type="search"
+                className="search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="جست‌وجو در نام، ریشه، متن یا منبع (مثلاً: میترا، بندهش، آناهیتا، فرّه، ساپولسکی...)"
+                aria-label="جست‌وجو در جُستارها"
+              />
+            </div>
 
-          <button
-            type="button"
-            className="chip"
-            aria-pressed={onlyMultiTradition}
-            onClick={() => setOnlyMultiTradition((v) => !v)}
-          >
-            فقط جُستارهای چندسنتی (تداخل فرهنگی)
-          </button>
-        </div>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={onlyMultiTradition}
+              onClick={() => setOnlyMultiTradition((v) => !v)}
+            >
+              فقط جُستارهای چندسنتی
+            </button>
+
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={onlyBookmarked}
+              onClick={() => setOnlyBookmarked((v) => !v)}
+            >
+              <Bookmark size={14} fill={onlyBookmarked ? 'currentColor' : 'none'} />
+              نشانه‌گذاری‌شده‌ها ({bookmarks.length})
+            </button>
+          </div>
 
         <div className="chip-row">
           <span className="chip-group-label">سنت و حوزه:</span>
@@ -249,6 +321,16 @@ export function App() {
             entities={ATLAS_ENTITIES}
             onSelectEntity={(id) => setActiveEntityId(id)}
           />
+        ) : viewMode === 'guides' ? (
+          <TimelineAndGuidesView
+            allEntities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+          />
+        ) : viewMode === 'compare' ? (
+          <CompareView
+            allEntities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+          />
         ) : viewMode === 'stories' ? (
           <StoriesView
             activeStoryId={activeStoryId}
@@ -272,6 +354,7 @@ export function App() {
                 setSelectedTradition('all');
                 setSelectedKind('all');
                 setOnlyMultiTradition(false);
+                setOnlyBookmarked(false);
               }}
             >
               پاک کردن فیلترها
@@ -335,6 +418,14 @@ export function App() {
                       {entity.lenses.length} روایت
                     </span>
                   )}
+                  {bookmarks.includes(entity.id) && (
+                    <Bookmark
+                      size={14}
+                      color="var(--accent-bronze)"
+                      fill="var(--accent-bronze)"
+                      aria-label="نشانه‌گذاری‌شده"
+                    />
+                  )}
                 </div>
               </button>
             ))}
@@ -350,6 +441,10 @@ export function App() {
       <EntityDialog
         entity={activeEntity}
         allEntities={ATLAS_ENTITIES}
+        isBookmarked={activeEntity ? bookmarks.includes(activeEntity.id) : false}
+        onToggleBookmark={() => {
+          if (activeEntity) toggleBookmark(activeEntity.id);
+        }}
         onClose={() => setActiveEntityId(null)}
         onSelectEntity={(id) => setActiveEntityId(id)}
         onOpenStory={(storyId) => {
