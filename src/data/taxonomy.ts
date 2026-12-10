@@ -1,0 +1,64 @@
+import type { EntityKind, RelationType, TraditionId } from '../types/atlas';
+
+export interface TraditionMeta {
+  id: TraditionId;
+  label: string;
+  shortLabel: string;
+  colorVar: string;
+  hex: string;
+}
+
+export const TRADITIONS: Record<TraditionId, TraditionMeta> = {
+  'iran-ancient': {
+    id: 'iran-ancient',
+    label: 'ایران باستان (اوستا و پهلوی)',
+    shortLabel: 'ایران باستان',
+    colorVar: 'var(--trad-iran)',
+    hex: '#C89B54',
+  },
+  shahnameh: {
+    id: 'shahnameh',
+    label: 'حماسه و شاهنامه',
+    shortLabel: 'شاهنامه',
+    colorVar: 'var(--trad-shahnameh)',
+    hex: '#C2523E',
+  },
+  'vedic-india': {
+    id: 'vedic-india',
+    label: 'هند و وداها',
+    shortLabel: 'ودایی',
+    colorVar: 'var(--trad-india)',
+    hex: '#D48A3B',
+  },
+  'greece-rome': {
+    id: 'greece-rome',
+    label: 'یونان و روم باستان',
+    shortLabel: 'یونان و روم',
+    colorVar: 'var(--trad-greece)',
+    hex: '#B0745D',
+  },
+  philosophy: {
+    id: 'philosophy',
+    label: 'فلسفه و اندیشه',
+    shortLabel: 'فلسفه',
+    colorVar: 'var(--trad-philosophy)',
+    hex: '#92887D',
+  },
+};
+
+export const ENTITY_KINDS: Record<EntityKind, { label: string }> = {
+  deity: { label: 'ایزد / آفریدگار' },
+  creature: { label: 'موجود اسطوره‌ای' },
+  hero: { label: 'پهلوان / شهریار' },
+  cosmology: { label: 'کیهان‌شناسی و مفهوم' },
+  philosophy: { label: 'مسئله‌ی فلسفی' },
+};
+
+export const RELATION_LABELS: Record<RelationType, string> = {
+  cognate: 'هم‌ریشه با',
+  antagonist: 'در تقابل با',
+  evolved: 'تحول‌یافته به',
+  ally: 'یاور و همراه',
+  influenced: 'پیوند و اثرگذاری',
+  concept: 'مرتبط با',
+};

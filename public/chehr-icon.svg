@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#141210"/>
+  <rect x="6" y="6" width="116" height="116" rx="22" stroke="#C89B54" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Stylized 12-petal Achaemenid lotus / sun rosette -->
+  <circle cx="64" cy="64" r="36" stroke="#C89B54" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <circle cx="64" cy="64" r="24" stroke="#9E3B2E" stroke-width="2.5"/>
+  <path d="M64 20 L69 44 L64 52 L59 44 Z" fill="#C89B54"/>
+  <path d="M64 108 L69 84 L64 76 L59 84 Z" fill="#C89B54"/>
+  <path d="M20 64 L44 59 L52 64 L44 69 Z" fill="#C89B54"/>
+  <path d="M108 64 L84 59 L76 64 L84 69 Z" fill="#C89B54"/>
+  <path d="M33 33 L51 47 L53 53 L47 51 Z" fill="#C2523E"/>
+  <path d="M95 95 L77 81 L75 75 L81 77 Z" fill="#C2523E"/>
+  <path d="M95 33 L81 51 L75 53 L77 47 Z" fill="#C2523E"/>
+  <path d="M33 95 L47 77 L53 75 L51 81 Z" fill="#C2523E"/>
+  <circle cx="64" cy="64" r="10" fill="#F4EFE6"/>
+  <circle cx="64" cy="64" r="4.5" fill="#9E3B2E"/>
+</svg>

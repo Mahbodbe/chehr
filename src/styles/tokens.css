@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Chehr (چِهر) — Parchment & Obsidian Design System
+   Uses native CSS color-scheme + light-dark() per modern-web-guidance.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Reflect <meta name="color-scheme"> override back into CSS color-scheme */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Core Surfaces — Warm Parchment (Light) / Obsidian Stone (Dark) */
+  --bg-canvas: light-dark(#f4efe6, #141210);
+  --bg-surface: light-dark(#fbf8f2, #1c1916);
+  --bg-elevated: light-dark(#fffdf9, #24201c);
+  --bg-subtle: light-dark(#eae2d3, #29241f);
+  --bg-badge: light-dark(#e6dccb, #2e2822);
+
+  /* Ink & Typography */
+  --ink-primary: light-dark(#1e1a16, #eee7db);
+  --ink-secondary: light-dark(#544a40, #b8ada0);
+  --ink-muted: light-dark(#7c7063, #8c8175);
+
+  /* Borders & Hairlines */
+  --border-subtle: light-dark(rgba(72, 56, 38, 0.14), rgba(226, 206, 174, 0.12));
+  --border-strong: light-dark(rgba(72, 56, 38, 0.28), rgba(226, 206, 174, 0.24));
+
+  /* Heritage Accents — Terracotta Ochre & Antique Bronze */
+  --accent-bronze: light-dark(#9a6f28, #d1a45c);
+  --accent-ochre: light-dark(#9e3b2e, #d46552);
+  --accent-bronze-soft: light-dark(rgba(154, 111, 40, 0.12), rgba(209, 164, 92, 0.14));
+  --accent-ochre-soft: light-dark(rgba(158, 59, 46, 0.11), rgba(212, 101, 82, 0.15));
+
+  /* Mineral Tradition Colors (muted, natural pigments — never neon) */
+  --trad-iran: light-dark(#9a6f28, #d1a45c);
+  --trad-shahnameh: light-dark(#9e3b2e, #d46552);
+  --trad-india: light-dark(#b36b19, #e09643);
+  --trad-greece: light-dark(#7c4d3a, #c78b73);
+  --trad-philosophy: light-dark(#5c554d, #a89f94);
+
+  /* Shadows & Elevation */
+  --shadow-card: light-dark(
+    0 2px 10px rgba(34, 24, 14, 0.06),
+    0 4px 18px rgba(0, 0, 0, 0.42)
+  );
+  --shadow-hover: light-dark(
+    0 10px 28px rgba(34, 24, 14, 0.11),
+    0 12px 32px rgba(0, 0, 0, 0.58)
+  );
+  --shadow-dialog: light-dark(
+    0 24px 64px rgba(24, 17, 10, 0.26),
+    0 28px 80px rgba(0, 0, 0, 0.78)
+  );
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans Arabic', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-display: 'Vazirmatn', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+}

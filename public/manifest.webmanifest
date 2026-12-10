@@ -1,0 +1,20 @@
+{
+  "name": "چِهر — اطلس اساطیر و فلسفه",
+  "short_name": "چِهر",
+  "description": "اطلس تعاملی، مستند و چندروایتی اساطیر ایران، اساطیر جهان و فلسفه",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#141210",
+  "theme_color": "#C89B54",
+  "icons": [
+    {
+      "src": "./chehr-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
