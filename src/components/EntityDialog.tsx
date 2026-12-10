@@ -141,10 +141,6 @@ export function EntityDialog({
                     alt={entity.image.caption}
                     loading="eager"
                     decoding="async"
-                    onError={(e) => {
-                      const fig = e.currentTarget.closest('figure');
-                      if (fig) fig.style.display = 'none';
-                    }}
                   />
                 </a>
                 <figcaption>

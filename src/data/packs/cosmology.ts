@@ -136,7 +136,7 @@ export const COSMOLOGY_PACK: AtlasEntity[] = [
     kind: 'cosmology',
     emblem: 'serpent-peak',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/2009-05-13_Damavand_from_Abbasabad_08.jpg/960px-2009-05-13_Damavand_from_Abbasabad_08.jpg',
+      url: './images/airyanem-vaeja.jpg',
       caption: 'قله‌ی دماوند در رشته‌کوه البرز؛ بازتاب جغرافیاییِ «کوه هرا» (Harā Bərəzaitī) در اساطیر ایران',
       credit: 'Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:2009-05-13_Damavand_from_Abbasabad_08.jpg',

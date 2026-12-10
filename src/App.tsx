@@ -250,10 +250,6 @@ export function App() {
                       alt={entity.title}
                       loading="lazy"
                       decoding="async"
-                      onError={(e) => {
-                        const wrap = e.currentTarget.closest('.card-media');
-                        if (wrap) (wrap as HTMLElement).style.display = 'none';
-                      }}
                     />
                     <span className="card-media-badge">
                       {ENTITY_KINDS[entity.kind].label}

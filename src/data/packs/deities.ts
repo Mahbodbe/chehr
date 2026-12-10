@@ -67,7 +67,7 @@ export const DEITIES_PACK: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'rostam-club',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Bishapur_V_relief_Bahram_Ist.JPG/960px-Bishapur_V_relief_Bahram_Ist.JPG',
+      url: './images/verethraghna.jpg',
       caption: 'نقش‌برجسته‌ی تاج‌گذاری بهرام یکم ساسانی در تنگ چوگانِ بیشاپور؛ شاهان ساسانی نام و شکوه خود را به ایزد بهرام پیوند می‌زدند',
       credit: 'تنگ چوگان، بیشاپور — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bishapur_V_relief_Bahram_Ist.JPG',
@@ -184,7 +184,7 @@ export const DEITIES_PACK: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'fire-torch',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Templo_zoroastrista%2C_Yazd%2C_Ir%C3%A1n%2C_2016-09-21%2C_DD_45.jpg/960px-Templo_zoroastrista%2C_Yazd%2C_Ir%C3%A1n%2C_2016-09-21%2C_DD_45.jpg',
+      url: './images/atar.jpg',
       caption: 'آتشکده‌ی بهرام یزد (آتشِ ورهرام)؛ یکی از کهن‌ترین آتش‌های فروزان در سنت زرتشتی',
       credit: 'آتشکده‌ی یزد — Wikimedia Commons (Diego Delso)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Templo_zoroastrista,_Yazd,_Ir%C3%A1n,_2016-09-21,_DD_45.jpg',
@@ -246,7 +246,7 @@ export const DEITIES_PACK: AtlasEntity[] = [
     kind: 'deity',
     emblem: 'simurgh-feather',
     image: {
-      url: 'https://upload.wikimedia.org/wikipedia/commons/a/a2/Ephedra_distachya.jpg',
+      url: './images/haoma-soma.jpg',
       caption: 'گیاه اِفدرا (Ephedra)؛ نامزد اصلیِ گیاه‌شناسان و ایران‌شناسان برای گیاه «هوم» در آیین‌های زرتشتی',
       credit: 'Wikimedia Commons (Public Domain / CC)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ephedra_distachya.jpg',

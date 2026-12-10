@@ -11,7 +11,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'chalice-crown',
     image: {
-      url: 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Baysonghori_Shahnameh_6_The_tyrant_Zahhak_is_nailed_to_the_walls_of_a_cave_in_Mount_Damavand.jpg',
+      url: './images/fereydun-kaveh.jpg',
       caption: 'بند کردن ضحاک در غار کوه دماوند به دست فریدون — نگاره‌ای از شاهنامه‌ی بایسنقری (۱۴۳۰ میلادی)',
       credit: 'شاهنامه‌ی بایسنقری، کاخ گلستان — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Baysonghori_Shahnameh_6_The_tyrant_Zahhak_is_nailed_to_the_walls_of_a_cave_in_Mount_Damavand.jpg',
@@ -73,7 +73,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'sirius-star',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Arash_Kamangir_statue_3.JPG/960px-Arash_Kamangir_statue_3.JPG',
+      url: './images/arash.jpg',
       caption: 'تندیس آرش کمانگیر (اثر بهروز حشمت، کاخ سعدآباد تهران) — نماد جان‌فشانی برای مرز و سرزمین',
       credit: 'Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Arash_Kamangir_statue_3.JPG',
@@ -138,7 +138,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'fire-torch',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/%22The_Fire_Ordeal_of_Siyavush%22%2C_Folio_from_a_Shahnama_%28Book_of_Kings%29_of_Firdausi_MET_sf45-150r.jpg/960px-%22The_Fire_Ordeal_of_Siyavush%22%2C_Folio_from_a_Shahnama_%28Book_of_Kings%29_of_Firdausi_MET_sf45-150r.jpg',
+      url: './images/siyavash.jpg',
       caption: 'گذر سیاوش از آتش برای اثبات بی‌گناهی — برگی از شاهنامه در موزه‌ی متروپولیتن نیویورک',
       credit: 'Metropolitan Museum of Art — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:%22The_Fire_Ordeal_of_Siyavush%22,_Folio_from_a_Shahnama_(Book_of_Kings)_of_Firdausi_MET_sf45-150r.jpg',
@@ -199,7 +199,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'chalice-crown',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Kai_Khusrau_Shahnameh_Met_34.24.5.jpg/960px-Kai_Khusrau_Shahnameh_Met_34.24.5.jpg',
+      url: './images/kay-khosrow.jpg',
       caption: 'کیخسرو در شاهنامه — نگاره‌ای در موزه‌ی متروپولیتن نیویورک (34.24.5)',
       credit: 'Metropolitan Museum of Art — Wikimedia Commons',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kai_Khusrau_Shahnameh_Met_34.24.5.jpg',
@@ -302,7 +302,7 @@ export const HEROES_PACK: AtlasEntity[] = [
     kind: 'hero',
     emblem: 'renewal-orb',
     image: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Hamun_Solmaz_Daryani_Hamoun_3.jpg/960px-Hamun_Solmaz_Daryani_Hamoun_3.jpg',
+      url: './images/saoshyant.jpg',
       caption: 'دریاچه‌ی هامون (سیستان) — هم‌تراز جغرافیاییِ دریاچه‌ی «کیانسه» (Kąsaoya) در اساطیر اوستا و بندهش',
       credit: 'Wikimedia Commons (Solmaz Daryani)',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hamun_Solmaz_Daryani_Hamoun_3.jpg',
