@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chehr-atlas-v8';
+const CACHE_NAME = 'chehr-atlas-v9';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
   Bookmark,
@@ -19,12 +19,27 @@ import type { EntityKind, TraditionId } from './types/atlas';
 import { Emblem } from './components/Emblem';
 import { ThemeToggle } from './components/ThemeToggle';
 import { EntityDialog } from './components/EntityDialog';
-import { ConstellationGraph } from './components/ConstellationGraph';
-import { StoriesView } from './components/StoriesView';
-import { TreeView } from './components/TreeView';
-import { TimelineAndGuidesView } from './components/TimelineAndGuidesView';
-import { CompareView } from './components/CompareView';
-import { QuestionsView } from './components/QuestionsView';
+
+const ConstellationGraph = lazy(() =>
+  import('./components/ConstellationGraph').then((m) => ({ default: m.ConstellationGraph }))
+);
+const StoriesView = lazy(() =>
+  import('./components/StoriesView').then((m) => ({ default: m.StoriesView }))
+);
+const TreeView = lazy(() =>
+  import('./components/TreeView').then((m) => ({ default: m.TreeView }))
+);
+const TimelineAndGuidesView = lazy(() =>
+  import('./components/TimelineAndGuidesView').then((m) => ({
+    default: m.TimelineAndGuidesView,
+  }))
+);
+const CompareView = lazy(() =>
+  import('./components/CompareView').then((m) => ({ default: m.CompareView }))
+);
+const QuestionsView = lazy(() =>
+  import('./components/QuestionsView').then((m) => ({ default: m.QuestionsView }))
+);
 
 type ViewMode = 'atlas' | 'tree' | 'stories' | 'guides' | 'compare' | 'graph' | 'questions';
 
@@ -379,6 +394,7 @@ export function App() {
       )}
 
       <main>
+        <Suspense fallback={<div className="empty-state">در حال بارگذاری بخش...</div>}>
         {viewMode === 'tree' ? (
           <TreeView
             entities={ATLAS_ENTITIES}
@@ -501,6 +517,7 @@ export function App() {
             onSelectEntity={(id) => setActiveEntityId(id)}
           />
         )}
+        </Suspense>
       </main>
 
       <EntityDialog
