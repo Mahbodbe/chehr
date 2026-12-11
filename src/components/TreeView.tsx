@@ -347,7 +347,7 @@ const MYTH_TREE: TreeNodeData[] = [
   {
     id: 'branch-norse',
     label: 'اساطیر نورس (آفرینش، آسگارد، نُه جهان و راگناروک)',
-    note: 'مجموعه‌ی کامل نورس (۲۷ جُستار) با پیوندهای تطبیقی به ایران باستان',
+    note: 'پوشش کامل اساطیر نورس (۳۳ جُستار) با پیوندهای تطبیقی به ایران باستان',
     children: [
       {
         id: 'n-ymir',
@@ -355,11 +355,18 @@ const MYTH_TREE: TreeNodeData[] = [
         entityId: 'ymir-audhumla',
       },
       {
+        id: 'n-war',
+        label: 'جنگِ آسیر و وانیر (گول‌ویگ و نخستین جنگ جهان)',
+        entityId: 'aesir-vanir-war',
+      },
+      {
         id: 'n-yggdrasil',
         label: 'ایگدراسیل و نُه جهان (درخت کیهانی ↔ درخت همه‌تخم)',
         entityId: 'yggdrasil',
         children: [
           { id: 'n-norns', label: 'نورن‌ها (اورد، ورداندی، اسکولد — سرنوشت)', entityId: 'norns' },
+          { id: 'n-sol', label: 'سول و مانی (خورشید و ماه)', entityId: 'sol-mani' },
+          { id: 'n-elves', label: 'الف‌ها و دورف‌ها (آلف‌هایم و سوارت‌آلف‌هایم)', entityId: 'elves-dwarves' },
           {
             id: 'n-aesir',
             label: 'خاندان آسیر (آسگارد)',
@@ -369,9 +376,11 @@ const MYTH_TREE: TreeNodeData[] = [
               { id: 'n-sleipnir', label: 'اسلیپنیر (اسب هشت‌پای اودین)', entityId: 'sleipnir' },
               { id: 'n-mead', label: 'شهدِ شعر و کواسیر', entityId: 'mead-of-poetry' },
               { id: 'n-thor', label: 'ثور (ایزد تندر و میولنیر)', entityId: 'thor' },
+              { id: 'n-sif', label: 'سیف، اِیر و گفیون', entityId: 'sif-eir-gefjon' },
               { id: 'n-magni', label: 'ماگنی و مودی (پسران ثور و وارثان میولنیر)', entityId: 'magni-modi' },
               { id: 'n-mjolnir', label: 'ساخت میولنیر و دورف‌ها (سندری و بروکر)', entityId: 'mjolnir-dwarves' },
               { id: 'n-baldr', label: 'بالدر (ایزد نور و تیر دارواش)', entityId: 'baldr' },
+              { id: 'n-hodr', label: 'هود و هرمود (برادر نابینا و پیک هل‌هایم)', entityId: 'hodr-hermodr' },
               { id: 'n-ullr', label: 'اُول و فورستی (کماندار زمستان و داور گلیتنیر)', entityId: 'ullr-forseti' },
               { id: 'n-tyr', label: 'تیر و هایمدال (دستِ تیر و پل بیفروست)', entityId: 'tyr-heimdall' },
               { id: 'n-idunn', label: 'ایدون و براگی (سیب‌های جوانی و شعر)', entityId: 'idunn-bragi' },
@@ -406,6 +415,7 @@ const MYTH_TREE: TreeNodeData[] = [
             entityId: 'sigurd-fafnir',
             children: [
               { id: 'n-brynhildr', label: 'برونهیلد (والکیریِ حلقه‌ی آتش)', entityId: 'brynhildr' },
+              { id: 'n-ragnar', label: 'ساگاهای وایکینگی: راگنار لودبروک و بیوولف', entityId: 'ragnar-lodbrok-sagas' },
             ],
           },
         ],
