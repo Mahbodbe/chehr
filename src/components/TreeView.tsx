@@ -346,28 +346,41 @@ const MYTH_TREE: TreeNodeData[] = [
   },
   {
     id: 'branch-norse',
-    label: 'اساطیر نورس (آسگارد، نُه جهان و راگناروک)',
-    note: 'خاندان آسیر و وانیر، فرزندان لوکی و پیوندهای تطبیقی با ایران باستان',
+    label: 'اساطیر نورس (آفرینش، آسگارد، نُه جهان و راگناروک)',
+    note: 'کامل‌ترین شاخه‌ی نورس (۲۲ جُستار) با پیوندهای تطبیقی به ایران باستان',
     children: [
+      {
+        id: 'n-ymir',
+        label: 'ییمیر، آئودوملا و گینونگاگاپ (آفرینش جهان ↔ بندهش)',
+        entityId: 'ymir-audhumla',
+      },
       {
         id: 'n-yggdrasil',
         label: 'ایگدراسیل و نُه جهان (درخت کیهانی ↔ درخت همه‌تخم)',
         entityId: 'yggdrasil',
         children: [
+          { id: 'n-norns', label: 'نورن‌ها (اورد، ورداندی، اسکولد — سرنوشت)', entityId: 'norns' },
           {
             id: 'n-aesir',
             label: 'خاندان آسیر (آسگارد)',
             children: [
-              { id: 'n-odin', label: 'اودین (پدر همگان و رون‌ها)', entityId: 'odin' },
+              { id: 'n-odin', label: 'اودین (پدر همگان، رون‌ها و اسلیپنیر)', entityId: 'odin' },
+              { id: 'n-frigg', label: 'فریگ (ملکه‌ی آسگارد)', entityId: 'frigg' },
+              { id: 'n-sleipnir', label: 'اسلیپنیر (اسب هشت‌پای اودین)', entityId: 'sleipnir' },
+              { id: 'n-mead', label: 'شهدِ شعر و کواسیر', entityId: 'mead-of-poetry' },
               { id: 'n-thor', label: 'ثور (ایزد تندر و میولنیر)', entityId: 'thor' },
+              { id: 'n-mjolnir', label: 'ساخت میولنیر و دورف‌ها (سندری و بروکر)', entityId: 'mjolnir-dwarves' },
               { id: 'n-baldr', label: 'بالدر (ایزد نور و تیر دارواش)', entityId: 'baldr' },
               { id: 'n-tyr', label: 'تیر و هایمدال (دستِ تیر و پل بیفروست)', entityId: 'tyr-heimdall' },
+              { id: 'n-idunn', label: 'ایدون و براگی (سیب‌های جوانی و شعر)', entityId: 'idunn-bragi' },
+              { id: 'n-vidar', label: 'ویدار و والی (بازماندگان راگناروک)', entityId: 'vidar-vali' },
             ],
           },
           {
             id: 'n-vanir',
-            label: 'خاندان وانیر (طبیعت و جادو)',
+            label: 'خاندان وانیر (طبیعت، دریا و جادو)',
             children: [
+              { id: 'n-njord', label: 'نیورد و اسکادی (دریا و زمستان)', entityId: 'njord-skadi' },
               { id: 'n-freya', label: 'فریا و فریر (فولک‌وانگر و باروری)', entityId: 'freya-freyr' },
             ],
           },
@@ -379,6 +392,7 @@ const MYTH_TREE: TreeNodeData[] = [
               { id: 'n-fenrir', label: 'گرگ فنریر (گلایپنیر و سرنوشت اودین)', entityId: 'fenrir' },
               { id: 'n-jorm', label: 'مار جهانی یورمونگاند (رقیب ثور)', entityId: 'jormungandr' },
               { id: 'n-hel', label: 'والهالا، والکیری‌ها و هِل', entityId: 'hel-valhalla' },
+              { id: 'n-surtr', label: 'سورت (غول آتش موسپل‌هایم)', entityId: 'surtr' },
             ],
           },
           { id: 'n-ragnarok', label: 'راگناروک (فیمبول‌وینتر ↔ زمستان جمشید و فرشگرد)', entityId: 'ragnarok' },
