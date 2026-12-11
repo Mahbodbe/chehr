@@ -344,6 +344,49 @@ const MYTH_TREE: TreeNodeData[] = [
       { id: 'ev-sog', label: 'سووشون (سوگ سیاوش)', entityId: 'event-sog-siyavash' },
     ],
   },
+  {
+    id: 'branch-norse',
+    label: 'اساطیر نورس (آسگارد، نُه جهان و راگناروک)',
+    note: 'خاندان آسیر و وانیر، فرزندان لوکی و پیوندهای تطبیقی با ایران باستان',
+    children: [
+      {
+        id: 'n-yggdrasil',
+        label: 'ایگدراسیل و نُه جهان (درخت کیهانی ↔ درخت همه‌تخم)',
+        entityId: 'yggdrasil',
+        children: [
+          {
+            id: 'n-aesir',
+            label: 'خاندان آسیر (آسگارد)',
+            children: [
+              { id: 'n-odin', label: 'اودین (پدر همگان و رون‌ها)', entityId: 'odin' },
+              { id: 'n-thor', label: 'ثور (ایزد تندر و میولنیر)', entityId: 'thor' },
+              { id: 'n-baldr', label: 'بالدر (ایزد نور و تیر دارواش)', entityId: 'baldr' },
+              { id: 'n-tyr', label: 'تیر و هایمدال (دستِ تیر و پل بیفروست)', entityId: 'tyr-heimdall' },
+            ],
+          },
+          {
+            id: 'n-vanir',
+            label: 'خاندان وانیر (طبیعت و جادو)',
+            children: [
+              { id: 'n-freya', label: 'فریا و فریر (فولک‌وانگر و باروری)', entityId: 'freya-freyr' },
+            ],
+          },
+          {
+            id: 'n-loki-line',
+            label: 'لوکی و فرزندانِ سرنوشت‌ساز راگناروک',
+            entityId: 'loki',
+            children: [
+              { id: 'n-fenrir', label: 'گرگ فنریر (گلایپنیر و سرنوشت اودین)', entityId: 'fenrir' },
+              { id: 'n-jorm', label: 'مار جهانی یورمونگاند (رقیب ثور)', entityId: 'jormungandr' },
+              { id: 'n-hel', label: 'والهالا، والکیری‌ها و هِل', entityId: 'hel-valhalla' },
+            ],
+          },
+          { id: 'n-ragnarok', label: 'راگناروک (فیمبول‌وینتر ↔ زمستان جمشید و فرشگرد)', entityId: 'ragnarok' },
+          { id: 'n-sigurd', label: 'سیگورد و اژدهای فافنیر (حماسه‌ی ولسونگ‌ها)', entityId: 'sigurd-fafnir' },
+        ],
+      },
+    ],
+  },
 ];
 
 interface TreeViewProps {

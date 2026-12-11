@@ -44,6 +44,13 @@ export const TRADITIONS: Record<TraditionId, TraditionMeta> = {
     colorVar: 'var(--trad-greece)',
     hex: '#B0745D',
   },
+  norse: {
+    id: 'norse',
+    label: 'اساطیر نورس (اسکاندیناوی)',
+    shortLabel: 'نورس',
+    colorVar: 'var(--trad-norse)',
+    hex: '#7C94AD',
+  },
   philosophy: {
     id: 'philosophy',
     label: 'فلسفه و اندیشه',

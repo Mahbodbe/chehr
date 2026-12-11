@@ -148,7 +148,7 @@ export function StoriesView({
     <section aria-label="بخش داستان‌های کامل">
       <div className="chip-row" style={{ marginBottom: 18 }}>
         <span className="chip-group-label">دسته‌بندی داستان‌ها:</span>
-        {(['all', 'شاهنامه', 'اساطیر کهن ایران (غیرشاهنامه‌ای)'] as StoryFilter[]).map((cat) => (
+        {(['all', 'شاهنامه', 'اساطیر کهن ایران (غیرشاهنامه‌ای)', 'اساطیر نورس'] as StoryFilter[]).map((cat) => (
           <button
             key={cat}
             type="button"

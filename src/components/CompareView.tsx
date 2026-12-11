@@ -94,6 +94,9 @@ export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
           <button type="button" className="chip" onClick={() => { setLeftId('anahita'); setRightId('kiririsha-pinikir'); }}>
             آناهیتا ↔ کیریریشا
           </button>
+          <button type="button" className="chip" onClick={() => { setLeftId('frashokereti'); setRightId('ragnarok'); }}>
+            فرشگرد ↔ راگناروک
+          </button>
         </div>
       </div>
 
