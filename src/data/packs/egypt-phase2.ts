@@ -336,6 +336,12 @@ export const EGYPT_PHASE2_PACK: AtlasEntity[] = [
       'در مصری Šsp-ꜥnḫ (شِسِپ-آنخ) به معنای «تندیسِ زنده» و در پادشاهی نوین Ḥr-m-ꜣḫt («حوروس در افق»). نام عربیِ «ابوالهول» (پدرِ هراس) سده‌ها بعد رواج یافت.',
     kind: 'creature',
     emblem: 'winged-faravahar',
+    image: {
+      url: './images/egypt-sphinx-egypt.webp',
+      caption: 'ابوالهول بزرگ جیزه (حور-ام-اخت) در برابر هرم خفرع، مصر',
+      credit: 'Giza Plateau — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sphinx_with_the_third_pyramid.jpg',
+    },
     traditions: ['egypt', 'greece-rome'],
     era: 'پادشاهی کهن (دودمان چهارم، حدود ۲۵۰۰ پ.م.) تا امروز',
     summary:

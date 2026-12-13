@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Clock, Compass, ExternalLink, HelpCircle, Route } from 'lucide-react';
-import { CONCEPT_GUIDES, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
+import { CONCEPT_GUIDES, EGYPT_TIMELINE, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
 import type { AtlasEntity } from '../types/atlas';
 
 interface TimelineAndGuidesViewProps {
@@ -8,7 +8,7 @@ interface TimelineAndGuidesViewProps {
   onSelectEntity: (id: string) => void;
 }
 
-type SubTab = 'paths' | 'guides' | 'timeline-iran' | 'timeline-norse' | 'timeline-greece';
+type SubTab = 'paths' | 'guides' | 'timeline-iran' | 'timeline-norse' | 'timeline-greece' | 'timeline-egypt';
 
 export function TimelineAndGuidesView({
   allEntities,
@@ -23,6 +23,8 @@ export function TimelineAndGuidesView({
       ? NORSE_TIMELINE
       : subTab === 'timeline-greece'
       ? GREECE_TIMELINE
+      : subTab === 'timeline-egypt'
+      ? EGYPT_TIMELINE
       : IRAN_TIMELINE;
 
   return (
@@ -73,6 +75,15 @@ export function TimelineAndGuidesView({
           >
             <Compass size={15} />
             خط زمان یونان ({GREECE_TIMELINE.length})
+          </button>
+          <button
+            type="button"
+            className="view-tab"
+            aria-pressed={subTab === 'timeline-egypt'}
+            onClick={() => setSubTab('timeline-egypt')}
+          >
+            <Compass size={15} />
+            خط زمان مصر ({EGYPT_TIMELINE.length})
           </button>
         </div>
       </div>

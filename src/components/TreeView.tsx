@@ -540,6 +540,75 @@ const MYTH_TREE: TreeNodeData[] = [
       },
     ],
   },
+  {
+    id: 'branch-egypt',
+    label: 'اساطیر مصر باستان (انئاد هلیوپولیس و جهان زیرین)',
+    note: 'از آب‌های ازلی نون تا رع، اوزیریس، حوروس و تالار ترازوی قلب',
+    children: [
+      {
+        id: 'eg-nun',
+        label: 'نون (اقیانوس ازلی)',
+        entityId: 'nun-egypt',
+        children: [
+          {
+            id: 'eg-atum',
+            label: 'آتوم / رع (آفرینش بر تپه‌ی بن‌بن)',
+            entityId: 'atum',
+            children: [
+              { id: 'eg-ra', label: 'رع (قایق خورشید و دوات)', entityId: 'ra' },
+              { id: 'eg-khepri', label: 'خِپری (خورشیدِ سپیده‌دم)', entityId: 'khepri' },
+              { id: 'eg-maat', label: 'ماعت (راستی و نظم کیهانی)', entityId: 'maat' },
+              { id: 'eg-sekhmet', label: 'سخمت و حتحور و باستت (چشم رع)', entityId: 'sekhmet' },
+              {
+                id: 'eg-shu',
+                label: 'شو و تفنوت (هوا و رطوبت)',
+                entityId: 'shu-tefnut',
+                children: [
+                  {
+                    id: 'eg-nut-geb',
+                    label: 'نوت (آسمان) و گِب (زمین)',
+                    entityId: 'nut-geb',
+                    children: [
+                      {
+                        id: 'eg-osiris',
+                        label: 'اوزیریس و ایزیس',
+                        entityId: 'osiris',
+                        children: [
+                          { id: 'eg-horus', label: 'حوروس (وارث تاج و چشم اودجات)', entityId: 'horus' },
+                        ],
+                      },
+                      {
+                        id: 'eg-set',
+                        label: 'سِت و نفتیس',
+                        entityId: 'set-egypt',
+                        children: [
+                          { id: 'eg-anubis', label: 'آنوبیس (نگهبان مومیایی و ترازو)', entityId: 'anubis' },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'eg-underworld',
+        label: 'دوات، ترازوی قلب و آفرینش ممفیس',
+        children: [
+          { id: 'eg-weighing', label: 'ترازوی قلب (تالار دو ماعت)', entityId: 'weighing-of-the-heart' },
+          { id: 'eg-thoth', label: 'تحوت (دبیر دادگاه و خط)', entityId: 'thoth' },
+          { id: 'eg-ammit', label: 'آمیت (بلعنده‌ی قلب‌های سنگین)', entityId: 'ammit' },
+          { id: 'eg-apophis', label: 'آپوفیس (مارِ تاریکی)', entityId: 'apophis' },
+          { id: 'eg-duat', label: 'دوات و کتاب مردگان', entityId: 'duat' },
+          { id: 'eg-ptah', label: 'پتاح و ایمحوتپ (ممفیس)', entityId: 'ptah' },
+          { id: 'eg-khnum', label: 'خنوم و کا/با/آخ', entityId: 'khnum' },
+          { id: 'eg-bennu', label: 'بنّو (ققنوس) و ابوالهولِ مصر', entityId: 'bennu' },
+        ],
+      },
+    ],
+  },
 ];
 
 interface TreeViewProps {
@@ -628,7 +697,7 @@ export function TreeView({ entities, onSelectEntity }: TreeViewProps) {
       <div className="tree-header">
         <div>
           <strong style={{ fontSize: '1.02rem' }}>
-            نمودار درختی خاندان‌ها، ایزدان و اسطوره‌های ایران، نورس و یونان باستان
+            نمودار درختی خاندان‌ها، ایزدان و اسطوره‌های ایران، نورس، یونان و مصر باستان
           </strong>
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
             هر رسته به‌صورت عمودی و نسل‌به‌نسل مرتب شده؛ با کلیک روی هر گره، پرونده‌ی کامل جُستار باز می‌شود.

@@ -10,6 +10,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در زبان مصری باستان Rꜥ (در قبطی Rē) هم نام خودِ قرص خورشید است و هم نام ایزد آفریننده‌ی نور؛ در دوره‌ی پادشاهی نوین با آمون درآمیخت و «آمون-رع» نام گرفت.',
     kind: 'deity',
     emblem: 'sun-lotus',
+    image: {
+      url: './images/egypt-ra.webp',
+      caption: 'نگاره‌ی سنتی رع-حوراختی با سر شاهین و قرص خورشید بر فراز سر',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Re-Horakhty.svg',
+    },
     traditions: ['egypt'],
     era: 'پادشاهی کهن تا دوره‌ی بطلمیوسی (۲۶۰۰ تا ۳۰ پ.م.)',
     summary:
@@ -54,6 +60,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Wsjr (اوسیر)؛ بسیاری از مصرشناسان آن را به معنای «توانا» یا «تختِ چشم» دانسته‌اند. شکل «اوزیریس» از روایت یونانیِ پلوتارک به زبان‌های امروزی رسیده است.',
     kind: 'deity',
     emblem: 'renewal-orb',
+    image: {
+      url: './images/egypt-osiris.webp',
+      caption: 'اوزیریس با پوست سبزِ رویش، تاج آتف و عصا و شلاق شاهانه',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Standing_Osiris.svg',
+    },
     traditions: ['egypt'],
     era: 'پادشاهی کهن تا دوره‌ی روم',
     summary:
@@ -98,6 +110,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان ꜣst (آسِت) به معنای «تختِ پادشاهی» است و نشان هیروگلیفِ او بر فراز سرش دقیقاً تصویر یک تخت است؛ فرعون در واقع «بر دامنِ ایزیس» می‌نشیند.',
     kind: 'deity',
     emblem: 'water-lotus',
+    image: {
+      url: './images/egypt-isis.webp',
+      caption: 'ایزیس با نشان هیروگلیف تخت بر فراز سر و آنخ در دست',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Isis.svg',
+    },
     traditions: ['egypt', 'greece-rome'],
     era: 'پادشاهی کهن تا اواخر امپراتوری روم',
     summary:
@@ -153,6 +171,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Ḥr (حور) به معنای «دوردست» یا «آن‌که بر فراز است»—اشاره به پروازِ بلندِ شاهین بر فراز آسمان مصر.',
     kind: 'deity',
     emblem: 'winged-faravahar',
+    image: {
+      url: './images/egypt-horus.webp',
+      caption: 'حوروس شاهین‌سر با تاج دوگانه‌ی مصر علیا و سفلی (پشنت)',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Horus_standing.svg',
+    },
     traditions: ['egypt'],
     era: 'پیشازدودمانی تا دوره‌ی بطلمیوسی',
     summary:
@@ -190,6 +214,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Jnpw (اینپو)؛ احتمالاً هم‌ریشه با واژه‌ای به معنای «کودکِ شاهانه» یا اشاره به شغالِ سیاهِ گورستان‌های بیابانی.',
     kind: 'deity',
     emblem: 'scales-balance',
+    image: {
+      url: './images/egypt-anubis.webp',
+      caption: 'آنوبیس شغال‌سر، نگهبان مومیایی و ترازوی قلب',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Anubis_standing.svg',
+    },
     traditions: ['egypt', 'greece-rome'],
     era: 'پیشازدودمانی تا دوره‌ی روم',
     summary:
@@ -227,6 +257,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Stẖ (سوتِخ / سِت)؛ حیوانِ نمادینِ او («جانورِ ست» با پوزه‌ی خمیده و گوش‌های تخت) هنوز هم میان مصرشناسان یک معمای جانورشناسی است.',
     kind: 'deity',
     emblem: 'polarity-mask',
+    image: {
+      url: './images/egypt-set-egypt.webp',
+      caption: 'ست با چهره‌ی جانورِ نمادین و عصای وَس',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Set.svg',
+    },
     traditions: ['egypt'],
     era: 'پیشازدودمانی تا دوره‌ی متأخر',
     summary:
@@ -268,6 +304,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Ḏḥwtj (جهوتی)؛ به شکل پرنده‌ی لک‌لکِ اکراس (Ibis) یا بابونِ مقدس تصویر می‌شود. یونانیان او را با هرمس یکی دانستند و «هرمسِ سه‌باربزرگ» (تریسمگیستوس) خواندند.',
     kind: 'deity',
     emblem: 'logos-spiral',
+    image: {
+      url: './images/egypt-thoth.webp',
+      caption: 'تحوت با سر پرنده‌ی اکراس (ایبیس) و هلال ماه بر فراز سر',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Thoth.svg',
+    },
     traditions: ['egypt', 'greece-rome', 'philosophy'],
     era: 'پادشاهی کهن تا سنت هرمسیِ اواخر باستان',
     summary:
@@ -310,6 +352,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Mꜣꜥt هم نام یک ایزدبانو با پرِ شترمرغ بر سر است و هم نامِ مفهومِ بنیادینِ «راستی، نظم، عدالت و هماهنگیِ هستی» (در برابر ایسفت = آشوب و دروغ).',
     kind: 'cosmology',
     emblem: 'scales-balance',
+    image: {
+      url: './images/egypt-maat.webp',
+      caption: 'ماعت با پرِ شترمرغِ راستی و عدالت بر فراز سر',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Maat.svg',
+    },
     traditions: ['egypt', 'philosophy'],
     era: 'پادشاهی کهن تا پایان مصر باستان',
     summary:
@@ -392,6 +440,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Sḫmt به معنای «نیرومند / توانا» است—دخترِ آتشین‌خوی رع که نفسش بادِ داغِ بیابان به شمار می‌رفت.',
     kind: 'deity',
     emblem: 'fire-torch',
+    image: {
+      url: './images/egypt-sekhmet.webp',
+      caption: 'سخمت شیرسر با قرص خورشید و مار اورائوس',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sekhmet.svg',
+    },
     traditions: ['egypt'],
     era: 'پادشاهی کهن تا دوره‌ی متأخر',
     summary:
@@ -535,6 +589,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Bꜣstt به معنای «بانوی ظرفِ عطر» یا «بانوی شهر بوباستیس» (در دلتای نیل).',
     kind: 'deity',
     emblem: 'water-lotus',
+    image: {
+      url: './images/egypt-bastet.webp',
+      caption: 'باستت گربه‌سر با ساز آیینی سیستروم در دست',
+      credit: 'Wikimedia Commons — Egyptian Iconography',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bastet.svg',
+    },
     traditions: ['egypt'],
     era: 'دودمان دوم تا دوره‌ی روم',
     summary:
@@ -607,6 +667,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'Wsḫt Mꜣꜥtj به معنای «تالارِ دو راستی / دو ماعت»؛ در باور مصری، «قلب» (اِب / Ib) جایگاهِ وجدان، حافظه و راستیِ انسان بود و در مومیایی‌کردن تنها اندامی بود که درونِ پیکر باقی می‌گذاشتند.',
     kind: 'cosmology',
     emblem: 'scales-balance',
+    image: {
+      url: './images/egypt-weighing-of-the-heart.webp',
+      caption: 'صحنه‌ی ترازوی قلب از پاپیروس هونفر (کتاب مردگان، دودمان نوزدهم، موزه‌ی بریتانیا)',
+      credit: 'British Museum (EA 9901) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:El_pesado_del_coraz%C3%B3n_en_el_Papiro_de_Hunefer.jpg',
+    },
     traditions: ['egypt', 'philosophy'],
     era: 'پادشاهی میانه و نوین (به‌ویژه کتاب مردگان)',
     summary:

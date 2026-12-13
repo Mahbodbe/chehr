@@ -1103,6 +1103,7 @@ export const ATLAS_STORIES: AtlasStory[] = [
     traditionId: 'egypt',
     category: 'اساطیر مصر',
     readingMinutes: 5,
+    image: './images/egypt-osiris.webp',
     heroIds: ['osiris', 'isis', 'set-egypt', 'horus', 'anubis', 'nephthys'],
     summary:
       'مرکزی‌ترین اسطوره‌ی مصر باستان درباره‌ی خیانت برادر، وفاداریِ ایزیس، پیدایش نخستین مومیایی و نبردِ طولانیِ حوروس برای بازگرداندنِ ماعت (نظم) به مصر.',
@@ -1128,6 +1129,7 @@ export const ATLAS_STORIES: AtlasStory[] = [
     traditionId: 'egypt',
     category: 'اساطیر مصر',
     readingMinutes: 4,
+    image: './images/egypt-ra.webp',
     heroIds: ['ra', 'apophis', 'set-egypt', 'duat', 'khepri', 'atum'],
     summary:
       'در نگاه مصریان باستان، طلوع هر صبح معجزه‌ای تصادفی نبود؛ بلکه حاصلِ نبردِ هرشبه‌ی رع و همراهانش در دوازده ساعتِ تاریکِ جهان زیرین با مارِ آشوب (آپوفیس) بود.',
@@ -1152,6 +1154,7 @@ export const ATLAS_STORIES: AtlasStory[] = [
     traditionId: 'egypt',
     category: 'اساطیر مصر',
     readingMinutes: 4,
+    image: './images/egypt-weighing-of-the-heart.webp',
     heroIds: ['weighing-of-the-heart', 'maat', 'anubis', 'thoth', 'ammit', 'osiris', 'book-of-the-dead'],
     summary:
       'روایت کامل فصل ۱۲۵ کتاب مردگان: زمانی که روان انسان به تالارِ دو راستی می‌رسد و قلبش در برابر پرِ سبکِ شترمرغِ ماعت سنجیده می‌شود.',
@@ -1176,6 +1179,7 @@ export const ATLAS_STORIES: AtlasStory[] = [
     traditionId: 'egypt',
     category: 'اساطیر مصر',
     readingMinutes: 3,
+    image: './images/egypt-sekhmet.webp',
     heroIds: ['sekhmet', 'ra', 'hathor'],
     summary:
       'یکی از غافلگیرکننده‌ترین داستان‌های «کتابِ گاوِ آسمانی»: وقتی شیربانوی خشمگینِ رع از کنترل خارج می‌شود و تنها یک دشتِ پر از آبجوی سرخ‌رنگ می‌تواند او را آرام کند.',
