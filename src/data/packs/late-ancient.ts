@@ -10,6 +10,12 @@ export const LATE_ANCIENT_PACK: AtlasEntity[] = [
       'اوستایی Zaraθuštra (در پژوهش‌های زبان‌شناسی معمولاً به معنای «دارنده‌ی شترِ زرد/پیر» یا «راننده‌ی شتر» تحلیل می‌شود). خاندان او «سپیتمان» (Spitāma) است.',
     kind: 'hero',
     emblem: 'sun-lotus',
+    image: {
+      url: './images/zarathushtra.webp',
+      caption: 'نگاره‌ی کهن زرتشت (دورا-اروپوس / سنت هنری)',
+      credit: 'نگاره‌ی تاریخی — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_z148_-object-id-11605.jpg',
+    },
     traditions: ['iran-ancient', 'shahnameh', 'philosophy'],
     era: 'حدود ۱۰۰۰ تا ۱۵۰۰ پ.م (بسته به برآورد زبان‌شناسی گاهان)',
     summary:

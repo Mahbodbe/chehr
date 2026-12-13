@@ -113,6 +113,12 @@ export const SHAHNAMEH_PACK: AtlasEntity[] = [
       'فارسی میانه Suxrāb (سُخر + آب) به معنای «سرخ‌روی و درخشان / دارای فرّ و آبِ سرخ».',
     kind: 'hero',
     emblem: 'rostam-club',
+    image: {
+      url: './images/sohrab.webp',
+      caption: 'سوگواری رستم بر بالین سهراب در مینیاتور شاهنامه',
+      credit: 'مینیاتور کلاسیک شاهنامه — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:RostamMournsSohrab.jpg',
+    },
     traditions: ['shahnameh'],
     era: 'شاهنامه‌ی فردوسی',
     summary:
@@ -200,6 +206,12 @@ export const SHAHNAMEH_PACK: AtlasEntity[] = [
       'اوستایی Fraŋrasyan (احتمالاً به معنای «هراس‌انگیز» یا «پیش‌تازنده») ← فارسی میانه Frāsyāb و فارسی نو «افراسیاب».',
     kind: 'hero',
     emblem: 'polarity-mask',
+    image: {
+      url: './images/afrasiyab.webp',
+      caption: 'افراسیاب، شاه توران، در مینیاتور شاهنامه',
+      credit: 'مینیاتور شاهنامه — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Folio_from_a_%22Shahnameh%22_The_Iranians_Capture_Afrasiyab%27s_Fortress.jpg',
+    },
     traditions: ['iran-ancient', 'shahnameh'],
     era: 'اوستا (زامیادیشت و آبان‌یشت)، بندهش و شاهنامه',
     summary:

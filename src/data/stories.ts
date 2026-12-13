@@ -454,6 +454,7 @@ export const ATLAS_STORIES: AtlasStory[] = [
     traditionId: 'iran-ancient',
     category: 'اساطیر کهن ایران (غیرشاهنامه‌ای)',
     readingMinutes: 4,
+    image: './images/ardashir-babakan.webp',
     heroIds: ['ardashir-babakan', 'khvarenah'],
     summary:
       'چگونه یک رویداد تاریخی (برآمدن ساسانیان در قرن سوم میلادی) در حافظه‌ی ایران باستان به حماسه‌ی تعقیبِ شبانه و پیوستنِ قوچِ سفیدِ فرّه‌ی کیانی تبدیل شد.',

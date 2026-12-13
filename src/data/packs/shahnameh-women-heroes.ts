@@ -9,6 +9,12 @@ export const SHAHNAMEH_WOMEN_HEROES_PACK: AtlasEntity[] = [
     etymology: 'فارسی «گُرد» (پهلوان/دلیر) + «آفرید» ← «پهلوان‌زاده / دلیرآفریده».',
     kind: 'hero',
     emblem: 'rostam-club',
+    image: {
+      url: './images/gordafarid.webp',
+      caption: 'نبرد گردآفرید و سهراب در دژ سپید (مینیاتور شاهنامه)',
+      credit: 'مینیاتور شاهنامه — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sohrab_and_Gordafarid_by_Joseph_Rotter.jpg',
+    },
     traditions: ['shahnameh'],
     era: 'شاهنامه‌ی فردوسی (داستان رستم و سهراب)',
     summary: 'دختر دلیر گژدهم در دژ سپید که پس از اسارت هجیر، زره می‌پوشد و به‌تنهایی به نبرد سهراب می‌رود و با هوشمندی دژ را نجات می‌دهد.',

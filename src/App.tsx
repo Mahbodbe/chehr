@@ -283,10 +283,22 @@ export function App() {
         <div className="hero-copy">
           <h2>یک جُستار، چندین لنزِ فرهنگی و تاریخی</h2>
           <p>
-            در <strong>چِهر</strong>، اسطوره‌ها و مفاهیم مشترک میان ایران باستان، شاهنامه، هندِ ودایی،
+            در <strong>چِهر</strong>، اسطوره‌ها و مفاهیم مشترک میان ایران باستان، شاهنامه، نورس، هندِ ودایی،
             یونان و فلسفه در رکوردهای تکراری گم نمی‌شوند؛ هر جُستار با تب‌های روایتیِ مستقل، نگاره‌های
             موزه‌ای و منابع قابلِ صحت‌سنجی در کنار هم قرار می‌گیرد.
           </p>
+          {viewMode === 'atlas' && (
+            <div className="quick-paths-bar">
+              <span>تازه‌واردید؟</span>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setViewMode('guides')}
+              >
+                مسیرهای مطالعه‌ی هدایت‌شده (از کجا شروع کنم؟)
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="hero-stats" aria-label="آمار اطلس">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { BookOpen, Clock, ExternalLink, HelpCircle } from 'lucide-react';
-import { CONCEPT_GUIDES, IRAN_TIMELINE } from '../data/guides';
+import { BookOpen, Clock, Compass, ExternalLink, HelpCircle, Route } from 'lucide-react';
+import { CONCEPT_GUIDES, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
 import type { AtlasEntity } from '../types/atlas';
 
 interface TimelineAndGuidesViewProps {
@@ -8,19 +8,31 @@ interface TimelineAndGuidesViewProps {
   onSelectEntity: (id: string) => void;
 }
 
+type SubTab = 'paths' | 'guides' | 'timeline-iran' | 'timeline-norse';
+
 export function TimelineAndGuidesView({
   allEntities,
   onSelectEntity,
 }: TimelineAndGuidesViewProps) {
-  const [subTab, setSubTab] = useState<'guides' | 'timeline'>('guides');
+  const [subTab, setSubTab] = useState<SubTab>('paths');
   const [openGuideId, setOpenGuideId] = useState<string>(CONCEPT_GUIDES[0].id);
 
   const entityMap = new Map(allEntities.map((e) => [e.id, e]));
+  const activeTimeline = subTab === 'timeline-norse' ? NORSE_TIMELINE : IRAN_TIMELINE;
 
   return (
-    <section aria-label="خط زمان و راهنمای مفاهیم کلیدی">
+    <section aria-label="مسیرهای مطالعه، خط زمان و راهنمای مفاهیم کلیدی">
       <div className="chip-row" style={{ marginBottom: 20 }}>
         <div className="view-tabs" role="group" aria-label="انتخاب زیربخش">
+          <button
+            type="button"
+            className="view-tab"
+            aria-pressed={subTab === 'paths'}
+            onClick={() => setSubTab('paths')}
+          >
+            <Route size={15} />
+            مسیرهای مطالعه ({READING_PATHS.length})
+          </button>
           <button
             type="button"
             className="view-tab"
@@ -28,21 +40,72 @@ export function TimelineAndGuidesView({
             onClick={() => setSubTab('guides')}
           >
             <HelpCircle size={15} />
-            مفاهیم کلیدی و تفاوت‌ها ({CONCEPT_GUIDES.length})
+            مفاهیم کلیدی ({CONCEPT_GUIDES.length})
           </button>
           <button
             type="button"
             className="view-tab"
-            aria-pressed={subTab === 'timeline'}
-            onClick={() => setSubTab('timeline')}
+            aria-pressed={subTab === 'timeline-iran'}
+            onClick={() => setSubTab('timeline-iran')}
           >
             <Clock size={15} />
-            خط زمان ایران باستان ({IRAN_TIMELINE.length} دوره)
+            خط زمان ایران ({IRAN_TIMELINE.length})
+          </button>
+          <button
+            type="button"
+            className="view-tab"
+            aria-pressed={subTab === 'timeline-norse'}
+            onClick={() => setSubTab('timeline-norse')}
+          >
+            <Compass size={15} />
+            خط زمان نورس ({NORSE_TIMELINE.length})
           </button>
         </div>
       </div>
 
-      {subTab === 'guides' ? (
+      {subTab === 'paths' ? (
+        <div className="paths-grid">
+          {READING_PATHS.map((path) => (
+            <article key={path.id} className="path-card">
+              <div className="path-card-head">
+                <div className="chip-row" style={{ gap: 6 }}>
+                  <span className="entity-kind-badge">{path.traditionTag}</span>
+                  <span className="entity-kind-badge">{path.level}</span>
+                  <span className="entity-kind-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Clock size={12} />
+                    {path.duration}
+                  </span>
+                </div>
+                <h3>{path.title}</h3>
+                <p className="path-subtitle">{path.subtitle}</p>
+                <p className="path-summary">{path.summary}</p>
+              </div>
+
+              <ol className="path-steps">
+                {path.steps.map((step, idx) => {
+                  const ent = entityMap.get(step.entityId);
+                  if (!ent) return null;
+                  return (
+                    <li key={step.entityId} className="path-step">
+                      <button
+                        type="button"
+                        className="path-step-btn"
+                        onClick={() => onSelectEntity(step.entityId)}
+                      >
+                        <span className="chapter-num">{idx + 1}</span>
+                        <span className="path-step-body">
+                          <strong>{ent.title}</strong>
+                          <span>{step.note}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </article>
+          ))}
+        </div>
+      ) : subTab === 'guides' ? (
         <div className="guides-layout">
           <div className="guides-list">
             {CONCEPT_GUIDES.map((g) => (
@@ -131,7 +194,7 @@ export function TimelineAndGuidesView({
         </div>
       ) : (
         <ol className="timeline-list">
-          {IRAN_TIMELINE.map((era) => (
+          {activeTimeline.map((era) => (
             <li key={era.id} className="timeline-card">
               <span className="timeline-dot" aria-hidden="true" />
               <div className="timeline-period">{era.period}</div>

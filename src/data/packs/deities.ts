@@ -307,6 +307,12 @@ export const DEITIES_PACK: AtlasEntity[] = [
       'از ریشه‌ی اوستایی فرا- (پیش) و وَر- (گزیدن / پاس داشتن) ← به معنای «گزینشِ نخستین» یا «نگهبانِ پیشرو». در فارسی نو «فروهر» (نام ماه اول سال یعنی فروردین از فروشی‌هاست).',
     kind: 'cosmology',
     emblem: 'winged-faravahar',
+    image: {
+      url: './images/fravashi.webp',
+      caption: 'نقش‌برجسته‌ی فروهر در تخت‌جمشید (دوره‌ی هخامنشی)',
+      credit: 'تخت‌جمشید، فارس — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Farvahar.JPG',
+    },
     traditions: ['iran-ancient'],
     era: 'اوستا (فروردین‌یشت) و بندهش',
     summary:

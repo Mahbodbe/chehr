@@ -239,6 +239,12 @@ export const IRAN_EVENTS_MYTHS_PACK: AtlasEntity[] = [
     etymology: 'دیوِ سپیدمویِ مازندران — فرمانروای دیوان در هفت‌خوان رستم.',
     kind: 'creature',
     emblem: 'polarity-mask',
+    image: {
+      url: './images/event-white-div.webp',
+      caption: 'نبرد رستم با دیو سپید در خوان هفتم مازندران (مینیاتور شاهنامه)',
+      credit: 'مینیاتور شاهنامه — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seventh_Labour_of_Rostam_%E2%80%93_Killing_the_White_Demon.jpg',
+    },
     traditions: ['shahnameh'],
     era: 'شاهنامه‌ی فردوسی',
     summary: 'اوجِ هفت‌خوان رستم: ورود به غاری چون دوزخ، بیدار کردن دیوِ خفته به رسم جوانمردی، و درمانِ نابینایی سپاه ایران با خونِ جگر دیو سپید.',
