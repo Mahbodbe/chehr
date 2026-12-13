@@ -56,19 +56,34 @@ const PANJEH_DAYS = [
   { day: 6, name: 'آورداد (روز کبیسه)', meaning: 'روز افزوده‌ی سال کبیسه پیش از نوروز' },
 ];
 
-const MONTHS = [
-  { num: 1, name: 'فروردین', festDay: 19, festName: 'جشن فروردینگان' },
-  { num: 2, name: 'اردیبهشت', festDay: 3, festName: 'جشن اردیبهشتگان' },
-  { num: 3, name: 'خرداد', festDay: 6, festName: 'جشن خردادگان' },
-  { num: 4, name: 'تیر', festDay: 13, festName: 'جشن تیرگان (۱۰ تیر خورشیدی)' },
-  { num: 5, name: 'امرداد', festDay: 7, festName: 'جشن امردادگان' },
-  { num: 6, name: 'شهریور', festDay: 4, festName: 'جشن شهریورگان' },
-  { num: 7, name: 'مهر', festDay: 16, festName: 'جشن مهرگان (۱۰ مهر خورشیدی)' },
-  { num: 8, name: 'آبان', festDay: 10, festName: 'جشن آبانگان (۴ آبان خورشیدی)' },
-  { num: 9, name: 'آذر', festDay: 9, festName: 'جشن آذرگان (۳ آذر خورشیدی)' },
-  { num: 10, name: 'دی', festDay: 1, festName: 'جشن دیگان (خرم‌روز)' },
-  { num: 11, name: 'بهمن', festDay: 2, festName: 'جشن بهمنگان (۲۶ دی خورشیدی)' },
-  { num: 12, name: 'اسفند', festDay: 5, festName: 'جشن سپندارمذگان (۲۹ بهمن خورشیدی)' },
+interface MonthMeta {
+  num: number;
+  name: string;
+  fests: { day: number; name: string }[];
+}
+
+const MONTHS: MonthMeta[] = [
+  { num: 1, name: 'فروردین', fests: [{ day: 1, name: 'جشن نوروز (۱ فروردین)' }, { day: 19, name: 'جشن فروردینگان (۱۹ فروردین)' }] },
+  { num: 2, name: 'اردیبهشت', fests: [{ day: 3, name: 'جشن اردیبهشتگان (۲ اردیبهشت)' }] },
+  { num: 3, name: 'خرداد', fests: [{ day: 6, name: 'جشن خردادگان (۴ خرداد)' }] },
+  { num: 4, name: 'تیر', fests: [{ day: 13, name: 'جشن تیرگان (۱۰ تیر خورشیدی)' }] },
+  { num: 5, name: 'امرداد', fests: [{ day: 7, name: 'جشن امردادگان (۳ مرداد)' }] },
+  { num: 6, name: 'شهریور', fests: [{ day: 4, name: 'جشن شهریورگان (۳۰ مرداد)' }] },
+  { num: 7, name: 'مهر', fests: [{ day: 16, name: 'جشن مهرگان (۱۰ مهر خورشیدی)' }] },
+  { num: 8, name: 'آبان', fests: [{ day: 10, name: 'جشن آبانگان (۴ آبان خورشیدی)' }] },
+  { num: 9, name: 'آذر', fests: [{ day: 9, name: 'جشن آذرگان (۳ آذر خورشیدی)' }] },
+  {
+    num: 10,
+    name: 'دی',
+    fests: [
+      { day: 1, name: 'جشن دیگان نخست — اورمزد (۲۵ آذر)' },
+      { day: 8, name: 'جشن دیگان دوم — دی‌به‌آذر (۲ دی)' },
+      { day: 15, name: 'جشن دیگان سوم — دی‌به‌مهر (۹ دی)' },
+      { day: 23, name: 'جشن دیگان چهارم — دی‌به‌دین (۱۷ دی)' },
+    ],
+  },
+  { num: 11, name: 'بهمن', fests: [{ day: 2, name: 'جشن بهمنگان (۲۶ دی خورشیدی)' }] },
+  { num: 12, name: 'اسفند', fests: [{ day: 5, name: 'جشن سپندارمذگان (۲۹ بهمن خورشیدی)' }] },
 ];
 
 const SOLAR_MONTH_NAMES = [
@@ -128,25 +143,34 @@ function findNowruzDate(jy: number): Date {
   return new Date(Date.UTC(approxYear, 2, 21, 12, 0, 0));
 }
 
-function toIsoInput(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+function jalaliToDate(jy: number, jm: number, jd: number): Date {
+  const nowruz = findNowruzDate(jy);
+  const doy = jalaliToDoy(jm, jd);
+  return new Date(nowruz.getTime() + (doy - 1) * 86400000);
+}
+
+function maxSolarDays(jm: number): number {
+  return jm <= 6 ? 31 : 30;
 }
 
 export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps) {
   const today = useMemo(() => new Date(), []);
-  const [dateStr, setDateStr] = useState<string>(() => toIsoInput(today));
+  const todayPersian = useMemo(() => getPersianParts(today), [today]);
 
-  const selectedDate = useMemo(() => {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    if (!y || !m || !d) return today;
-    return new Date(y, m - 1, d, 12, 0, 0);
-  }, [dateStr, today]);
+  const [solarYear, setSolarYear] = useState<number>(todayPersian.jy);
+  const [solarMonth, setSolarMonth] = useState<number>(todayPersian.jm);
+  const [solarDay, setSolarDay] = useState<number>(todayPersian.jd);
+
+  const clampedDay = Math.min(solarDay, maxSolarDays(solarMonth));
+  const selectedDate = useMemo(
+    () => jalaliToDate(solarYear, solarMonth, clampedDay),
+    [solarYear, solarMonth, clampedDay]
+  );
 
   const info = useMemo(() => {
-    const { jy, jm, jd } = getPersianParts(selectedDate);
+    const jy = solarYear;
+    const jm = solarMonth;
+    const jd = clampedDay;
     const doy = jalaliToDoy(jm, jd);
     const zoro = doyToZoro(doy);
     const gregLabel = new Intl.DateTimeFormat('en-US', {
@@ -157,7 +181,7 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
     }).format(selectedDate);
     const solarLabel = `${jd.toLocaleString('fa-IR')} ${SOLAR_MONTH_NAMES[jm - 1]} ${jy.toLocaleString('fa-IR')}`;
     return { jy, jm, jd, doy, zoro, gregLabel, solarLabel };
-  }, [selectedDate]);
+  }, [solarYear, solarMonth, clampedDay, selectedDate]);
 
   const [viewMonth, setViewMonth] = useState<number>(() => info.zoro.zm);
 
@@ -188,7 +212,8 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
         ? { day: dayNum, name: PANJEH_DAYS[idx].name, meaning: PANJEH_DAYS[idx].meaning, entityId: 'zoroastrian-calendar' }
         : ZORO_DAYS[idx];
       const isSelectedDay = info.zoro.zm === viewMonth && info.zoro.zd === dayNum;
-      const isFest = Boolean(monthMeta && monthMeta.festDay === dayNum);
+      const festMatch = monthMeta?.fests.find((f) => f.day === dayNum);
+      const isFest = Boolean(festMatch);
       return {
         dayNum,
         meta,
@@ -196,7 +221,7 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
         gregText: gShort,
         isSelectedDay,
         isFest,
-        festName: isFest ? monthMeta?.festName : undefined,
+        festName: festMatch?.name,
       };
     });
   }, [info.jy, info.zoro.zm, info.zoro.zd, viewMonth]);
@@ -221,40 +246,73 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <label style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }} htmlFor="calDatePick">
-            تبدیل تاریخ دلخواه:
-          </label>
-          <input
-            id="calDatePick"
-            type="date"
-            value={dateStr}
+          <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>تبدیل تاریخ خورشیدی:</span>
+          <select
+            aria-label="روز خورشیدی"
+            className="graph-select"
+            style={{ width: 'auto', minWidth: 68, padding: '6px 8px' }}
+            value={clampedDay}
             onChange={(e) => {
-              if (!e.target.value) return;
-              setDateStr(e.target.value);
-              const [y, m, d] = e.target.value.split('-').map(Number);
-              if (y && m && d) {
-                const { jm, jd } = getPersianParts(new Date(y, m - 1, d, 12, 0, 0));
-                setViewMonth(doyToZoro(jalaliToDoy(jm, jd)).zm);
-              }
+              const d = Number(e.target.value);
+              setSolarDay(d);
+              setViewMonth(doyToZoro(jalaliToDoy(solarMonth, d)).zm);
+            }}
+          >
+            {Array.from({ length: maxSolarDays(solarMonth) }, (_, i) => i + 1).map((d) => (
+              <option key={d} value={d}>
+                {d.toLocaleString('fa-IR')}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="ماه خورشیدی"
+            className="graph-select"
+            style={{ width: 'auto', minWidth: 102, padding: '6px 8px' }}
+            value={solarMonth}
+            onChange={(e) => {
+              const m = Number(e.target.value);
+              const d = Math.min(solarDay, maxSolarDays(m));
+              setSolarMonth(m);
+              setSolarDay(d);
+              setViewMonth(doyToZoro(jalaliToDoy(m, d)).zm);
+            }}
+          >
+            {SOLAR_MONTH_NAMES.map((name, idx) => (
+              <option key={name} value={idx + 1}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <input
+            aria-label="سال خورشیدی"
+            type="number"
+            min={1300}
+            max={1450}
+            value={solarYear}
+            onChange={(e) => {
+              const y = Number(e.target.value);
+              if (y >= 1300 && y <= 1450) setSolarYear(y);
             }}
             style={{
-              padding: '6px 10px',
+              width: 78,
+              padding: '6px 8px',
               borderRadius: 8,
               border: '1px solid var(--border-strong)',
               background: 'var(--bg-surface)',
               color: 'var(--ink-primary)',
-              fontFamily: 'ui-monospace, monospace',
-              fontSize: '0.85rem',
+              fontFamily: 'inherit',
+              fontSize: '0.86rem',
+              textAlign: 'center',
             }}
           />
           <button
             type="button"
             className="chip"
             onClick={() => {
-              const iso = toIsoInput(today);
-              setDateStr(iso);
-              const { jm, jd } = getPersianParts(today);
-              setViewMonth(doyToZoro(jalaliToDoy(jm, jd)).zm);
+              setSolarYear(todayPersian.jy);
+              setSolarMonth(todayPersian.jm);
+              setSolarDay(todayPersian.jd);
+              setViewMonth(doyToZoro(jalaliToDoy(todayPersian.jm, todayPersian.jd)).zm);
             }}
           >
             امروز
