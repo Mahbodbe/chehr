@@ -422,6 +422,124 @@ const MYTH_TREE: TreeNodeData[] = [
       },
     ],
   },
+  {
+    id: 'greece-root',
+    label: 'اساطیر یونان و روم باستان (خائوس تا المپ و حماسه‌ها)',
+    note: '۵۶ جُستار مستند — هزیود، هومر، سوفوکل، اووید',
+    children: [
+      {
+        id: 'greece-primordial',
+        label: 'آفرینش، تیتان‌ها و نیروهای کیهانی',
+        children: [
+          { id: 'gr-chaos', label: 'خائوس، گایا و اورانوس', entityId: 'chaos-gaia-uranus', note: 'آغاز کیهان در تئوگونیا' },
+          {
+            id: 'gr-titans',
+            label: 'تیتان‌ها و کرونوس (تیتانوماکیا)',
+            entityId: 'titans-kronos',
+            children: [
+              { id: 'gr-prom', label: 'پرومتئوس و پاندورا', entityId: 'prometheus-pandora' },
+              { id: 'gr-atlas', label: 'اطلس (نگهبان گنبد آسمان)', entityId: 'atlas-titan' },
+              { id: 'gr-hecate', label: 'هکاته (جادو و چهارراه‌ها)', entityId: 'hecate' },
+            ],
+          },
+          { id: 'gr-nyx', label: 'نیکس (شب)، هلیوس (خورشید) و سلنه (ماه)', entityId: 'nyx-helios-selene' },
+          { id: 'gr-moirai', label: 'موئرای‌ها (سه الهه‌ی سرنوشت)', entityId: 'moirai-fates' },
+          { id: 'gr-nemesis', label: 'نمسیس و تاناتوس', entityId: 'nemesis-thanatos' },
+          { id: 'gr-erinyes', label: 'ارینی‌ها (الهگان انتقام)', entityId: 'erinyes-furies' },
+        ],
+      },
+      {
+        id: 'greece-olympians',
+        label: 'دوازده خدای المپ و جهان زیرین',
+        children: [
+          {
+            id: 'gr-zeus',
+            label: 'زئوس (ژوپیتر)',
+            entityId: 'zeus',
+            note: 'شهریار المپ و آذرخش',
+            children: [
+              { id: 'gr-athena', label: 'آتنا (مینروا)', entityId: 'athena', note: 'خرد و راهبرد جنگ' },
+              { id: 'gr-apollo', label: 'آپولو (فویبوس)', entityId: 'apollo', children: [
+                { id: 'gr-asclepius', label: 'آسکلپیوس (ایزد پزشکی)', entityId: 'asclepius' },
+                { id: 'gr-muses', label: 'موزها (نُه الهه‌ی هنر و دانش)', entityId: 'muses-nine' },
+              ]},
+              { id: 'gr-artemis', label: 'آرتمیس (دیانا)', entityId: 'artemis' },
+              { id: 'gr-hermes', label: 'هرمس (مرکوری)', entityId: 'hermes', children: [
+                { id: 'gr-pan', label: 'پان و ساتیرها', entityId: 'pan-satyrs' },
+              ]},
+              { id: 'gr-ares', label: 'آرس (مارس)', entityId: 'ares' },
+              { id: 'gr-dionysus', label: 'دیونیسوس (باکوس)', entityId: 'dionysus' },
+              { id: 'gr-nike', label: 'نیکه (پیروزی)', entityId: 'nike-victory' },
+            ],
+          },
+          { id: 'gr-hera', label: 'هرا (جونو)', entityId: 'hera', children: [
+            { id: 'gr-hephaestus', label: 'هفائستوس (ولکان)', entityId: 'hephaestus' },
+          ]},
+          { id: 'gr-poseidon', label: 'پوزئیدون (نپتون)', entityId: 'poseidon' },
+          { id: 'gr-hades', label: 'هادس (پلوتو) و جهان زیرین', entityId: 'hades', children: [
+            { id: 'gr-demeter', label: 'دمتر و پرسیفونه', entityId: 'demeter-persephone' },
+          ]},
+          { id: 'gr-aphrodite', label: 'آفرودیته (ونوس)', entityId: 'aphrodite', children: [
+            { id: 'gr-eros', label: 'اروس و پسوخه (سایکی)', entityId: 'eros-psyche' },
+          ]},
+          { id: 'gr-hestia', label: 'هستیا (وستا)', entityId: 'hestia' },
+        ],
+      },
+      {
+        id: 'greece-heroes',
+        label: 'پهلوانان، چرخه‌ی تروا و تراژدی‌ها',
+        children: [
+          { id: 'gr-heracles', label: 'هراکلس (هرکول) و دوازده خوان', entityId: 'heracles' },
+          {
+            id: 'gr-troy',
+            label: 'هلن، پاریس و جنگِ تروا',
+            entityId: 'helen-paris-troy',
+            children: [
+              { id: 'gr-achilles', label: 'آشیل (آخیلس)', entityId: 'achilles' },
+              { id: 'gr-hector', label: 'هکتور', entityId: 'hector' },
+              { id: 'gr-odysseus', label: 'اودیسئوس (اولیس)', entityId: 'odysseus', children: [
+                { id: 'gr-circe', label: 'کیرکه و کالیپسو', entityId: 'circe-calypso' },
+              ]},
+              { id: 'gr-agamemnon', label: 'آگاممنون، کلوتایمنسترا و اورستس', entityId: 'agamemnon-orestes' },
+              { id: 'gr-cassandra', label: 'کاساندرا', entityId: 'cassandra' },
+              { id: 'gr-aeneas', label: 'آینیاس (پل تروا به روم)', entityId: 'aeneas' },
+            ],
+          },
+          { id: 'gr-perseus', label: 'پرسئوس', entityId: 'perseus' },
+          { id: 'gr-theseus', label: 'تسئوس (تزئوس)', entityId: 'theseus' },
+          { id: 'gr-jason', label: 'یاسون، مِدِئا و آرگونات‌ها', entityId: 'jason-argonauts' },
+          { id: 'gr-orpheus', label: 'اورفئوس و ائوریدیکه', entityId: 'orpheus-eurydice' },
+          { id: 'gr-oedipus', label: 'اودیپ و آنتیگونه', entityId: 'oedipus-antigone' },
+          { id: 'gr-daedalus', label: 'دایدالوس و ایکاروس', entityId: 'daedalus-icarus' },
+          { id: 'gr-atalanta', label: 'آتالانتا و بلروفون', entityId: 'atalanta-bellerophon' },
+        ],
+      },
+      {
+        id: 'greece-monsters-phil',
+        label: 'هیولاها و اسطوره‌های فلسفی-روان‌شناختی',
+        children: [
+          {
+            id: 'gr-typhon',
+            label: 'تایفون و اکیدنا (پدر و مادر هیولاها)',
+            entityId: 'typhon-echidna',
+            children: [
+              { id: 'gr-cerberus', label: 'سربروس', entityId: 'cerberus' },
+              { id: 'gr-hydra', label: 'هیدرای لرنا', entityId: 'lernaean-hydra' },
+              { id: 'gr-sphinx', label: 'اسفینکس تبس', entityId: 'greek-sphinx' },
+              { id: 'gr-pegasus', label: 'پگاسوس و کیمرا', entityId: 'pegasus-chimera' },
+            ],
+          },
+          { id: 'gr-medusa', label: 'مدوسا و گورگون‌ها', entityId: 'medusa-gorgons' },
+          { id: 'gr-minotaur', label: 'مینوتور و هزارتوی کرت', entityId: 'minotaur-labyrinth' },
+          { id: 'gr-sirens', label: 'سیرن‌ها، اسکیلا و کاریبدیس', entityId: 'sirens-scylla' },
+          { id: 'gr-centaurs', label: 'سانتورها و کیرونِ حکیم', entityId: 'centaurs-chiron' },
+          { id: 'gr-sisyphus', label: 'سیزیف و تانتالوس', entityId: 'sisyphus-tantalus' },
+          { id: 'gr-midas', label: 'شاه میداس و نارسیسوس', entityId: 'king-midas-narcissus' },
+          { id: 'gr-pygmalion', label: 'پیگمالیون و گالاتئا', entityId: 'pygmalion-galatea' },
+        ],
+      },
+    ],
+  },
 ];
 
 interface TreeViewProps {
@@ -510,7 +628,7 @@ export function TreeView({ entities, onSelectEntity }: TreeViewProps) {
       <div className="tree-header">
         <div>
           <strong style={{ fontSize: '1.02rem' }}>
-            نمودار درختی خاندان‌ها، ایزدان و رویدادهای ایران باستان
+            نمودار درختی خاندان‌ها، ایزدان و اسطوره‌های ایران، نورس و یونان باستان
           </strong>
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
             هر رسته به‌صورت عمودی و نسل‌به‌نسل مرتب شده؛ با کلیک روی هر گره، پرونده‌ی کامل جُستار باز می‌شود.

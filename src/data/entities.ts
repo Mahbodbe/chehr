@@ -16,6 +16,7 @@ import { NORSE_PACK } from './packs/norse';
 import { GREECE_OLYMPIANS_PACK } from './packs/greece-olympians';
 import { GREECE_HEROES_PACK } from './packs/greece-heroes';
 import { GREECE_CREATURES_PHILOSOPHY_PACK } from './packs/greece-creatures-philosophy';
+import { GREECE_COMPLETION_PACK } from './packs/greece-completion';
 
 const CORE_ENTITIES: AtlasEntity[] = [
   {
@@ -1367,4 +1368,5 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...GREECE_OLYMPIANS_PACK,
   ...GREECE_HEROES_PACK,
   ...GREECE_CREATURES_PHILOSOPHY_PACK,
+  ...GREECE_COMPLETION_PACK,
 ];
