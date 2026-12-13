@@ -17,8 +17,20 @@ export default defineConfig({
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
           }
+          if (id.includes('/src/data/packs/egypt-')) {
+            return 'data-egypt';
+          }
+          if (id.includes('/src/data/packs/greece-')) {
+            return 'data-greece';
+          }
+          if (id.includes('/src/data/packs/norse')) {
+            return 'data-norse';
+          }
+          if (id.includes('/src/data/packs/shahnameh')) {
+            return 'data-shahnameh';
+          }
           if (id.includes('/src/data/packs/')) {
-            return 'data-packs';
+            return 'data-iran';
           }
           if (id.includes('/src/data/stories')) {
             return 'data-stories';

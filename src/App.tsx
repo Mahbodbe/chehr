@@ -8,9 +8,11 @@ import {
   Dices,
   GitFork,
   LayoutGrid,
+  MapPin,
   MessagesSquare,
   Network,
   Search,
+  Sparkles,
 } from 'lucide-react';
 import { ATLAS_ENTITIES } from './data/entities';
 import { ATLAS_STORIES } from './data/stories';
@@ -40,8 +42,14 @@ const CompareView = lazy(() =>
 const QuestionsView = lazy(() =>
   import('./components/QuestionsView').then((m) => ({ default: m.QuestionsView }))
 );
+const QuizView = lazy(() =>
+  import('./components/QuizView').then((m) => ({ default: m.QuizView }))
+);
+const MythMapView = lazy(() =>
+  import('./components/MythMapView').then((m) => ({ default: m.MythMapView }))
+);
 
-type ViewMode = 'atlas' | 'tree' | 'stories' | 'guides' | 'compare' | 'graph' | 'questions';
+type ViewMode = 'atlas' | 'tree' | 'stories' | 'guides' | 'compare' | 'graph' | 'map' | 'quiz' | 'questions';
 
 const BOOKMARKS_KEY = 'chehr-bookmarks';
 
@@ -70,7 +78,7 @@ function parseHash(): {
     const id = decodeURIComponent(raw.slice('story/'.length));
     if (ATLAS_STORIES.some((s) => s.id === id)) return { view: 'stories', storyId: id, entityId: null };
   }
-  const tabs: ViewMode[] = ['atlas', 'tree', 'stories', 'guides', 'compare', 'graph', 'questions'];
+  const tabs: ViewMode[] = ['atlas', 'tree', 'stories', 'guides', 'compare', 'graph', 'map', 'quiz', 'questions'];
   if (tabs.includes(raw as ViewMode)) {
     return { view: raw as ViewMode, storyId: null, entityId: null };
   }
@@ -258,6 +266,24 @@ export function App() {
             <button
               type="button"
               className="view-tab"
+              aria-pressed={viewMode === 'map'}
+              onClick={() => setViewMode('map')}
+            >
+              <MapPin size={15} />
+              نقشه
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={viewMode === 'quiz'}
+              onClick={() => setViewMode('quiz')}
+            >
+              <Sparkles size={15} />
+              آزمون
+            </button>
+            <button
+              type="button"
+              className="view-tab"
               aria-pressed={viewMode === 'questions'}
               onClick={() => setViewMode('questions')}
             >
@@ -283,8 +309,8 @@ export function App() {
         <div className="hero-copy">
           <h2>یک جُستار، چندین لنزِ فرهنگی و تاریخی</h2>
           <p>
-            در <strong>چِهر</strong>، اسطوره‌ها و مفاهیم مشترک میان ایران باستان، شاهنامه، نورس، هندِ ودایی،
-            یونان و فلسفه در رکوردهای تکراری گم نمی‌شوند؛ هر جُستار با تب‌های روایتیِ مستقل، نگاره‌های
+            در <strong>چِهر</strong>، اسطوره‌ها و مفاهیم مشترک میان ایران باستان، شاهنامه، مصر باستان، نورس،
+            هندِ ودایی، یونان و فلسفه در رکوردهای تکراری گم نمی‌شوند؛ هر جُستار با تب‌های روایتیِ مستقل، نگاره‌های
             موزه‌ای و منابع قابلِ صحت‌سنجی در کنار هم قرار می‌گیرد.
           </p>
           {viewMode === 'atlas' && (
@@ -419,6 +445,21 @@ export function App() {
           />
         ) : viewMode === 'compare' ? (
           <CompareView
+            allEntities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+          />
+        ) : viewMode === 'map' ? (
+          <MythMapView
+            allEntities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+            onOpenStory={(storyId) => {
+              setActiveStoryId(storyId);
+              setViewMode('stories');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        ) : viewMode === 'quiz' ? (
+          <QuizView
             allEntities={ATLAS_ENTITIES}
             onSelectEntity={(id) => setActiveEntityId(id)}
           />
