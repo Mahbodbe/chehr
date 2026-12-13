@@ -10,6 +10,12 @@ export const GREECE_HEROES_PACK: AtlasEntity[] = [
       'در یونانی Ἡρακλῆς به معنای «شکوهِ هرا» (کنایه‌ای تلخ، زیرا هرا در سراسر زندگی دشمن او بود). در روم به صورت Hercules (هرکول) درآمد.',
     kind: 'hero',
     emblem: 'rostam-club',
+    image: {
+      url: './images/heracles.webp',
+      caption: 'تندیس هرکول فارنزه با پوست شیر نمئا و گرز — موزه‌ی ملی ناپل',
+      credit: 'موزه‌ی ملی باستان‌شناسی ناپل — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Herakles_Farnese_MAN_Napoli_Inv6001_n01.jpg',
+    },
     traditions: ['greece-rome', 'shahnameh'],
     era: 'یونان آرکائیک تا روم باستان',
     summary:
@@ -111,6 +117,12 @@ export const GREECE_HEROES_PACK: AtlasEntity[] = [
       'در یونانی Ὀδυσσεύς (در ادیسه با odyssomai = «دچار خشم بودن / رنج کشیدن» پیوند داده می‌شود). در روم به شکل Ulysses (اولیس) درآمد.',
     kind: 'hero',
     emblem: 'logos-spiral',
+    image: {
+      url: './images/odysseus.webp',
+      caption: 'اودیسئوس بسته به دکل کشتی در برابر سیرن‌ها — اثر جان ویلیام واترهاوس (۱۸۹۱)',
+      credit: 'جان ویلیام واترهاوس (۱۸۹۱) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Ulysses_and_the_Sirens_(1891).jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'ایلیاد و ادیسه‌ی هومر',
     summary:
@@ -176,6 +188,12 @@ export const GREECE_HEROES_PACK: AtlasEntity[] = [
       'نامی بسیار کهن و پیشایونانی (در افسانه‌های یونانیِ متأخر، هرودوت به اشتباه نام «پارسیان» را از پسر او «پرسس» دانسته است!).',
     kind: 'hero',
     emblem: 'winged-faravahar',
+    image: {
+      url: './images/perseus.webp',
+      caption: 'تندیس برنزی پرسئوس با سر مدوسا — اثر بنونوتو چلینی (۱۵۵۴)',
+      credit: 'بنونوتو چلینی، فلورانس — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Perseus_Medusa_Cellini_Lanzi_Florence.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'اساطیر آرگوس و میسنی (آپولودوروس و اووید)',
     summary:
@@ -334,6 +352,12 @@ export const GREECE_HEROES_PACK: AtlasEntity[] = [
       'Δαίδαλος از ریشه‌ی یونانی به معنای «استادکارِ ماهر / ظریف‌ساز». نام دریای ایکاریا در یونان از ایکاروس گرفته شده است.',
     kind: 'hero',
     emblem: 'winged-faravahar',
+    image: {
+      url: './images/daedalus-icarus.webp',
+      caption: 'چشم‌انداز با سقوط ایکاروس — پیتر بروگلِ پدر، موزه‌ی هنرهای زیبای بروکسل',
+      credit: 'پیتر بروگل (حوالی ۱۵۶۰) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_de_Oude_-_De_val_van_Icarus.jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'دگردیسی‌های اووید و اساطیر کرت',
     summary:

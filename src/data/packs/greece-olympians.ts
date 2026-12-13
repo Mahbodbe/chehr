@@ -74,6 +74,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'از ریشه‌ی هندواروپایی *Dyēus («آسمانِ درخشانِ روز») — دقیقاً هم‌ریشه‌ی «دیو / دِوا» در ایران و هند، «تیر» (*Tiwaz) در نورس و «ژوپیتر» (Dyēus-pətēr = پدر آسمان) در روم!',
     kind: 'deity',
     emblem: 'sun-lotus',
+    image: {
+      url: './images/zeus.webp',
+      caption: 'تندیس مرمری زئوس اوتریکولی — موزه‌های واتیکان',
+      credit: 'موزه‌های واتیکان (نسخه‌ی رومی از اصل یونانی) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Zeus_Otricoli_Pio-Clementino_Inv257.jpg',
+    },
     traditions: ['greece-rome', 'vedic-india', 'iran-ancient'],
     era: 'یونان میسنی تا عصر کلاسیک و روم',
     summary:
@@ -141,6 +147,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'در الواح خط ب میسنی Po-se-da-o («سرور زمین / شوهرِ زمین»). در روم با «نپتون» (Neptunus) یکی شد.',
     kind: 'deity',
     emblem: 'water-lotus',
+    image: {
+      url: './images/poseidon.webp',
+      caption: 'تندیس برنزی پوزئیدون (یا زئوس) دماغه‌ی آرتمیزیون — موزه‌ی ملی باستان‌شناسی آتن',
+      credit: 'موزه‌ی ملی باستان‌شناسی آتن (حوالی ۴۶۰ پ.م) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:NAMA_Pos%C3%A9idon.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'یونان میسنی تا روم باستان',
     summary:
@@ -174,6 +186,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'پیوندی کهن و پیشایونانی با نام شهر آتن (Athenai). در روم با «مینروا» (Minerva، از ریشه‌ی *men- = اندیشه) هم‌تراز شد.',
     kind: 'deity',
     emblem: 'logos-spiral',
+    image: {
+      url: './images/athena.webp',
+      caption: 'تندیس مرمری آتنا جاستینیانی — موزه‌های واتیکان',
+      credit: 'موزه‌های واتیکان — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Athena_Giustiniani,_Vatican_Museums.jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'یونان میسنی تا عصر کلاسیک و روم',
     summary:
@@ -206,6 +224,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'ریشه‌شناسی مورد بحث میان زبان‌شناسان (در یونانی با لقب «فویبوس» = درخشان و پاک). در روم نیز با همین نام پرستش شد.',
     kind: 'deity',
     emblem: 'sun-lotus',
+    image: {
+      url: './images/apollo.webp',
+      caption: 'تندیس آپولو بلودره — موزه‌های واتیکان',
+      credit: 'موزه‌های واتیکان — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Apollo_del_Belvedere_(Vatican_Museums)_September_2015-1.jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'یونان آرکائیک تا روم و فلسفه‌ی نیچه',
     summary:
@@ -238,6 +262,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'نامی بسیار کهن (تأییدشده در الواح میسنی a-te-mi-to). در روم با «دیانا» (Diana، از همان ریشه‌ی *diw- به معنای درخشان/آسمانی) هم‌تراز شد.',
     kind: 'deity',
     emblem: 'sirius-star',
+    image: {
+      url: './images/artemis.webp',
+      caption: 'تندیس آرتمیس ورسای با گوزن مقدس — موزه‌ی لوور پاریس',
+      credit: 'موزه‌ی لوور، پاریس — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Diane_de_Versailles_Leochares.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'یونان میسنی تا روم باستان',
     summary:
@@ -301,6 +331,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'هزیود آن را از aphros («کف دریا») می‌داند؛ اما بسیاری پژوهشگران مدرن ریشه‌ی پرستش او را متأثر از ایزدبانوان شرق نزدیک (عشتروت / اینانا) از راه جزیره‌ی قبرس می‌دانند.',
     kind: 'deity',
     emblem: 'water-lotus',
+    image: {
+      url: './images/aphrodite.webp',
+      caption: 'زایش ونوس (آفرودیته) — اثر ساندرو بوتیچلی (۱۴۸۵)، گالری اوفیتزی فلورانس',
+      credit: 'ساندرو بوتیچلی (۱۴۸۵)، گالری اوفیتزی — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'یونان آرکائیک تا روم و رنسانس',
     summary:
@@ -365,6 +401,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'مرتبط با herma («توده‌سنگ نشانه‌ی راه / مرز»). در روم با «مرکوری» (Mercurius — ریشه‌ی واژه‌ی merchant / بازرگان و سیاره‌ی عطارد) یکی شد.',
     kind: 'deity',
     emblem: 'winged-faravahar',
+    image: {
+      url: './images/hermes.webp',
+      caption: 'تندیس هرمس و دیونیسوس کودک — اثر پراکسیتلس، موزه‌ی المپیا',
+      credit: 'موزه‌ی باستان‌شناسی المپیا — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hermes_of_Praxiteles.png',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'یونان میسنی تا عصر هلنیستی (هرمتیسیسم)',
     summary:
@@ -490,6 +532,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'ᾍδης (Aïdēs) به معنای «نادیدنی». لقب دیگرش Ploutōn (پلوتو) یعنی «توانگر / صاحب گنج‌های زیرزمین».',
     kind: 'deity',
     emblem: 'scales-balance',
+    image: {
+      url: './images/hades.webp',
+      caption: 'ربودن پرسیفونه به دست هادس — تندیس مرمر برنینی (۱۶۲۲)',
+      credit: 'جان لورنتسو برنینی، گالری بورگزه رم — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rape_of_Prosepina_September_2015-3a.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'هومر و هزیود تا روم باستان',
     summary:
@@ -522,6 +570,12 @@ export const GREECE_OLYMPIANS_PACK: AtlasEntity[] = [
       'Προμηθεύς یعنی «پیش‌اندیش / آینده‌نگر» (در برابر برادرش اپیمتئوس = «پس‌اندیش»). Πανδώρα یعنی «همه‌بخشیده» (زنی که هر خدا به او هدیه‌ای داد).',
     kind: 'deity',
     emblem: 'fire-torch',
+    image: {
+      url: './images/prometheus-pandora.webp',
+      caption: 'پرومتئوس در زنجیر — اثر پیتر پل روبنس (۱۶۱۱)، موزه‌ی هنر فیلادلفیا',
+      credit: 'پیتر پل روبنس (۱۶۱۱) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Prometheus_Bound.jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'هزیود و نمایشنامه‌ی آیسخولوس',
     summary:

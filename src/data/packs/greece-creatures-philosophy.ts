@@ -10,6 +10,12 @@ export const GREECE_CREATURES_PHILOSOPHY_PACK: AtlasEntity[] = [
       'Μέδουσα از ریشه‌ی یونانی medō («نگهبان / فرمانروا»). Γοργώ یعنی «هراس‌انگیز و خیره».',
     kind: 'creature',
     emblem: 'polarity-mask',
+    image: {
+      url: './images/medusa-gorgons.webp',
+      caption: 'مدوسا بر سپر — اثر کاراواجو (۱۵۹۷)، گالری اوفیتزی فلورانس',
+      credit: 'کاراواجو (۱۵۹۷)، گالری اوفیتزی — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Caravaggio_-_Medusa_-_Google_Art_Project.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'هزیود تا دگردیسی‌های اووید',
     summary:
@@ -390,6 +396,12 @@ export const GREECE_CREATURES_PHILOSOPHY_PACK: AtlasEntity[] = [
       'از نام تانتالوس واژه‌ی انگلیسی **tantalize** («به طمع انداختن و دست‌نیافتنی نگه داشتن») و از سیزیف اصطلاح **کارِ سیزیفی** (تلاش بی‌پایان و تکراری) ساخته شده است.',
     kind: 'philosophy',
     emblem: 'hourglass-time',
+    image: {
+      url: './images/sisyphus-tantalus.webp',
+      caption: 'سیزیف — اثر تیسین (۱۵۴۹)، موزه‌ی پرادو مادرید',
+      credit: 'تیسین (۱۵۴۹)، موزه‌ی پرادو — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Titian_-_Sisyphus_-_Madrid_-_Prado.jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'ادیسه‌ی هومر تا فلسفه‌ی اگزیستانسیالیسم معاصر',
     summary:
@@ -433,6 +445,12 @@ export const GREECE_CREATURES_PHILOSOPHY_PACK: AtlasEntity[] = [
       'از Νάρκισσος (گل نرگس) اصطلاح روان‌شناختی **Narcissism (خودشیفتگی)** و از میداس اصطلاح **Midas Touch** وارد تمام زبان‌های جهان شده است.',
     kind: 'philosophy',
     emblem: 'chalice-crown',
+    image: {
+      url: './images/king-midas-narcissus.webp',
+      caption: 'نارسیسوس محو تصویر خویش — اثر کاراواجو (۱۵۹۷)، گالری باربرینی رم',
+      credit: 'کاراواجو (۱۵۹۷)، رم — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Narcissus-Caravaggio_(1594-96)_edited.jpg',
+    },
     traditions: ['greece-rome', 'philosophy'],
     era: 'دگردیسی‌های اووید (کتاب ۳ و ۱۱)',
     summary:

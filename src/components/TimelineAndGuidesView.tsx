@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Clock, Compass, ExternalLink, HelpCircle, Route } from 'lucide-react';
-import { CONCEPT_GUIDES, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
+import { CONCEPT_GUIDES, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
 import type { AtlasEntity } from '../types/atlas';
 
 interface TimelineAndGuidesViewProps {
@@ -8,7 +8,7 @@ interface TimelineAndGuidesViewProps {
   onSelectEntity: (id: string) => void;
 }
 
-type SubTab = 'paths' | 'guides' | 'timeline-iran' | 'timeline-norse';
+type SubTab = 'paths' | 'guides' | 'timeline-iran' | 'timeline-norse' | 'timeline-greece';
 
 export function TimelineAndGuidesView({
   allEntities,
@@ -18,7 +18,12 @@ export function TimelineAndGuidesView({
   const [openGuideId, setOpenGuideId] = useState<string>(CONCEPT_GUIDES[0].id);
 
   const entityMap = new Map(allEntities.map((e) => [e.id, e]));
-  const activeTimeline = subTab === 'timeline-norse' ? NORSE_TIMELINE : IRAN_TIMELINE;
+  const activeTimeline =
+    subTab === 'timeline-norse'
+      ? NORSE_TIMELINE
+      : subTab === 'timeline-greece'
+      ? GREECE_TIMELINE
+      : IRAN_TIMELINE;
 
   return (
     <section aria-label="مسیرهای مطالعه، خط زمان و راهنمای مفاهیم کلیدی">
@@ -59,6 +64,15 @@ export function TimelineAndGuidesView({
           >
             <Compass size={15} />
             خط زمان نورس ({NORSE_TIMELINE.length})
+          </button>
+          <button
+            type="button"
+            className="view-tab"
+            aria-pressed={subTab === 'timeline-greece'}
+            onClick={() => setSubTab('timeline-greece')}
+          >
+            <Compass size={15} />
+            خط زمان یونان ({GREECE_TIMELINE.length})
           </button>
         </div>
       </div>
