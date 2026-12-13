@@ -2,11 +2,11 @@
 
 # چِهر (Chehr) — اطلس تعاملی و مستند اساطیر، تاریخ و اندیشه
 
-[![Live Demo](https://img.shields.io/badge/نسخه‌ی_آنلاین-mahbodbe.github.io%2Fchehr-C89B54?style=for-the-badge)](https://mahbodbe.github.io/chehr/)
-[![Entries](https://img.shields.io/badge/جُستار_مستند-279-9E3B2E?style=for-the-badge)](https://mahbodbe.github.io/chehr/)
-[![Stories](https://img.shields.io/badge/داستان_کامل-44-4E7264?style=for-the-badge)](https://mahbodbe.github.io/chehr/#stories)
-[![Artworks](https://img.shields.io/badge/نگاره‌ی_موزه‌ای-98_WebP-3A7D8C?style=for-the-badge)](https://mahbodbe.github.io/chehr/)
-[![License](https://img.shields.io/badge/Open_Source-MIT-544A40?style=for-the-badge)](#)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-mahbodbe.github.io%2Fchehr-C89B54?style=for-the-badge)](https://mahbodbe.github.io/chehr/)
+[![Entries](https://img.shields.io/badge/Entries-284-9E3B2E?style=for-the-badge)](https://mahbodbe.github.io/chehr/)
+[![Stories](https://img.shields.io/badge/Stories-44-4E7264?style=for-the-badge)](https://mahbodbe.github.io/chehr/#stories)
+[![Artworks](https://img.shields.io/badge/Artworks-98_WebP-3A7D8C?style=for-the-badge)](https://mahbodbe.github.io/chehr/)
+[![License](https://img.shields.io/badge/License-MIT-544A40?style=for-the-badge)](#)
 
 **چِهر** *(در اوستایی و پهلوی `čiθra`: خاستگاه، گوهر و تبار)* یک وب‌اپلیکیشن متن‌باز و PWA برای کاوش مستند و تطبیقی در چهار ستون بزرگ اسطوره‌شناسی جهان — **ایران باستان و شاهنامه** (همراه با عیلام و پیوندهای ودایی)، **اساطیر نورس (اسکاندیناوی)**، **یونان و روم باستان**، و **مصر باستان** — در کنار ریشه‌های فلسفی و پیوندهای میان‌فرهنگی آن‌هاست.
 

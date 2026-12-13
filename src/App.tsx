@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   Bookmark,
   BookOpenText,
+  CalendarDays,
   Clock,
   Compass,
   Dices,
@@ -48,8 +49,11 @@ const QuizView = lazy(() =>
 const MythMapView = lazy(() =>
   import('./components/MythMapView').then((m) => ({ default: m.MythMapView }))
 );
+const CalendarView = lazy(() =>
+  import('./components/CalendarView').then((m) => ({ default: m.CalendarView }))
+);
 
-type ViewMode = 'atlas' | 'tree' | 'stories' | 'guides' | 'compare' | 'graph' | 'map' | 'quiz' | 'questions';
+type ViewMode = 'atlas' | 'tree' | 'stories' | 'guides' | 'compare' | 'graph' | 'map' | 'quiz' | 'calendar' | 'questions';
 
 const BOOKMARKS_KEY = 'chehr-bookmarks';
 
@@ -78,7 +82,7 @@ function parseHash(): {
     const id = decodeURIComponent(raw.slice('story/'.length));
     if (ATLAS_STORIES.some((s) => s.id === id)) return { view: 'stories', storyId: id, entityId: null };
   }
-  const tabs: ViewMode[] = ['atlas', 'tree', 'stories', 'guides', 'compare', 'graph', 'map', 'quiz', 'questions'];
+  const tabs: ViewMode[] = ['atlas', 'tree', 'stories', 'guides', 'compare', 'graph', 'map', 'quiz', 'calendar', 'questions'];
   if (tabs.includes(raw as ViewMode)) {
     return { view: raw as ViewMode, storyId: null, entityId: null };
   }
@@ -284,6 +288,15 @@ export function App() {
             <button
               type="button"
               className="view-tab"
+              aria-pressed={viewMode === 'calendar'}
+              onClick={() => setViewMode('calendar')}
+            >
+              <CalendarDays size={15} />
+              گاه‌شمار
+            </button>
+            <button
+              type="button"
+              className="view-tab"
               aria-pressed={viewMode === 'questions'}
               onClick={() => setViewMode('questions')}
             >
@@ -460,6 +473,11 @@ export function App() {
           />
         ) : viewMode === 'quiz' ? (
           <QuizView
+            allEntities={ATLAS_ENTITIES}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+          />
+        ) : viewMode === 'calendar' ? (
+          <CalendarView
             allEntities={ATLAS_ENTITIES}
             onSelectEntity={(id) => setActiveEntityId(id)}
           />
