@@ -51,6 +51,13 @@ export const TRADITIONS: Record<TraditionId, TraditionMeta> = {
     colorVar: 'var(--trad-norse)',
     hex: '#7C94AD',
   },
+  egypt: {
+    id: 'egypt',
+    label: 'اساطیر مصر باستان',
+    shortLabel: 'مصر باستان',
+    colorVar: 'var(--trad-egypt)',
+    hex: '#3A7D8C',
+  },
   philosophy: {
     id: 'philosophy',
     label: 'فلسفه و اندیشه',

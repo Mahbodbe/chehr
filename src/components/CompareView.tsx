@@ -1,19 +1,39 @@
 import { useState } from 'react';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Link2 } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
-import { ENTITY_KINDS, TRADITIONS } from '../data/taxonomy';
+import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 
 interface CompareViewProps {
   allEntities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
 }
 
+const COMPARE_PRESETS: { left: string; right: string; label: string }[] = [
+  { left: 'maat', right: 'asha', label: 'ماعت ↔ اَشَه' },
+  { left: 'weighing-of-the-heart', right: 'chinvat-bridge', label: 'ترازوی قلب ↔ پل چینوَد' },
+  { left: 'ra', right: 'mithra', label: 'رع ↔ مهر' },
+  { left: 'apophis', right: 'jormungandr', label: 'آپوفیس ↔ یورمونگاند' },
+  { left: 'anahita', right: 'aphrodite', label: 'آناهیتا ↔ آفرودیته' },
+  { left: 'ahura-mazda', right: 'two-spirits', label: 'هرمزد ↔ اهریمن' },
+  { left: 'frashokereti', right: 'ragnarok', label: 'فرشگرد ↔ راگناروک' },
+  { left: 'rostam', right: 'esfandiyar', label: 'رستم ↔ اسفندیار' },
+];
+
 export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
-  const [leftId, setLeftId] = useState<string>('ahura-mazda');
-  const [rightId, setRightId] = useState<string>('mithra');
+  const [leftId, setLeftId] = useState<string>('maat');
+  const [rightId, setRightId] = useState<string>('asha');
 
   const left = allEntities.find((e) => e.id === leftId) ?? allEntities[0];
   const right = allEntities.find((e) => e.id === rightId) ?? allEntities[1];
+
+  const directLink =
+    left.relations.find((r) => r.targetId === right.id) ??
+    right.relations.find((r) => r.targetId === left.id);
+
+  const sharedRelations = left.relations
+    .filter((lr) => right.relations.some((rr) => rr.targetId === lr.targetId))
+    .map((lr) => allEntities.find((e) => e.id === lr.targetId))
+    .filter((e): e is AtlasEntity => Boolean(e));
 
   const renderCol = (ent: AtlasEntity, onChange: (id: string) => void, label: string) => (
     <div className="compare-col">
@@ -71,34 +91,65 @@ export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
 
   return (
     <section className="compare-panel" aria-label="مقایسه‌ی دو جُستار کنار هم">
-      <div className="tree-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+      <div
+        className="tree-header"
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}
+      >
         <div>
           <strong style={{ fontSize: '1.02rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
             <ArrowLeftRight size={17} color="var(--accent-bronze)" />
             مقایسه‌ی دو جُستار کنار هم
           </strong>
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            هر دو شخصیت، ایزد، دیو یا مفهوم را از میان ۱۲۰ جُستار انتخاب کنید و ریشه، دوره و روایتشان را کنار هم ببینید.
+            هر دو شخصیت، ایزد، دیو یا مفهوم را از میان {allEntities.length.toLocaleString('fa-IR')} جُستار انتخاب کنید و ریشه، دوره و روایتشان را کنار هم ببینید.
           </div>
         </div>
         <div className="chip-row">
-          <button type="button" className="chip" onClick={() => { setLeftId('ahura-mazda'); setRightId('two-spirits'); }}>
-            هرمزد ↔ اهریمن
-          </button>
-          <button type="button" className="chip" onClick={() => { setLeftId('tishtrya'); setRightId('apaosha'); }}>
-            تیشتر ↔ اپوش
-          </button>
-          <button type="button" className="chip" onClick={() => { setLeftId('rostam'); setRightId('esfandiyar'); }}>
-            رستم ↔ اسفندیار
-          </button>
-          <button type="button" className="chip" onClick={() => { setLeftId('anahita'); setRightId('kiririsha-pinikir'); }}>
-            آناهیتا ↔ کیریریشا
-          </button>
-          <button type="button" className="chip" onClick={() => { setLeftId('frashokereti'); setRightId('ragnarok'); }}>
-            فرشگرد ↔ راگناروک
-          </button>
+          {COMPARE_PRESETS.map((p) => (
+            <button
+              key={`${p.left}-${p.right}`}
+              type="button"
+              className={`chip ${left.id === p.left && right.id === p.right ? 'is-active' : ''}`}
+              onClick={() => {
+                setLeftId(p.left);
+                setRightId(p.right);
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
       </div>
+
+      {(directLink || sharedRelations.length > 0) && (
+        <div
+          className="compare-meta-block"
+          style={{
+            marginBottom: 14,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 10,
+            borderColor: 'var(--accent-bronze)',
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent-bronze)', fontWeight: 600 }}>
+            <Link2 size={15} />
+            پیوند ثبت‌شده در اطلس:
+          </span>
+          {directLink && (
+            <span>
+              <strong>{RELATION_LABELS[directLink.type]}</strong> — {directLink.note}
+            </span>
+          )}
+          {sharedRelations.length > 0 && (
+            <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+              ({sharedRelations.length.toLocaleString('fa-IR')} پیوند مشترک:{' '}
+              {sharedRelations.slice(0, 4).map((e) => e.title).join('، ')})
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="compare-grid">
         {renderCol(left, setLeftId, 'انتخاب جُستار اول')}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, BookOpen, Check, ExternalLink, GitBranch, Layers, Link2, ScrollText, Sparkles, X } from 'lucide-react';
+import { Bookmark, BookOpen, Check, Download, ExternalLink, GitBranch, Layers, Link2, ScrollText, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -28,12 +28,158 @@ export function EntityDialog({
   const titleId = useId();
   const [activeLensIndex, setActiveLensIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   // Reset active tab whenever entity changes
   useEffect(() => {
     setActiveLensIndex(0);
     setCopied(false);
+    setExporting(false);
   }, [entity?.id]);
+
+  const handleDownloadCard = async () => {
+    if (!entity || exporting) return;
+    setExporting(true);
+    try {
+      const W = 1200;
+      const H = 630;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const trad = TRADITIONS[entity.traditions[0]];
+      const accent = trad?.hex ?? '#C89B54';
+
+      // Deep warm museum slate background
+      ctx.fillStyle = '#151311';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle double border frame
+      ctx.strokeStyle = 'rgba(209, 164, 92, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = 'rgba(209, 164, 92, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(34, 34, W - 68, H - 68);
+
+      // Accent top bar
+      ctx.fillStyle = accent;
+      ctx.fillRect(24, 24, W - 48, 6);
+
+      // Optional artwork on the left side (RTL layout: text on right, art on left)
+      let textMaxWidth = W - 140;
+      if (entity.image?.url) {
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          await new Promise<void>((resolve, reject) => {
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error('img load failed'));
+            img.src = entity.image!.url;
+          });
+          const boxX = 64;
+          const boxY = 88;
+          const boxW = 340;
+          const boxH = 440;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(boxX, boxY, boxW, boxH);
+          ctx.clip();
+          const scale = Math.max(boxW / img.width, boxH / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          ctx.drawImage(img, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(209, 164, 92, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(boxX, boxY, boxW, boxH);
+          textMaxWidth = W - 490;
+        } catch {
+          // Proceed with text-only card if image fails to load
+        }
+      }
+
+      const rightX = W - 68;
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'right';
+
+      // Tradition & kind pill line
+      ctx.fillStyle = accent;
+      ctx.font = '600 22px "Vazirmatn", "IBM Plex Sans Arabic", Tahoma, sans-serif';
+      ctx.fillText(
+        `${trad?.label ?? ''}  •  ${ENTITY_KINDS[entity.kind].label}`,
+        rightX,
+        118
+      );
+
+      // Title
+      ctx.fillStyle = '#F4EFE6';
+      ctx.font = '700 48px "Vazirmatn", "IBM Plex Sans Arabic", Tahoma, sans-serif';
+      ctx.fillText(entity.title, rightX, 188, textMaxWidth);
+
+      // Native script
+      ctx.fillStyle = '#B8AE9E';
+      ctx.font = '500 22px Georgia, "Times New Roman", serif';
+      ctx.fillText(entity.nativeScript, rightX, 232, textMaxWidth);
+
+      // Subtitle
+      ctx.fillStyle = '#E0C48F';
+      ctx.font = '600 24px "Vazirmatn", "IBM Plex Sans Arabic", Tahoma, sans-serif';
+      ctx.fillText(entity.subtitle, rightX, 282, textMaxWidth);
+
+      // Wrapped summary lines
+      ctx.fillStyle = '#D5CEC2';
+      ctx.font = '400 23px "Vazirmatn", "IBM Plex Sans Arabic", Tahoma, sans-serif';
+      const words = entity.summary.split(/\s+/);
+      let line = '';
+      let y = 342;
+      const lineH = 40;
+      const maxLines = 4;
+      let drawn = 0;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > textMaxWidth && line) {
+          drawn += 1;
+          ctx.fillText(drawn === maxLines ? `${line}…` : line, rightX, y);
+          y += lineH;
+          line = word;
+          if (drawn >= maxLines) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line && drawn < maxLines) {
+        ctx.fillText(line, rightX, y);
+      }
+
+      // Footer rule + branding
+      ctx.strokeStyle = 'rgba(209, 164, 92, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(64, H - 84);
+      ctx.lineTo(W - 64, H - 84);
+      ctx.stroke();
+
+      ctx.fillStyle = '#D1A45C';
+      ctx.font = '700 22px "Vazirmatn", "IBM Plex Sans Arabic", Tahoma, sans-serif';
+      ctx.fillText('چِهر — اطلس اساطیر و اندیشه', rightX, H - 46);
+
+      ctx.direction = 'ltr';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#8F877B';
+      ctx.font = '500 19px ui-monospace, monospace';
+      ctx.fillText('mahbodbe.github.io/chehr', 68, H - 46);
+
+      const link = document.createElement('a');
+      link.download = `chehr-${entity.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleCopyLink = async () => {
     if (!entity) return;
@@ -136,6 +282,16 @@ export function EntityDialog({
             </div>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-icon"
+                onClick={handleDownloadCard}
+                disabled={exporting}
+                title="ذخیره‌ی کارت تصویری این جُستار (PNG برای اشتراک‌گذاری)"
+                aria-label="ذخیره‌ی کارت تصویری این جُستار"
+              >
+                <Download size={17} />
+              </button>
               <button
                 type="button"
                 className="btn btn-icon"

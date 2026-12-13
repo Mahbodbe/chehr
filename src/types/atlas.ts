@@ -5,6 +5,7 @@ export type TraditionId =
   | 'vedic-india'
   | 'greece-rome'
   | 'norse'
+  | 'egypt'
   | 'philosophy';
 
 export type EntityKind =
