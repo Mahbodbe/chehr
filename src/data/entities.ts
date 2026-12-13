@@ -18,6 +18,7 @@ import { GREECE_HEROES_PACK } from './packs/greece-heroes';
 import { GREECE_CREATURES_PHILOSOPHY_PACK } from './packs/greece-creatures-philosophy';
 import { GREECE_COMPLETION_PACK } from './packs/greece-completion';
 import { EGYPT_PANTHEON_PACK } from './packs/egypt-pantheon';
+import { EGYPT_PHASE2_PACK } from './packs/egypt-phase2';
 
 const CORE_ENTITIES: AtlasEntity[] = [
   {
@@ -1371,4 +1372,5 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...GREECE_CREATURES_PHILOSOPHY_PACK,
   ...GREECE_COMPLETION_PACK,
   ...EGYPT_PANTHEON_PACK,
+  ...EGYPT_PHASE2_PACK,
 ];
