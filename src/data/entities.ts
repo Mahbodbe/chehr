@@ -14,6 +14,7 @@ import { IRAN_COMPLETION_PACK } from './packs/iran-completion';
 import { IRAN_NORSE_FINAL_PACK } from './packs/iran-norse-final';
 import { NORSE_PACK } from './packs/norse';
 import { GREECE_OLYMPIANS_PACK } from './packs/greece-olympians';
+import { GREECE_HEROES_PACK } from './packs/greece-heroes';
 
 const CORE_ENTITIES: AtlasEntity[] = [
   {
@@ -1363,4 +1364,5 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...ANTAGONISTS_PACK,
   ...NORSE_PACK,
   ...GREECE_OLYMPIANS_PACK,
+  ...GREECE_HEROES_PACK,
 ];
