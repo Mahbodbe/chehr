@@ -10,6 +10,7 @@ import { AVESTA_EXTRA_PACK } from './packs/avesta-extra';
 import { SHAHNAMEH_WOMEN_HEROES_PACK } from './packs/shahnameh-women-heroes';
 import { SHAHNAMEH_SASANIANS_EPICS_PACK } from './packs/shahnameh-sasanians-epics';
 import { IRAN_EVENTS_MYTHS_PACK } from './packs/iran-events-myths';
+import { IRAN_COMPLETION_PACK } from './packs/iran-completion';
 import { NORSE_PACK } from './packs/norse';
 
 const CORE_ENTITIES: AtlasEntity[] = [
@@ -1355,6 +1356,7 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...SHAHNAMEH_WOMEN_HEROES_PACK,
   ...SHAHNAMEH_SASANIANS_EPICS_PACK,
   ...IRAN_EVENTS_MYTHS_PACK,
+  ...IRAN_COMPLETION_PACK,
   ...ANTAGONISTS_PACK,
   ...NORSE_PACK,
 ];
