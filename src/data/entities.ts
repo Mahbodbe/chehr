@@ -11,7 +11,9 @@ import { SHAHNAMEH_WOMEN_HEROES_PACK } from './packs/shahnameh-women-heroes';
 import { SHAHNAMEH_SASANIANS_EPICS_PACK } from './packs/shahnameh-sasanians-epics';
 import { IRAN_EVENTS_MYTHS_PACK } from './packs/iran-events-myths';
 import { IRAN_COMPLETION_PACK } from './packs/iran-completion';
+import { IRAN_NORSE_FINAL_PACK } from './packs/iran-norse-final';
 import { NORSE_PACK } from './packs/norse';
+import { GREECE_OLYMPIANS_PACK } from './packs/greece-olympians';
 
 const CORE_ENTITIES: AtlasEntity[] = [
   {
@@ -1357,6 +1359,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
   ...SHAHNAMEH_SASANIANS_EPICS_PACK,
   ...IRAN_EVENTS_MYTHS_PACK,
   ...IRAN_COMPLETION_PACK,
+  ...IRAN_NORSE_FINAL_PACK,
   ...ANTAGONISTS_PACK,
   ...NORSE_PACK,
+  ...GREECE_OLYMPIANS_PACK,
 ];
