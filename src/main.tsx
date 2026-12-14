@@ -10,6 +10,11 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>
 );
 
+// Safety net for stale tabs trying to lazy-load a removed chunk hash after a new deploy
+window.addEventListener('vite:preloadError', () => {
+  window.location.reload();
+});
+
 // Register minimal offline-first PWA service worker in production
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

@@ -1,40 +1,85 @@
-const CACHE_NAME = 'chehr-atlas-v14';
+const APP_CACHE = 'chehr-app-v15';
+const ARTWORK_CACHE = 'chehr-artworks-v1';
+const MAX_ARTWORKS = 120;
+const SHELL_ASSETS = ['./', './index.html', './manifest.webmanifest', './chehr-icon.svg'];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
-      .then((cache) =>
-        cache.addAll(['./', './index.html', './manifest.webmanifest', './chehr-icon.svg']).catch(() => {})
-      )
+      .open(APP_CACHE)
+      .then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
   );
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([APP_CACHE, ARTWORK_CACHE]);
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))
     )
   );
-  self.clients.claim();
 });
 
+async function trimCache(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  const excess = keys.length - maxEntries;
+  await Promise.all(keys.slice(0, excess).map((req) => cache.delete(req)));
+}
+
+async function cacheFirst(request, cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const res = await fetch(request);
+  if (res && res.status === 200) {
+    cache.put(request, res.clone()).then(() => {
+      if (maxEntries) trimCache(cacheName, maxEntries).catch(() => {});
+    });
+  }
+  return res;
+}
+
+async function networkFirst(request, fallbackUrl) {
+  const cache = await caches.open(APP_CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.status === 200) {
+      cache.put(request, res.clone());
+    }
+    return res;
+  } catch {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (fallbackUrl) return cache.match(fallbackUrl);
+    throw new Error('Offline and not cached');
+  }
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so fresh deployments show immediately, with offline cache fallback
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request))
-  );
+  // Match by destination + extension so relative base ('./') under /chehr/ or custom domain works identically
+  if (request.destination === 'image' && url.pathname.endsWith('.webp')) {
+    event.respondWith(cacheFirst(request, ARTWORK_CACHE, MAX_ARTWORKS));
+    return;
+  }
+
+  // Vite content-hashed JS/CSS chunks are immutable: serve CacheFirst
+  if (url.pathname.includes('/assets/')) {
+    event.respondWith(cacheFirst(request, APP_CACHE));
+    return;
+  }
+
+  // HTML navigations: NetworkFirst so new deploys show immediately, with offline index.html fallback
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request, './index.html'));
+    return;
+  }
+
+  event.respondWith(networkFirst(request));
 });

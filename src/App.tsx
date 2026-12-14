@@ -22,6 +22,7 @@ import type { EntityKind, TraditionId } from './types/atlas';
 import { Emblem } from './components/Emblem';
 import { ThemeToggle } from './components/ThemeToggle';
 import { EntityDialog } from './components/EntityDialog';
+import { matchesSearchEntry, toSearchEntry } from './utils/search';
 
 const ConstellationGraph = lazy(() =>
   import('./components/ConstellationGraph').then((m) => ({ default: m.ConstellationGraph }))
@@ -144,8 +145,24 @@ export function App() {
     );
   };
 
+  const searchIndex = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof toSearchEntry>>();
+    for (const entity of ATLAS_ENTITIES) {
+      const haystack = [
+        entity.title,
+        entity.subtitle,
+        entity.nativeScript,
+        entity.summary,
+        entity.etymology,
+        ...entity.lenses.map((l) => `${l.label} ${l.role} ${l.epithets.join(' ')} ${l.narrative}`),
+      ].join(' ');
+      map.set(entity.id, toSearchEntry(haystack));
+    }
+    return map;
+  }, []);
+
   const filteredEntities = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = toSearchEntry(searchQuery);
     return ATLAS_ENTITIES.filter((entity) => {
       if (selectedTradition !== 'all' && !entity.traditions.includes(selectedTradition)) {
         return false;
@@ -159,22 +176,12 @@ export function App() {
       if (onlyBookmarked && !bookmarks.includes(entity.id)) {
         return false;
       }
-      if (!q) return true;
+      if (!q.key) return true;
 
-      const haystack = [
-        entity.title,
-        entity.subtitle,
-        entity.nativeScript,
-        entity.summary,
-        entity.etymology,
-        ...entity.lenses.map((l) => `${l.label} ${l.role} ${l.epithets.join(' ')} ${l.narrative}`),
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      return haystack.includes(q);
+      const entry = searchIndex.get(entity.id);
+      return entry ? matchesSearchEntry(entry, q) : false;
     });
-  }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked, bookmarks]);
+  }, [searchQuery, searchIndex, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked, bookmarks]);
 
   const activeEntity = useMemo(
     () => ATLAS_ENTITIES.find((e) => e.id === activeEntityId) ?? null,
