@@ -3,7 +3,7 @@ import { BookOpen, Compass, MapPin } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { TRADITIONS } from '../data/taxonomy';
-import { MAP_BOUNDS, projectGeo, WORLD_LAKE_PATHS, WORLD_LAND_PATHS } from '../data/worldMapPaths';
+import { MAP_BOUNDS, projectGeo, WORLD_COUNTRIES, WORLD_LAKE_PATHS } from '../data/worldMapPaths';
 
 interface MythMapViewProps {
   allEntities: AtlasEntity[];
@@ -20,6 +20,7 @@ interface MapRegion {
   lat: number;
   labelDy?: number;
   color: string;
+  countryIsos: string[];
   landmarks: string;
   description: string;
   entityIds: string[];
@@ -36,6 +37,7 @@ const REGIONS: MapRegion[] = [
     lat: 35.2,
     labelDy: -22,
     color: '#C89B54',
+    countryIsos: ['IRN', 'AFG', 'TJK'],
     landmarks: 'کوه هرا (البرز) · طاق‌بستان · سیستان · دماوند · تخت‌جمشید',
     description:
       'قلب کیهان‌شناسی اوستا و حماسه شاهنامه: از پل چینوَد بر فراز البرز و آشیانه‌ی سیمرغ تا نبرد فریدون در دماوند و هفت‌خوان رستم.',
@@ -60,6 +62,7 @@ const REGIONS: MapRegion[] = [
     lat: 31.8,
     labelDy: 24,
     color: '#6B8E7E',
+    countryIsos: ['IRN'],
     landmarks: 'شوش · زیگورات چغازنبیل · کورانگون · کول‌فرح ایذه · انشان',
     description:
       'کهن‌ترین لایه‌ی تمدنی و اسطوره‌ای فلات ایران پیش از ورود آریایی‌ها: زیگورات چغازنبیل، ایزد خورشید ناهونته، داوری ترازودار اینشوشیناک و پیوند زنده با تخت‌جمشید.',
@@ -89,6 +92,7 @@ const REGIONS: MapRegion[] = [
     lat: 29.8,
     labelDy: 24,
     color: '#3A7D8C',
+    countryIsos: ['EGY'],
     landmarks: 'فلات جیزه · کارناک · دره‌ی پادشاهان · ابیدوس · اسوان',
     description:
       'تمدنِ خورشید و جاودانگی در کرانه‌ی نیل: از آفرینش بر تپه‌ی بن‌بن و سفر شبانه‌ی رع تا تالار ترازوی قلب و کتاب مردگان.',
@@ -108,14 +112,15 @@ const REGIONS: MapRegion[] = [
   },
   {
     id: 'greece',
-    name: 'یونان، کوه المپ و اژه',
-    shortName: 'یونان باستان',
+    name: 'یونان، کوه المپ و روم باستان',
+    shortName: 'یونان و روم',
     subtitle: 'اساطیر یونان و مدیترانه',
     lon: 23.7,
     lat: 38.2,
     labelDy: -22,
     color: '#B0745D',
-    landmarks: 'کوه المپ · آتن · دلفی · تبس · تروا · جزیره‌ی کرت',
+    countryIsos: ['GRC', 'ITA'],
+    landmarks: 'کوه المپ · آتن · دلفی · تبس · تروا · جزیره‌ی کرت · رم',
     description:
       'سرزمین المپ‌نشینان، حماسه‌های ایلیاد و اودیسه و تراژدی‌های آتنی که زبانِ مشترک هنر، ادبیات و فلسفه‌ی مدیترانه شد.',
     entityIds: [
@@ -139,6 +144,7 @@ const REGIONS: MapRegion[] = [
     lat: 61.5,
     labelDy: -22,
     color: '#7C94AD',
+    countryIsos: ['NOR', 'SWE', 'DNK', 'ISL'],
     landmarks: 'نروژ · ایسلند · سوئد · اوپسالا · دانمارک',
     description:
       'جهانِ درخت ایگدراسیل، آسگارد و یوتون‌هایم: داستان‌های اودین، ثور، لوکی، والکیری‌ها و سرنوشت نهایی خدایان در رگناروک.',
@@ -150,10 +156,11 @@ const REGIONS: MapRegion[] = [
     name: 'هند ودایی و پیوند هندوایرانی',
     shortName: 'هند ودایی',
     subtitle: 'ریگ‌ودا و ریشه‌های مشترک اوستایی',
-    lon: 74.2,
-    lat: 30.8,
+    lon: 75.5,
+    lat: 28.5,
     labelDy: 24,
     color: '#D48A3B',
+    countryIsos: ['IND', 'PAK'],
     landmarks: 'دره‌ی سند · سرسوتی · پنجاب باستان',
     description:
       'هم‌ریشگی ژرف زبانی و اسطوره‌ای با ایران باستان: از میترا/میتره و هوم/سُومه تا وارونگی تاریخی اهورا/اسورا و دیو/دِوا.',
@@ -163,12 +170,15 @@ const REGIONS: MapRegion[] = [
 ];
 
 const SEA_LABELS = [
+  { label: 'اقیانوس اطلس', lon: -16.5, lat: 36.0 },
+  { label: 'دریای شمال', lon: 3.5, lat: 56.5 },
   { label: 'دریای مدیترانه', lon: 17.5, lat: 34.8 },
-  { label: 'خلیج فارس', lon: 51.6, lat: 26.6 },
-  { label: 'کاسپین', lon: 50.8, lat: 42.0 },
   { label: 'دریای سیاه', lon: 34.5, lat: 43.3 },
+  { label: 'کاسپین', lon: 50.8, lat: 41.8 },
+  { label: 'خلیج فارس', lon: 51.6, lat: 26.6 },
   { label: 'دریای سرخ', lon: 38.2, lat: 21.5 },
-  { label: 'اقیانوس هند', lon: 65.5, lat: 14.5 },
+  { label: 'دریای عرب', lon: 64.5, lat: 16.5 },
+  { label: 'اقیانوس هند', lon: 76.0, lat: 4.5 },
 ];
 
 const ARCS: { from: string; to: string; color: string }[] = [
@@ -178,6 +188,15 @@ const ARCS: { from: string; to: string; color: string }[] = [
   { from: 'norse', to: 'greece', color: '#7C94AD' },
   { from: 'elam', to: 'iran', color: '#6B8E7E' },
 ];
+
+// Map country ISO -> owning region for direct country clicks & subtle tinting
+const COUNTRY_TO_REGION: Record<string, MapRegion> = {};
+for (const r of REGIONS) {
+  if (r.id === 'elam') continue; // IRN defaults to iran when clicked, elam has its own Susa pin
+  for (const iso of r.countryIsos) {
+    COUNTRY_TO_REGION[iso] = r;
+  }
+}
 
 export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMapViewProps) {
   const [activeId, setActiveId] = useState<string>('iran');
@@ -197,7 +216,7 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
     .filter((s) => Boolean(s));
 
   return (
-    <section className="tree-panel" aria-label="نقشه‌ی جغرافیایی اساطیر جهان باستان">
+    <section className="tree-panel" aria-label="نقشه‌ی جغرافیایی اساطیر روی نقشه‌ی واقعی زمین">
       <div
         className="tree-header"
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}
@@ -205,10 +224,10 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
         <div>
           <strong style={{ fontSize: '1.05rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
             <MapPin size={17} color="var(--accent-bronze)" />
-            نقشه‌ی جغرافیایی اساطیر روی نقشه‌ی واقعی زمین
+            نقشه‌ی سیاسی-تاریخی اساطیر (با مرز کشورها، دریاها و اقیانوس‌ها)
           </strong>
           <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-            مختصات واقعی کانون‌های اسطوره‌ای بر پایه‌ی نقشه‌ی Natural Earth — روی هر نقطه کلیک کنید.
+            مستقیماً روی هر کشورِ رنگی یا پینِ منطقه‌ی اسطوره‌ای کلیک کنید تا جُستارها و داستان‌های آن باز شود.
           </div>
         </div>
         <div className="chip-row">
@@ -230,25 +249,25 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.85fr)',
+          gridTemplateColumns: 'minmax(0, 1.45fr) minmax(0, 0.85fr)',
           gap: 18,
           alignItems: 'start',
         }}
         className="compare-grid"
       >
-        {/* Real Natural Earth 110m Vector Map */}
+        {/* Real Natural Earth 110m Country-Border Map */}
         <div
           style={{
             borderRadius: 12,
             border: '1px solid var(--border-strong)',
-            background: 'linear-gradient(180deg, rgba(32, 52, 68, 0.16), rgba(22, 36, 48, 0.08))',
+            background: 'linear-gradient(180deg, #1b3244 0%, #162a3a 55%, #122331 100%)',
             overflow: 'hidden',
           }}
         >
           <svg
             viewBox={`0 0 ${MAP_BOUNDS.width} ${MAP_BOUNDS.height}`}
             role="img"
-            aria-label="نقشه‌ی واقعی جهان با کانون‌های اسطوره‌ای"
+            aria-label="نقشه‌ی واقعی جهان با مرز کشورها، دریاها و کانون‌های اسطوره‌ای"
             style={{ width: '100%', height: 'auto', display: 'block' }}
           >
             {/* Graticule grid (every 15 deg lat/lon) */}
@@ -261,8 +280,8 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
                   y1={p.y}
                   x2={MAP_BOUNDS.width}
                   y2={p.y}
-                  stroke="currentColor"
-                  strokeOpacity="0.08"
+                  stroke="#9bc0d9"
+                  strokeOpacity="0.14"
                   strokeDasharray="3 5"
                 />
               );
@@ -276,29 +295,53 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
                   y1="0"
                   x2={p.x}
                   y2={MAP_BOUNDS.height}
-                  stroke="currentColor"
-                  strokeOpacity="0.08"
+                  stroke="#9bc0d9"
+                  strokeOpacity="0.14"
                   strokeDasharray="3 5"
                 />
               );
             })}
 
-            {/* Authentic Natural Earth Landmass Polygons */}
-            <g fill="var(--bg-surface)" stroke="var(--border-strong)" strokeWidth="1" strokeLinejoin="round">
-              {WORLD_LAND_PATHS.map((d, i) => (
-                <path key={i} d={d} />
-              ))}
+            {/* All 123 Real Countries with Borders */}
+            <g stroke="#1a2c3a" strokeWidth="0.8" strokeLinejoin="round">
+              {WORLD_COUNTRIES.map((c) => {
+                const isActiveCountry = active.countryIsos.includes(c.iso);
+                const owner = COUNTRY_TO_REGION[c.iso];
+                const fill = isActiveCountry
+                  ? active.color
+                  : owner
+                  ? owner.color
+                  : '#2d373d';
+                const fillOpacity = isActiveCountry ? 0.85 : owner ? 0.34 : 0.92;
+                return (
+                  <path
+                    key={c.iso + c.name}
+                    d={c.d}
+                    fill={fill}
+                    fillOpacity={fillOpacity}
+                    style={{
+                      cursor: owner ? 'pointer' : 'default',
+                      transition: 'fill-opacity 0.2s ease',
+                    }}
+                    onClick={() => {
+                      if (owner) setActiveId(owner.id);
+                    }}
+                  >
+                    <title>{c.name}</title>
+                  </path>
+                );
+              })}
             </g>
 
-            {/* Authentic Natural Earth Lakes (Caspian Sea, etc.) */}
-            <g fill="rgba(32, 52, 68, 0.25)" stroke="var(--border-strong)" strokeWidth="0.9">
+            {/* Real Inland Lakes (Caspian Sea, etc.) in Ocean Blue */}
+            <g fill="#162a3a" stroke="#2c495e" strokeWidth="0.9">
               {WORLD_LAKE_PATHS.map((d, i) => (
                 <path key={i} d={d} />
               ))}
             </g>
 
-            {/* Sea labels */}
-            <g fill="var(--ink-muted)" fontSize="11" opacity="0.72" textAnchor="middle">
+            {/* Sea & Ocean Labels */}
+            <g fill="#a9cce3" fontSize="11" opacity="0.86" textAnchor="middle" style={{ pointerEvents: 'none' }}>
               {SEA_LABELS.map((s) => {
                 const p = projectGeo(s.lon, s.lat);
                 return (
@@ -309,8 +352,8 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
               })}
             </g>
 
-            {/* Cross-cultural arcs */}
-            <g fill="none" strokeDasharray="4 4" strokeWidth="1.6" opacity="0.6">
+            {/* Cross-cultural connection arcs */}
+            <g fill="none" strokeDasharray="4 4" strokeWidth="1.6" opacity="0.72" style={{ pointerEvents: 'none' }}>
               {ARCS.map((arc) => {
                 const a = projected[arc.from];
                 const b = projected[arc.to];
@@ -321,11 +364,11 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
             </g>
 
             {/* Compass Rose */}
-            <g transform="translate(52, 464)" opacity="0.58" stroke="var(--accent-bronze)" fill="none">
+            <g transform="translate(52, 474)" opacity="0.75" stroke="#d1a45c" fill="none">
               <circle r="18" strokeWidth="1" />
               <path d="M 0 -22 L 4 -4 L 22 0 L 4 4 L 0 22 L -4 4 L -22 0 L -4 -4 Z" strokeWidth="1" />
-              <polygon points="0,-20 3.5,-4 0,-7 -3.5,-4" fill="var(--accent-bronze)" />
-              <text x="0" y="-26" textAnchor="middle" fontSize="10" fill="var(--accent-bronze)" stroke="none">
+              <polygon points="0,-20 3.5,-4 0,-7 -3.5,-4" fill="#d1a45c" />
+              <text x="0" y="-26" textAnchor="middle" fontSize="10" fill="#d1a45c" stroke="none">
                 N
               </text>
             </g>
@@ -352,17 +395,17 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
                 >
                   {isSelected && (
                     <>
-                      <circle cx={p.x} cy={p.y} r={24} fill={r.color} fillOpacity="0.18" />
-                      <circle cx={p.x} cy={p.y} r={15} fill="none" stroke={r.color} strokeWidth="1.6" />
+                      <circle cx={p.x} cy={p.y} r={24} fill={r.color} fillOpacity="0.24" />
+                      <circle cx={p.x} cy={p.y} r={15} fill="none" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.85" />
                     </>
                   )}
                   <circle
                     cx={p.x}
                     cy={p.y}
-                    r={isSelected ? 9 : 6.8}
+                    r={isSelected ? 8.5 : 6.5}
                     fill={r.color}
-                    stroke="#151311"
-                    strokeWidth="2.2"
+                    stroke="#ffffff"
+                    strokeWidth="2"
                   />
                   <rect
                     x={p.x - 42}
@@ -370,16 +413,16 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
                     width="84"
                     height="20"
                     rx="6"
-                    fill="var(--bg-canvas)"
+                    fill="#11161b"
                     fillOpacity="0.9"
-                    stroke={isSelected ? r.color : 'var(--border-subtle)'}
-                    strokeWidth={isSelected ? '1.4' : '1'}
+                    stroke={isSelected ? r.color : 'rgba(255,255,255,0.22)'}
+                    strokeWidth={isSelected ? '1.5' : '1'}
                   />
                   <text
                     x={p.x}
                     y={p.y + dy + 1}
                     textAnchor="middle"
-                    fill="var(--ink-primary)"
+                    fill="#f4efe6"
                     fontSize={isSelected ? '11.5' : '10.5'}
                     fontWeight={isSelected ? '700' : '500'}
                   >
