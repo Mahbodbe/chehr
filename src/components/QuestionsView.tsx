@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, MessageSquarePlus, MessagesSquare, RefreshCw } from 'lucide-react';
+import { toFaDigits } from '../utils/formatText';
 
 interface GitHubIssue {
   id: number;
@@ -10,6 +11,7 @@ interface GitHubIssue {
   comments: number;
   html_url: string;
   created_at: string;
+  pull_request?: unknown;
   user: {
     login: string;
     avatar_url: string;
@@ -24,27 +26,42 @@ export function QuestionsView() {
   const [error, setError] = useState<string | null>(null);
   const [qTitle, setQTitle] = useState('');
   const [qBody, setQBody] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
 
-  const fetchQuestions = async () => {
+  const fetchQuestions = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
       const res = await fetch(
-        `https://api.github.com/repos/${REPO}/issues?labels=question&state=all&per_page=30`
+        `https://api.github.com/repos/${REPO}/issues?labels=question&state=all&per_page=30`,
+        { signal: controller.signal }
       );
+      if (res.status === 403 || res.status === 429) {
+        setError(
+          'سقف درخواست‌های موقت API گیتهاب پر شده است (Rate Limit). چند دقیقه دیگر دوباره تلاش کنید یا مستقیم پرسش‌ها را در مخزن گیتهاب ببینید.'
+        );
+        return;
+      }
       if (!res.ok) throw new Error('خطا در دریافت پرسش‌ها از گیتهاب');
       const data: GitHubIssue[] = await res.json();
-      setIssues(data);
-    } catch {
+      // Exclude GitHub Pull Requests (which /issues endpoint also returns)
+      setIssues(data.filter((item) => !item.pull_request));
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       setError('فعلاً اتصال به گیتهاب برقرار نشد؛ می‌توانید مستقیم از دکمه‌ی زیر پرسش خود را ثبت کنید.');
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchQuestions();
-  }, []);
+    void fetchQuestions();
+    return () => abortRef.current?.abort();
+  }, [fetchQuestions]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,17 +79,20 @@ export function QuestionsView() {
 
   return (
     <section className="questions-panel" aria-label="بخش پرسش‌ها و گفتگوها">
-      <div className="tree-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      <div
+        className="tree-header"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}
+      >
         <div>
           <strong style={{ fontSize: '1.05rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
             <MessagesSquare size={18} color="var(--accent-bronze)" />
-            پرسش‌های خوانندگان (بدون نیاز به سرور — متصل به GitHub Issues)
+            پرسش‌های خوانندگان (متصل به GitHub Issues)
           </strong>
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            هر پرسشی که ثبت کنید، مستقیم در بخش پرسش‌های مخزن گیتهاب چِهر ذخیره می‌شود و همین‌جا نمایش داده می‌شود.
+            برای ثبت پرسش یا پیشنهاد جُستار جدید به حساب رایگان گیتهاب نیاز دارید؛ پاسخ‌ها همین‌جا نمایش داده می‌شوند.
           </div>
         </div>
-        <button type="button" className="btn" onClick={fetchQuestions} disabled={loading}>
+        <button type="button" className="btn" onClick={() => void fetchQuestions()} disabled={loading}>
           <RefreshCw size={14} />
           بروزرسانی فهرست
         </button>
@@ -82,16 +102,24 @@ export function QuestionsView() {
         <h3 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--accent-bronze)' }}>
           طرح پرسش جدید یا پیشنهاد جُستار
         </h3>
+        <label className="form-field-label" htmlFor="question-title-input">
+          عنوان پرسش
+        </label>
         <input
+          id="question-title-input"
           type="text"
           className="search-input"
           style={{ paddingInlineStart: 14, borderRadius: 'var(--radius-sm)' }}
-          placeholder="عنوان پرسش (مثلاً: تفاوت فرّه کیانی با فروهر چیست؟)"
+          placeholder="مثلاً: تفاوت فرّه کیانی با فروهر چیست؟"
           value={qTitle}
           onChange={(e) => setQTitle(e.target.value)}
           required
         />
+        <label className="form-field-label" htmlFor="question-body-input">
+          توضیح یا منبع پیشنهادی (اختیاری)
+        </label>
         <textarea
+          id="question-body-input"
           className="question-textarea"
           rows={3}
           placeholder="توضیح بیشتر یا منبعی که در ذهن دارید..."
@@ -100,7 +128,7 @@ export function QuestionsView() {
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-            با کلیک روی دکمه، فرم آماده‌ی ثبت پرسش در گیتهاب باز می‌شود.
+            ثبت نهایی در گیتهاب انجام می‌شود (نیازمند ورود به حساب گیتهاب).
           </span>
           <button type="submit" className="btn btn-primary">
             <MessageSquarePlus size={15} />
@@ -131,7 +159,9 @@ export function QuestionsView() {
                 <div className="question-card-top">
                   <strong>{issue.title}</strong>
                   <span className="entity-kind-badge">
-                    {issue.state === 'closed' ? 'پاسخ‌داده‌شده ✓' : `${issue.comments} دیدگاه`}
+                    {issue.state === 'closed'
+                      ? 'پاسخ‌داده‌شده ✓'
+                      : `${toFaDigits(issue.comments)} دیدگاه`}
                   </span>
                 </div>
                 {issue.body && (
@@ -142,8 +172,16 @@ export function QuestionsView() {
                 <div className="question-card-meta">
                   <span>پرسشگر: {issue.user.login}</span>
                   <span>•</span>
-                  <span>شماره #{issue.number}</span>
-                  <span style={{ marginInlineStart: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--accent-bronze)' }}>
+                  <span>شماره #{toFaDigits(issue.number)}</span>
+                  <span
+                    style={{
+                      marginInlineStart: 'auto',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      color: 'var(--accent-bronze)',
+                    }}
+                  >
                     مشاهده و پاسخ
                     <ExternalLink size={12} />
                   </span>

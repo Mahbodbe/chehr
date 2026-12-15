@@ -1,11 +1,16 @@
-import { useState } from 'react';
-import { ArrowLeftRight, Link2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeftRight, Link2, Search } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
+import { matchesSearchEntry, toSearchEntry } from '../utils/search';
+import { renderRichText, toFaDigits } from '../utils/formatText';
 
 interface CompareViewProps {
   allEntities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
+  initialLeftId?: string;
+  initialRightId?: string;
+  onPairChange?: (leftId: string, rightId: string) => void;
 }
 
 const COMPARE_PRESETS: { left: string; right: string; label: string }[] = [
@@ -19,37 +24,137 @@ const COMPARE_PRESETS: { left: string; right: string; label: string }[] = [
   { left: 'rostam', right: 'esfandiyar', label: 'رستم ↔ اسفندیار' },
 ];
 
-export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
-  const [leftId, setLeftId] = useState<string>('maat');
-  const [rightId, setRightId] = useState<string>('asha');
+function EntityCombobox({
+  entities,
+  selected,
+  onSelect,
+  label,
+}: {
+  entities: AtlasEntity[];
+  selected: AtlasEntity;
+  onSelect: (id: string) => void;
+  label: string;
+}) {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+
+  const indexed = useMemo(
+    () =>
+      entities.map((e) => ({
+        entity: e,
+        search: toSearchEntry(`${e.title} ${e.nativeScript} ${e.subtitle} ${ENTITY_KINDS[e.kind].label}`),
+      })),
+    [entities]
+  );
+
+  const matches = useMemo(() => {
+    const q = toSearchEntry(query);
+    if (!q.key) return entities.slice(0, 40);
+    return indexed
+      .filter((item) => matchesSearchEntry(item.search, q))
+      .slice(0, 30)
+      .map((item) => item.entity);
+  }, [query, indexed, entities]);
+
+  return (
+    <div className="compare-combobox">
+      <label className="compare-combo-label">
+        <span>{label}</span>
+        <div className="search-box" style={{ marginTop: 4 }}>
+          <Search size={15} />
+          <input
+            type="search"
+            className="search-input"
+            role="combobox"
+            aria-expanded={open}
+            aria-autocomplete="list"
+            placeholder={`فعلی: ${selected.title} — برای تغییر تایپ کنید...`}
+            value={query}
+            onFocus={() => setOpen(true)}
+            onBlur={() => setTimeout(() => setOpen(false), 160)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+          />
+        </div>
+      </label>
+
+      {open && (
+        <ul className="compare-combo-list" role="listbox" aria-label={label}>
+          {matches.length === 0 ? (
+            <li className="compare-combo-empty">جُستاری پیدا نشد</li>
+          ) : (
+            matches.map((item) => (
+              <li key={item.id} role="option" aria-selected={item.id === selected.id}>
+                <button
+                  type="button"
+                  className={`compare-combo-option ${item.id === selected.id ? 'is-selected' : ''}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onSelect(item.id);
+                    setQuery('');
+                    setOpen(false);
+                  }}
+                >
+                  <span>{item.title}</span>
+                  <small>{ENTITY_KINDS[item.kind].label}</small>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function CompareView({
+  allEntities,
+  onSelectEntity,
+  initialLeftId,
+  initialRightId,
+  onPairChange,
+}: CompareViewProps) {
+  const [leftId, setLeftId] = useState<string>(initialLeftId ?? 'maat');
+  const [rightId, setRightId] = useState<string>(initialRightId ?? 'asha');
+
+  useEffect(() => {
+    if (initialLeftId && initialLeftId !== leftId) setLeftId(initialLeftId);
+    if (initialRightId && initialRightId !== rightId) setRightId(initialRightId);
+  }, [initialLeftId, initialRightId]);
+
+  const updatePair = (nextLeft: string, nextRight: string) => {
+    setLeftId(nextLeft);
+    setRightId(nextRight);
+    onPairChange?.(nextLeft, nextRight);
+  };
 
   const left = allEntities.find((e) => e.id === leftId) ?? allEntities[0];
   const right = allEntities.find((e) => e.id === rightId) ?? allEntities[1];
+  const isSameEntity = left.id === right.id;
 
   const directLink =
-    left.relations.find((r) => r.targetId === right.id) ??
-    right.relations.find((r) => r.targetId === left.id);
+    !isSameEntity
+      ? (left.relations.find((r) => r.targetId === right.id) ??
+        right.relations.find((r) => r.targetId === left.id))
+      : undefined;
 
-  const sharedRelations = left.relations
-    .filter((lr) => right.relations.some((rr) => rr.targetId === lr.targetId))
-    .map((lr) => allEntities.find((e) => e.id === lr.targetId))
-    .filter((e): e is AtlasEntity => Boolean(e));
+  const sharedRelations = !isSameEntity
+    ? left.relations
+        .filter((lr) => right.relations.some((rr) => rr.targetId === lr.targetId))
+        .map((lr) => allEntities.find((e) => e.id === lr.targetId))
+        .filter((e): e is AtlasEntity => Boolean(e))
+    : [];
 
   const renderCol = (ent: AtlasEntity, onChange: (id: string) => void, label: string) => (
     <div className="compare-col">
-      <select
-        className="graph-select"
-        style={{ width: '100%', maxWidth: '100%', marginBottom: 14 }}
-        value={ent.id}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={label}
-      >
-        {allEntities.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.title} ({ENTITY_KINDS[item.kind].label})
-          </option>
-        ))}
-      </select>
+      <EntityCombobox
+        entities={allEntities}
+        selected={ent}
+        onSelect={onChange}
+        label={label}
+      />
 
       {ent.image && (
         <div className="compare-img-wrap">
@@ -75,7 +180,9 @@ export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
       </div>
       <div className="compare-meta-block">
         <strong>روایت نخست ({ent.lenses[0]?.label}):</strong>
-        <p style={{ margin: '6px 0 0', lineHeight: 1.85 }}>{ent.lenses[0]?.narrative}</p>
+        <p style={{ margin: '6px 0 0', lineHeight: 1.85 }}>
+          {ent.lenses[0]?.narrative ? renderRichText(ent.lenses[0].narrative) : ''}
+        </p>
       </div>
 
       <button
@@ -101,7 +208,7 @@ export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
             مقایسه‌ی دو جُستار کنار هم
           </strong>
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            هر دو شخصیت، ایزد، دیو یا مفهوم را از میان {allEntities.length.toLocaleString('fa-IR')} جُستار انتخاب کنید و ریشه، دوره و روایتشان را کنار هم ببینید.
+            هر دو شخصیت، ایزد، دیو یا مفهوم را از میان {toFaDigits(allEntities.length)} جُستار جست‌وجو و انتخاب کنید و ریشه، دوره و روایتشان را کنار هم ببینید.
           </div>
         </div>
         <div className="chip-row">
@@ -110,10 +217,7 @@ export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
               key={`${p.left}-${p.right}`}
               type="button"
               className={`chip ${left.id === p.left && right.id === p.right ? 'is-active' : ''}`}
-              onClick={() => {
-                setLeftId(p.left);
-                setRightId(p.right);
-              }}
+              onClick={() => updatePair(p.left, p.right)}
             >
               {p.label}
             </button>
@@ -121,39 +225,37 @@ export function CompareView({ allEntities, onSelectEntity }: CompareViewProps) {
         </div>
       </div>
 
-      {(directLink || sharedRelations.length > 0) && (
-        <div
-          className="compare-meta-block"
-          style={{
-            marginBottom: 14,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 10,
-            borderColor: 'var(--accent-bronze)',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent-bronze)', fontWeight: 600 }}>
-            <Link2 size={15} />
-            پیوند ثبت‌شده در اطلس:
+      {isSameEntity && (
+        <div className="not-found-banner" role="status" style={{ marginBottom: 14 }}>
+          <span>
+            هر دو ستون روی «{left.title}» تنظیم شده‌اند؛ برای مقایسه‌ی معنادار، یک جُستار متفاوت انتخاب کنید.
           </span>
-          {directLink && (
-            <span>
-              <strong>{RELATION_LABELS[directLink.type]}</strong> — {directLink.note}
-            </span>
-          )}
-          {sharedRelations.length > 0 && (
-            <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-              ({sharedRelations.length.toLocaleString('fa-IR')} پیوند مشترک:{' '}
-              {sharedRelations.slice(0, 4).map((e) => e.title).join('، ')})
-            </span>
-          )}
+        </div>
+      )}
+
+      {(directLink || sharedRelations.length > 0) && (
+        <div className="compare-link-banner">
+          <Link2 size={16} color="var(--accent-bronze)" />
+          <div>
+            {directLink && (
+              <div>
+                <strong>پیوند مستقیم ({RELATION_LABELS[directLink.type]}):</strong>{' '}
+                {directLink.note}
+              </div>
+            )}
+            {sharedRelations.length > 0 && (
+              <div style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)', marginTop: 4 }}>
+                <strong>پیوندهای مشترک ({toFaDigits(sharedRelations.length)}):</strong>{' '}
+                {sharedRelations.map((s) => s.title).join('، ')}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       <div className="compare-grid">
-        {renderCol(left, setLeftId, 'انتخاب جُستار اول')}
-        {renderCol(right, setRightId, 'انتخاب جُستار دوم')}
+        {renderCol(left, (id) => updatePair(id, rightId), 'انتخاب جُستار نخست')}
+        {renderCol(right, (id) => updatePair(leftId, id), 'انتخاب جُستار دوم')}
       </div>
     </section>
   );

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Clock, ExternalLink, Link2, ScrollText } from 'lucide-react';
 import { ATLAS_STORIES, type AtlasStory } from '../data/stories';
 import type { AtlasEntity } from '../types/atlas';
+import { renderRichText, toFaDigits } from '../utils/formatText';
 
 interface StoriesViewProps {
   activeStoryId: string | null;
@@ -23,6 +24,12 @@ export function StoriesView({
 
   const activeStory = ATLAS_STORIES.find((s) => s.id === activeStoryId) ?? null;
 
+  useEffect(() => {
+    if (activeStory) {
+      document.title = `${activeStory.title} | داستان‌های چِهر`;
+    }
+  }, [activeStory]);
+
   const handleCopyStoryLink = async (id: string) => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#story/${id}`;
     try {
@@ -33,6 +40,19 @@ export function StoriesView({
       window.location.hash = `story/${id}`;
     }
   };
+
+  if (activeStoryId && !activeStory) {
+    return (
+      <div className="empty-state">
+        <p style={{ margin: '0 0 12px', fontSize: '1rem' }}>
+          داستان مورد نظر با شناسه‌ی «{activeStoryId}» پیدا نشد.
+        </p>
+        <button type="button" className="btn btn-primary" onClick={() => onSelectStory(null)}>
+          بازگشت به فهرست داستان‌ها
+        </button>
+      </div>
+    );
+  }
 
   if (activeStory) {
     const linkedHeroes = activeStory.heroIds
@@ -64,7 +84,7 @@ export function StoriesView({
             <span className="entity-kind-badge">{activeStory.category}</span>
             <span className="entity-kind-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <Clock size={13} />
-              حدود {activeStory.readingMinutes} دقیقه مطالعه
+              حدود {toFaDigits(activeStory.readingMinutes)} دقیقه مطالعه
             </span>
           </div>
         </div>
@@ -84,10 +104,10 @@ export function StoriesView({
           {activeStory.chapters.map((ch, idx) => (
             <section key={ch.heading} className="story-chapter">
               <h3>
-                <span className="chapter-num">{idx + 1}</span>
+                <span className="chapter-num">{toFaDigits(idx + 1)}</span>
                 {ch.heading}
               </h3>
-              <p>{ch.body}</p>
+              <p>{renderRichText(ch.body)}</p>
             </section>
           ))}
         </div>
@@ -127,7 +147,7 @@ export function StoriesView({
                     rel="noopener noreferrer"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
                   >
-                    مشاهده مرجع
+                    مشاهده‌ی {src.title}
                     <ExternalLink size={12} />
                   </a>
                 )}
@@ -156,22 +176,17 @@ export function StoriesView({
             aria-pressed={filter === cat}
             onClick={() => setFilter(cat)}
           >
-            {cat === 'all' ? `همه (${ATLAS_STORIES.length})` : cat}
+            {cat === 'all' ? `همه (${toFaDigits(ATLAS_STORIES.length)})` : cat}
           </button>
         ))}
       </div>
 
       <div className="stories-grid">
         {visibleStories.map((story) => (
-          <button
-            key={story.id}
-            type="button"
-            className="story-card"
-            onClick={() => onSelectStory(story.id)}
-          >
+          <article key={story.id} className="story-card story-card-article">
             {story.image && (
               <div className="card-media">
-                <img src={story.image} alt={story.title} loading="lazy" decoding="async" />
+                <img src={story.image} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                 <span className="card-media-badge">{story.category}</span>
               </div>
             )}
@@ -180,18 +195,26 @@ export function StoriesView({
                 {!story.image && <span className="entity-kind-badge">{story.category}</span>}
                 <span className="story-time">
                   <Clock size={13} />
-                  {story.readingMinutes} دقیقه
+                  {toFaDigits(story.readingMinutes)} دقیقه
                 </span>
               </div>
-              <h3 className="entity-title">{story.title}</h3>
+              <h3 className="entity-title">
+                <button
+                  type="button"
+                  className="card-title-btn"
+                  onClick={() => onSelectStory(story.id)}
+                >
+                  {story.title}
+                </button>
+              </h3>
               <p className="entity-subtitle">{story.subtitle}</p>
-              <p className="entity-summary">{story.summary}</p>
+              <p className="entity-summary">{renderRichText(story.summary)}</p>
               <div className="story-read-cta">
                 <ScrollText size={14} />
-                خواندن داستان کامل ({story.chapters.length} بخش)
+                خواندن داستان کامل ({toFaDigits(story.chapters.length)} بخش)
               </div>
             </div>
-          </button>
+          </article>
         ))}
       </div>
     </section>

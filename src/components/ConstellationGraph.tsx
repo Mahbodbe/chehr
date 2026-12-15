@@ -281,27 +281,30 @@ export function ConstellationGraph({
             </select>
           )}
 
-          <div style={{ display: 'inline-flex', gap: 4 }}>
+          <div style={{ display: 'inline-flex', gap: 6 }}>
             <button
               type="button"
-              className="btn btn-icon"
+              className="btn btn-icon map-zoom-btn"
               onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.25).toFixed(2)))}
+              aria-label="بزرگ‌نمایی گراف"
               title="بزرگ‌نمایی"
             >
               <ZoomIn size={16} />
             </button>
             <button
               type="button"
-              className="btn btn-icon"
+              className="btn btn-icon map-zoom-btn"
               onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
+              aria-label="کوچک‌نمایی گراف"
               title="کوچک‌نمایی"
             >
               <ZoomOut size={16} />
             </button>
             <button
               type="button"
-              className="btn btn-icon"
+              className="btn btn-icon map-zoom-btn"
               onClick={() => setZoom(1)}
+              aria-label="بازنشانی بزرگ‌نمایی گراف"
               title="بازنشانی زوم"
             >
               <RotateCcw size={15} />
@@ -329,10 +332,11 @@ export function ConstellationGraph({
         )}
       </div>
 
-      <div className="graph-svg-wrap">
+      <div className="graph-svg-wrap" dir="ltr">
         <svg
           className="graph-svg"
           viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
+          preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label="گراف تعاملی پیوندهای میان جُستارهای چِهر"
         >
@@ -412,13 +416,13 @@ export function ConstellationGraph({
                   strokeOpacity={opacity}
                   strokeDasharray={edge.type === 'antagonist' ? '5 4' : undefined}
                 />
-                {isDirect && mode === 'focus' && (
+                {isDirect && mode === 'focus' && zoom >= 0.95 && (
                   <text
                     x={mx}
                     y={my - 4}
                     textAnchor="middle"
                     fill="var(--accent-ochre)"
-                    fontSize="10"
+                    fontSize="11"
                     fontWeight="600"
                     style={{ pointerEvents: 'none' }}
                   >
@@ -479,10 +483,10 @@ export function ConstellationGraph({
 
                 {showLabel && (
                   <text
-                    y={r + 16}
+                    y={r + 17}
                     textAnchor="middle"
                     fill="var(--ink-primary)"
-                    fontSize={isCenter ? '13' : '11'}
+                    fontSize={isCenter ? '14.5' : '12.5'}
                     fontWeight={isCenter || isHovered ? '700' : '500'}
                     style={{ pointerEvents: 'none' }}
                   >

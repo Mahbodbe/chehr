@@ -1643,3 +1643,352 @@ dialog::backdrop {
   line-height: 1.55;
   color: var(--ink-secondary);
 }
+
+
+/* ==========================================================================
+   Self-hosted Vazirmatn Variable Font (Zero External Dependency / Offline PWA)
+   ========================================================================== */
+/* Self-hosted Vazirmatn @font-face is declared in index.html using relative ./fonts/ for subpath safety */
+
+/* ==========================================================================
+   Global Accessibility: Focus Ring, Skip Link, Reduced Motion
+   ========================================================================== */
+:focus-visible {
+  outline: 2.5px solid var(--accent-bronze);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: -60px;
+  z-index: 1000;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bronze);
+  color: #141210;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch targets >= 44px for nav tabs & icon controls */
+.view-tab,
+.map-zoom-btn {
+  min-height: 40px;
+}
+
+.map-zoom-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Not-found / info banner */
+.not-found-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-bronze);
+  background: var(--accent-bronze-soft);
+  color: var(--ink-primary);
+  font-size: 0.9rem;
+}
+
+/* Search result count & highlight */
+.results-status {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.search-mark {
+  background: rgba(200, 155, 84, 0.32);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Pagination bar */
+.pagination-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+/* Loading skeleton for lazy views */
+.view-skeleton {
+  padding: 18px 0;
+}
+
+.skeleton-bar {
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+  opacity: 0.65;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.skeleton-card {
+  height: 220px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  opacity: 0.55;
+}
+
+/* Accessible stretched-link cards + consistent aspect-ratio anti-CLS */
+.entity-card-article,
+.story-card-article {
+  position: relative;
+  text-align: right;
+}
+
+.card-title-btn {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.card-title-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.card-title-btn:focus-visible {
+  outline: 2.5px solid var(--accent-bronze);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.card-media {
+  aspect-ratio: 16 / 10;
+}
+
+.card-typo-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  padding: 14px;
+  background:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--card-accent, #c89b54) 24%, transparent), transparent 65%),
+    var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--card-accent, var(--accent-bronze));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.card-typo-script {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   MythMapView Responsive Layout + Mobile Zoom Controls
+   ========================================================================== */
+.myth-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.myth-map-stage {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, #1b3244 0%, #162a3a 55%, #122331 100%);
+  overflow: hidden;
+}
+
+.myth-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.myth-map-zoom-controls {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.myth-map-zoom-controls .map-zoom-btn {
+  background: rgba(20, 18, 16, 0.82);
+  color: #f4efe6;
+  border: 1px solid rgba(200, 155, 84, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 768px) {
+  .myth-map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .myth-map-stage {
+    min-height: 58vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .myth-map-svg {
+    min-height: 58vh;
+    object-fit: contain;
+  }
+}
+
+/* ==========================================================================
+   TreeView RTL Mobile Overflow & Compact Indentation
+   ========================================================================== */
+.tree-panel {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tree-node-btn,
+.tree-group-btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .tree-children {
+    margin-inline-start: 8px;
+    padding-inline-start: 10px;
+  }
+
+  .tree-children > .tree-item::before {
+    inset-inline-start: -10px;
+    width: 8px;
+  }
+
+  .tree-row {
+    align-items: flex-start;
+  }
+
+  .graph-svg-wrap {
+    overflow-x: auto;
+  }
+
+  .graph-svg {
+    min-height: 360px;
+  }
+}
+
+/* ==========================================================================
+   CompareView Searchable Combobox + Questions Form Labels
+   ========================================================================== */
+.compare-combobox {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.compare-combo-label,
+.form-field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+
+.compare-combo-list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-dialog);
+}
+
+.compare-combo-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-primary);
+  text-align: right;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.compare-combo-option:hover,
+.compare-combo-option.is-selected {
+  background: var(--accent-bronze-soft);
+}
+
+.compare-combo-option small {
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+
+.compare-combo-empty {
+  padding: 10px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}

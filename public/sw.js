@@ -1,22 +1,31 @@
-const APP_CACHE = 'chehr-app-v15';
+const APP_CACHE = 'chehr-app-__BUILD_HASH__';
 const ARTWORK_CACHE = 'chehr-artworks-v1';
 const MAX_ARTWORKS = 120;
-const SHELL_ASSETS = ['./', './index.html', './manifest.webmanifest', './chehr-icon.svg'];
+const SHELL_ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './chehr-icon.svg',
+  './icon-192.png',
+  './fonts/Vazirmatn-Variable.woff2',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(APP_CACHE)
       .then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   const keep = new Set([APP_CACHE, ARTWORK_CACHE]);
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -69,8 +78,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Vite content-hashed JS/CSS chunks are immutable: serve CacheFirst
-  if (url.pathname.includes('/assets/')) {
+  // Self-hosted fonts & Vite content-hashed JS/CSS chunks are immutable: serve CacheFirst
+  if (url.pathname.includes('/assets/') || url.pathname.includes('/fonts/')) {
     event.respondWith(cacheFirst(request, APP_CACHE));
     return;
   }

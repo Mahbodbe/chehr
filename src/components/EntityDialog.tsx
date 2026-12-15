@@ -4,6 +4,7 @@ import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 import { Emblem } from './Emblem';
+import { renderRichText } from '../utils/formatText';
 
 interface EntityDialogProps {
   entity: AtlasEntity | null;
@@ -416,7 +417,7 @@ export function EntityDialog({
                   </div>
                 )}
 
-                <p className="lens-narrative">{currentLens.narrative}</p>
+                <p className="lens-narrative">{renderRichText(currentLens.narrative)}</p>
 
                 <div className="sources-box">
                   <h3>
@@ -435,7 +436,7 @@ export function EntityDialog({
                             rel="noopener noreferrer"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}
                           >
-                            مشاهده مرجع
+                            مشاهده‌ی {src.title}
                             <ExternalLink size={12} />
                           </a>
                         )}

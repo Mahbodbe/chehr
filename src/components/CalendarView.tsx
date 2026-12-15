@@ -1,6 +1,15 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, CalendarDays, Flame, Leaf, Sparkles } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
+import {
+  daysUntilFestival,
+  findNowruzDate,
+  getPersianParts,
+  isJalaliLeap,
+  jalaliToDate,
+  jalaliToDoy,
+  maxSolarDays,
+} from '../utils/calendar';
 
 interface CalendarViewProps {
   allEntities: AtlasEntity[];
@@ -26,10 +35,10 @@ const ZORO_DAYS: ZoroDayMeta[] = [
   { day: 8, name: 'دی‌به‌آذر', meaning: 'آفریدگار (پیش از آذر)', entityId: 'ahura-mazda' },
   { day: 9, name: 'آذر', meaning: 'آتشِ مقدس', entityId: 'atar' },
   { day: 10, name: 'آبان', meaning: 'آب‌های پاک (آناهیتا)', entityId: 'anahita' },
-  { day: 11, name: 'خیر (خور)', meaning: 'خورشیدِ تیزاسب', entityId: 'khorshid-mah-drvaspa' },
-  { day: 12, name: 'ماه', meaning: 'ماهِ گاوچهر (پالاینده‌ی جانوران)', isNabor: true, entityId: 'khorshid-mah-drvaspa' },
+  { day: 11, name: 'خیر (خور)', meaning: 'خورشیدِ تیزاسب', entityId: 'hvar-mah-drvaspa' },
+  { day: 12, name: 'ماه', meaning: 'ماهِ گاوچهر (پالاینده‌ی جانوران)', isNabor: true, entityId: 'hvar-mah-drvaspa' },
   { day: 13, name: 'تیر', meaning: 'تیشتر (ستاره‌ی شباهنگ و باران)', entityId: 'tishtrya' },
-  { day: 14, name: 'گوش', meaning: 'روانِ گاو و پاسدار چارپایان', isNabor: true, entityId: 'khorshid-mah-drvaspa' },
+  { day: 14, name: 'گوش', meaning: 'روانِ گاو و پاسدار چارپایان', isNabor: true, entityId: 'hvar-mah-drvaspa' },
   { day: 15, name: 'دی‌به‌مهر', meaning: 'آفریدگار (پیش از مهر)', entityId: 'ahura-mazda' },
   { day: 16, name: 'مهر', meaning: 'میترا، پیمان و روشنایی', entityId: 'mithra' },
   { day: 17, name: 'سروش', meaning: 'فرمان‌برداری و نگهبان شب', entityId: 'sraosha-rashnu' },
@@ -218,50 +227,6 @@ const MAJOR_FESTIVALS = [
   { name: 'گهنبار همسپت‌میدیم', doy: 361, entityId: 'event-gahanbar' },
 ];
 
-function getPersianParts(date: Date): { jy: number; jm: number; jd: number } {
-  const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).formatToParts(date);
-  const jy = Number(parts.find((p) => p.type === 'year')?.value ?? 1405);
-  const jm = Number(parts.find((p) => p.type === 'month')?.value ?? 1);
-  const jd = Number(parts.find((p) => p.type === 'day')?.value ?? 1);
-  return { jy, jm, jd };
-}
-
-function jalaliToDoy(jm: number, jd: number): number {
-  return jm <= 6 ? (jm - 1) * 31 + jd : 186 + (jm - 7) * 30 + jd;
-}
-
-function findNowruzDate(jy: number): Date {
-  const approxYear = jy + 621;
-  for (let day = 19; day <= 23; day++) {
-    const d = new Date(Date.UTC(approxYear, 2, day, 12, 0, 0));
-    const p = getPersianParts(d);
-    if (p.jy === jy && p.jm === 1 && p.jd === 1) return d;
-  }
-  return new Date(Date.UTC(approxYear, 2, 21, 12, 0, 0));
-}
-
-function isJalaliLeap(jy: number): boolean {
-  const d1 = findNowruzDate(jy);
-  const d2 = findNowruzDate(jy + 1);
-  return Math.round((d2.getTime() - d1.getTime()) / 86400000) === 366;
-}
-
-function maxSolarDays(jy: number, jm: number): number {
-  if (jm <= 6) return 31;
-  if (jm <= 11) return 30;
-  return isJalaliLeap(jy) ? 30 : 29;
-}
-
-function jalaliToDate(jy: number, jm: number, jd: number): Date {
-  const nowruz = findNowruzDate(jy);
-  const doy = jalaliToDoy(jm, jd);
-  return new Date(nowruz.getTime() + (doy - 1) * 86400000);
-}
-
 function doyToZoro(doy: number) {
   if (doy <= 360) {
     const zm = Math.floor((doy - 1) / 30) + 1;
@@ -321,11 +286,11 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
   const [viewMonth, setViewMonth] = useState<number>(() => info.zoro.zm);
 
   const nextFestival = useMemo(() => {
-    const { jm, jd } = getPersianParts(today);
+    const { jy, jm, jd } = getPersianParts(today);
     const todayDoy = jalaliToDoy(jm, jd);
     const sorted = MAJOR_FESTIVALS.map((f) => ({
       ...f,
-      diff: f.doy >= todayDoy ? f.doy - todayDoy : 365 - todayDoy + f.doy,
+      diff: daysUntilFestival(jy, todayDoy, f.doy),
     })).sort((a, b) => a.diff - b.diff);
     return sorted[0];
   }, [today]);

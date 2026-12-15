@@ -1,13 +1,28 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+function stampServiceWorker(): Plugin {
+  return {
+    name: 'stamp-service-worker',
+    closeBundle() {
+      const swPath = path.resolve(process.cwd(), 'dist', 'sw.js');
+      if (!fs.existsSync(swPath)) return;
+      const hash = Date.now().toString(36);
+      const src = fs.readFileSync(swPath, 'utf8');
+      fs.writeFileSync(swPath, src.replace(/__BUILD_HASH__/g, hash), 'utf8');
+    },
+  };
+}
 
 // Relative base './' works seamlessly on both GitHub Pages subpaths (/chehr/)
 // and a custom root domain (e.g. chehr.ir) without reconfiguration.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), stampServiceWorker()],
   base: './',
   build: {
-    target: 'esnext',
+    target: 'es2020',
     rollupOptions: {
       output: {
         manualChunks(id) {

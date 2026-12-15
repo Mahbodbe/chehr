@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, Compass, MapPin } from 'lucide-react';
+import { BookOpen, Compass, MapPin, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { TRADITIONS } from '../data/taxonomy';
@@ -51,7 +51,7 @@ const REGIONS: MapRegion[] = [
       'event-tirgan-arrow',
       'zoroastrian-calendar',
     ],
-    storyIds: ['haft-khan-rostam', 'arash-kamangir-story'],
+    storyIds: ['haft-khan-rostam', 'arash-the-archer'],
   },
   {
     id: 'elam',
@@ -200,6 +200,7 @@ for (const r of REGIONS) {
 
 export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMapViewProps) {
   const [activeId, setActiveId] = useState<string>('iran');
+  const [zoom, setZoom] = useState<number>(1);
   const active = REGIONS.find((r) => r.id === activeId) ?? REGIONS[0];
 
   const projected = Object.fromEntries(
@@ -246,29 +247,50 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.45fr) minmax(0, 0.85fr)',
-          gap: 18,
-          alignItems: 'start',
-        }}
-        className="compare-grid"
-      >
+      <div className="myth-map-layout">
         {/* Real Natural Earth 110m Country-Border Map */}
-        <div
-          style={{
-            borderRadius: 12,
-            border: '1px solid var(--border-strong)',
-            background: 'linear-gradient(180deg, #1b3244 0%, #162a3a 55%, #122331 100%)',
-            overflow: 'hidden',
-          }}
-        >
+        <div className="myth-map-stage">
+          <div className="myth-map-zoom-controls" role="group" aria-label="کنترل بزرگ‌نمایی نقشه">
+            <button
+              type="button"
+              className="btn btn-icon map-zoom-btn"
+              onClick={() => setZoom((z) => Math.min(2.4, +(z + 0.35).toFixed(2)))}
+              aria-label="بزرگ‌نمایی نقشه"
+              title="بزرگ‌نمایی"
+            >
+              <ZoomIn size={18} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon map-zoom-btn"
+              onClick={() => setZoom((z) => Math.max(1, +(z - 0.35).toFixed(2)))}
+              aria-label="کوچک‌نمایی نقشه"
+              title="کوچک‌نمایی"
+            >
+              <ZoomOut size={18} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon map-zoom-btn"
+              onClick={() => setZoom(1)}
+              aria-label="بازنشانی بزرگ‌نمایی نقشه"
+              title="بازنشانی"
+            >
+              <RotateCcw size={17} />
+            </button>
+          </div>
+          {(() => {
+            const focusPt = projected[active.id];
+            const vw = MAP_BOUNDS.width / zoom;
+            const vh = MAP_BOUNDS.height / zoom;
+            const vx = zoom === 1 ? 0 : Math.max(0, Math.min(MAP_BOUNDS.width - vw, focusPt.x - vw / 2));
+            const vy = zoom === 1 ? 0 : Math.max(0, Math.min(MAP_BOUNDS.height - vh, focusPt.y - vh / 2));
+            return (
           <svg
-            viewBox={`0 0 ${MAP_BOUNDS.width} ${MAP_BOUNDS.height}`}
+            viewBox={`${vx} ${vy} ${vw} ${vh}`}
+            className="myth-map-svg"
             role="img"
             aria-label="نقشه‌ی واقعی جهان با مرز کشورها، دریاها و کانون‌های اسطوره‌ای"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
           >
             {/* Graticule grid (every 15 deg lat/lon) */}
             {[15, 30, 45, 60].map((lat) => {
@@ -327,7 +349,7 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
                       if (owner) setActiveId(owner.id);
                     }}
                   >
-                    <title>{c.name}</title>
+                    <title>{owner ? owner.name : c.name}</title>
                   </path>
                 );
               })}
@@ -432,6 +454,8 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
               );
             })}
           </svg>
+            );
+          })()}
         </div>
 
         {/* Selected Region Dossier */}

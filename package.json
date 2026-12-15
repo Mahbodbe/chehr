@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "validate": "node scripts/validate-data.mjs",
+    "test": "node --experimental-strip-types --test scripts/run-tests.mjs",
+    "build": "npm run validate && tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

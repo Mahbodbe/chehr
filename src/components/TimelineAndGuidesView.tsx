@@ -1,21 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Clock, Compass, ExternalLink, HelpCircle, Route } from 'lucide-react';
 import { CONCEPT_GUIDES, EGYPT_TIMELINE, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
 import type { AtlasEntity } from '../types/atlas';
+import { toFaDigits } from '../utils/formatText';
+
+export type GuidesSubTab =
+  | 'paths'
+  | 'guides'
+  | 'timeline-iran'
+  | 'timeline-norse'
+  | 'timeline-greece'
+  | 'timeline-egypt';
 
 interface TimelineAndGuidesViewProps {
   allEntities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
+  initialSubTab?: GuidesSubTab;
+  onSubTabChange?: (tab: GuidesSubTab) => void;
 }
-
-type SubTab = 'paths' | 'guides' | 'timeline-iran' | 'timeline-norse' | 'timeline-greece' | 'timeline-egypt';
 
 export function TimelineAndGuidesView({
   allEntities,
   onSelectEntity,
+  initialSubTab,
+  onSubTabChange,
 }: TimelineAndGuidesViewProps) {
-  const [subTab, setSubTab] = useState<SubTab>('paths');
+  const [subTab, setSubTab] = useState<GuidesSubTab>(initialSubTab ?? 'paths');
   const [openGuideId, setOpenGuideId] = useState<string>(CONCEPT_GUIDES[0].id);
+
+  useEffect(() => {
+    if (initialSubTab && initialSubTab !== subTab) {
+      setSubTab(initialSubTab);
+    }
+  }, [initialSubTab]);
+
+  const handleSelectSubTab = (tab: GuidesSubTab) => {
+    setSubTab(tab);
+    onSubTabChange?.(tab);
+  };
 
   const entityMap = new Map(allEntities.map((e) => [e.id, e]));
   const activeTimeline =
@@ -35,55 +57,55 @@ export function TimelineAndGuidesView({
             type="button"
             className="view-tab"
             aria-pressed={subTab === 'paths'}
-            onClick={() => setSubTab('paths')}
+            onClick={() => handleSelectSubTab('paths')}
           >
             <Route size={15} />
-            مسیرهای مطالعه ({READING_PATHS.length})
+            مسیرهای مطالعه ({toFaDigits(READING_PATHS.length)})
           </button>
           <button
             type="button"
             className="view-tab"
             aria-pressed={subTab === 'guides'}
-            onClick={() => setSubTab('guides')}
+            onClick={() => handleSelectSubTab('guides')}
           >
             <HelpCircle size={15} />
-            مفاهیم کلیدی ({CONCEPT_GUIDES.length})
+            مفاهیم کلیدی ({toFaDigits(CONCEPT_GUIDES.length)})
           </button>
           <button
             type="button"
             className="view-tab"
             aria-pressed={subTab === 'timeline-iran'}
-            onClick={() => setSubTab('timeline-iran')}
+            onClick={() => handleSelectSubTab('timeline-iran')}
           >
             <Clock size={15} />
-            خط زمان ایران ({IRAN_TIMELINE.length})
+            خط زمان ایران ({toFaDigits(IRAN_TIMELINE.length)})
           </button>
           <button
             type="button"
             className="view-tab"
             aria-pressed={subTab === 'timeline-norse'}
-            onClick={() => setSubTab('timeline-norse')}
+            onClick={() => handleSelectSubTab('timeline-norse')}
           >
             <Compass size={15} />
-            خط زمان نورس ({NORSE_TIMELINE.length})
+            خط زمان نورس ({toFaDigits(NORSE_TIMELINE.length)})
           </button>
           <button
             type="button"
             className="view-tab"
             aria-pressed={subTab === 'timeline-greece'}
-            onClick={() => setSubTab('timeline-greece')}
+            onClick={() => handleSelectSubTab('timeline-greece')}
           >
             <Compass size={15} />
-            خط زمان یونان ({GREECE_TIMELINE.length})
+            خط زمان یونان ({toFaDigits(GREECE_TIMELINE.length)})
           </button>
           <button
             type="button"
             className="view-tab"
             aria-pressed={subTab === 'timeline-egypt'}
-            onClick={() => setSubTab('timeline-egypt')}
+            onClick={() => handleSelectSubTab('timeline-egypt')}
           >
             <Compass size={15} />
-            خط زمان مصر ({EGYPT_TIMELINE.length})
+            خط زمان مصر ({toFaDigits(EGYPT_TIMELINE.length)})
           </button>
         </div>
       </div>

@@ -27,6 +27,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
+      - name: Validate data & run unit tests
+        run: npm run validate && npm test
       - name: Build
         run: npm run build
       - name: Upload artifact
