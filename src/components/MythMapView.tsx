@@ -3,6 +3,7 @@ import { BookOpen, Compass, MapPin } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { TRADITIONS } from '../data/taxonomy';
+import { MAP_BOUNDS, projectGeo, WORLD_LAKE_PATHS, WORLD_LAND_PATHS } from '../data/worldMapPaths';
 
 interface MythMapViewProps {
   allEntities: AtlasEntity[];
@@ -15,8 +16,9 @@ interface MapRegion {
   name: string;
   shortName: string;
   subtitle: string;
-  x: number;
-  y: number;
+  lon: number;
+  lat: number;
+  labelDy?: number;
   color: string;
   landmarks: string;
   description: string;
@@ -30,8 +32,9 @@ const REGIONS: MapRegion[] = [
     name: 'فلات ایران و البرز',
     shortName: 'ایران باستان',
     subtitle: 'ایران باستان، اوستا و شاهنامه',
-    x: 610,
-    y: 268,
+    lon: 54.5,
+    lat: 35.2,
+    labelDy: -22,
     color: '#C89B54',
     landmarks: 'کوه هرا (البرز) · طاق‌بستان · سیستان · دماوند · تخت‌جمشید',
     description:
@@ -53,8 +56,9 @@ const REGIONS: MapRegion[] = [
     name: 'شوش و عیلام باستان',
     shortName: 'عیلام',
     subtitle: 'ایرانِ پیشازرتشتی (خوزستان و فارس)',
-    x: 545,
-    y: 304,
+    lon: 48.25,
+    lat: 31.8,
+    labelDy: 24,
     color: '#6B8E7E',
     landmarks: 'شوش · زیگورات چغازنبیل · کورانگون · کول‌فرح ایذه · انشان',
     description:
@@ -81,8 +85,9 @@ const REGIONS: MapRegion[] = [
     name: 'دره‌ی نیل و مصر باستان',
     shortName: 'مصر باستان',
     subtitle: 'هلیوپولیس، ممفیس، تبس و جیزه',
-    x: 392,
-    y: 356,
+    lon: 31.2,
+    lat: 29.8,
+    labelDy: 24,
     color: '#3A7D8C',
     landmarks: 'فلات جیزه · کارناک · دره‌ی پادشاهان · ابیدوس · اسوان',
     description:
@@ -106,8 +111,9 @@ const REGIONS: MapRegion[] = [
     name: 'یونان، کوه المپ و اژه',
     shortName: 'یونان باستان',
     subtitle: 'اساطیر یونان و مدیترانه',
-    x: 336,
-    y: 256,
+    lon: 23.7,
+    lat: 38.2,
+    labelDy: -22,
     color: '#B0745D',
     landmarks: 'کوه المپ · آتن · دلفی · تبس · تروا · جزیره‌ی کرت',
     description:
@@ -129,8 +135,9 @@ const REGIONS: MapRegion[] = [
     name: 'اسکاندیناوی و شمال اروپا',
     shortName: 'نورس',
     subtitle: 'اساطیر نورس (ادای منظوم و منثور)',
-    x: 282,
-    y: 86,
+    lon: 15.0,
+    lat: 61.5,
+    labelDy: -22,
     color: '#7C94AD',
     landmarks: 'نروژ · ایسلند · سوئد · اوپسالا · دانمارک',
     description:
@@ -143,8 +150,9 @@ const REGIONS: MapRegion[] = [
     name: 'هند ودایی و پیوند هندوایرانی',
     shortName: 'هند ودایی',
     subtitle: 'ریگ‌ودا و ریشه‌های مشترک اوستایی',
-    x: 790,
-    y: 342,
+    lon: 74.2,
+    lat: 30.8,
+    labelDy: 24,
     color: '#D48A3B',
     landmarks: 'دره‌ی سند · سرسوتی · پنجاب باستان',
     description:
@@ -154,9 +162,30 @@ const REGIONS: MapRegion[] = [
   },
 ];
 
+const SEA_LABELS = [
+  { label: 'دریای مدیترانه', lon: 17.5, lat: 34.8 },
+  { label: 'خلیج فارس', lon: 51.6, lat: 26.6 },
+  { label: 'کاسپین', lon: 50.8, lat: 42.0 },
+  { label: 'دریای سیاه', lon: 34.5, lat: 43.3 },
+  { label: 'دریای سرخ', lon: 38.2, lat: 21.5 },
+  { label: 'اقیانوس هند', lon: 65.5, lat: 14.5 },
+];
+
+const ARCS: { from: string; to: string; color: string }[] = [
+  { from: 'egypt', to: 'iran', color: '#3A7D8C' },
+  { from: 'greece', to: 'iran', color: '#B0745D' },
+  { from: 'iran', to: 'india', color: '#D48A3B' },
+  { from: 'norse', to: 'greece', color: '#7C94AD' },
+  { from: 'elam', to: 'iran', color: '#6B8E7E' },
+];
+
 export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMapViewProps) {
   const [activeId, setActiveId] = useState<string>('iran');
   const active = REGIONS.find((r) => r.id === activeId) ?? REGIONS[0];
+
+  const projected = Object.fromEntries(
+    REGIONS.map((r) => [r.id, projectGeo(r.lon, r.lat)])
+  );
 
   const entityMap = new Map(allEntities.map((e) => [e.id, e]));
   const regionEntities = active.entityIds
@@ -176,10 +205,10 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
         <div>
           <strong style={{ fontSize: '1.05rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
             <MapPin size={17} color="var(--accent-bronze)" />
-            نقشه‌ی جغرافیایی اساطیر جهان باستان
+            نقشه‌ی جغرافیایی اساطیر روی نقشه‌ی واقعی زمین
           </strong>
           <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-            روی هر کانون تمدنی کلیک کنید تا جُستارها، مکان‌های اسطوره‌ای و داستان‌های آن سرزمین نمایش داده شود.
+            مختصات واقعی کانون‌های اسطوره‌ای بر پایه‌ی نقشه‌ی Natural Earth — روی هر نقطه کلیک کنید.
           </div>
         </div>
         <div className="chip-row">
@@ -201,173 +230,111 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 0.85fr)',
+          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.85fr)',
           gap: 18,
           alignItems: 'start',
         }}
         className="compare-grid"
       >
-        {/* Antique Cartography Old-World Map */}
+        {/* Real Natural Earth 110m Vector Map */}
         <div
           style={{
             borderRadius: 12,
             border: '1px solid var(--border-strong)',
-            background: 'linear-gradient(180deg, rgba(20, 32, 42, 0.14), rgba(20, 32, 42, 0.05))',
+            background: 'linear-gradient(180deg, rgba(32, 52, 68, 0.16), rgba(22, 36, 48, 0.08))',
             overflow: 'hidden',
-            position: 'relative',
           }}
         >
           <svg
-            viewBox="0 0 920 480"
+            viewBox={`0 0 ${MAP_BOUNDS.width} ${MAP_BOUNDS.height}`}
             role="img"
-            aria-label="نقشه‌ی تاریخی جهان باستان با کانون‌های اسطوره‌ای"
+            aria-label="نقشه‌ی واقعی جهان با کانون‌های اسطوره‌ای"
             style={{ width: '100%', height: 'auto', display: 'block' }}
           >
-            <defs>
-              <radialGradient id="seaVignette" cx="50%" cy="50%" r="65%">
-                <stop offset="0%" stopColor="currentColor" stopOpacity="0.02" />
-                <stop offset="100%" stopColor="currentColor" stopOpacity="0.09" />
-              </radialGradient>
-              <filter id="landGlow" x="-5%" y="-5%" width="110%" height="110%">
-                <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodOpacity="0.18" />
-              </filter>
-            </defs>
+            {/* Graticule grid (every 15 deg lat/lon) */}
+            {[15, 30, 45, 60].map((lat) => {
+              const p = projectGeo(0, lat);
+              return (
+                <line
+                  key={`lat-${lat}`}
+                  x1="0"
+                  y1={p.y}
+                  x2={MAP_BOUNDS.width}
+                  y2={p.y}
+                  stroke="currentColor"
+                  strokeOpacity="0.08"
+                  strokeDasharray="3 5"
+                />
+              );
+            })}
+            {[-15, 0, 15, 30, 45, 60, 75, 90, 105].map((lon) => {
+              const p = projectGeo(lon, 30);
+              return (
+                <line
+                  key={`lon-${lon}`}
+                  x1={p.x}
+                  y1="0"
+                  x2={p.x}
+                  y2={MAP_BOUNDS.height}
+                  stroke="currentColor"
+                  strokeOpacity="0.08"
+                  strokeDasharray="3 5"
+                />
+              );
+            })}
 
-            {/* Sea backdrop + cartographic frame */}
-            <rect width="920" height="480" fill="url(#seaVignette)" />
-            <rect x="8" y="8" width="904" height="464" fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1" />
-
-            {/* Curved Lat/Lon Graticules */}
-            {[110, 200, 290, 380].map((y) => (
-              <path
-                key={y}
-                d={`M 10 ${y} Q 460 ${y + 14} 910 ${y}`}
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.07"
-                strokeDasharray="3 5"
-              />
-            ))}
-            {[160, 310, 460, 610, 760].map((x) => (
-              <line
-                key={x}
-                x1={x}
-                y1="10"
-                x2={x}
-                y2="470"
-                stroke="currentColor"
-                strokeOpacity="0.06"
-                strokeDasharray="3 5"
-              />
-            ))}
-
-            {/* ─── Recognizable Old-World Coastlines ─── */}
-            <g
-              fill="var(--bg-surface)"
-              stroke="var(--border-strong)"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-              filter="url(#landGlow)"
-            >
-              {/* Iceland */}
-              <path d="M98,64 L126,56 L142,66 L134,82 L106,84 Z" />
-
-              {/* British Isles */}
-              <path d="M148,142 L166,136 L176,162 L182,184 L158,192 L144,176 Z" />
-
-              {/* Scandinavia (Norway + Sweden + Finland) */}
-              <path d="M236,120 L252,78 L286,44 L330,30 L360,42 L352,70 L328,84 L336,118 L314,142 L292,138 L284,104 L268,126 L246,134 Z" />
-
-              {/* Continental Europe + Iberia + Italy + Greece + Balkans */}
-              <path d="M108,242 L140,214 L188,200 L218,176 L266,158 L334,154 L415,152 L485,158 L540,175 L525,212 L470,214 L426,204 L394,218 L374,234 L362,258 L345,274 L330,272 L322,254 L308,240 L282,228 L272,248 L290,268 L278,278 L254,250 L240,224 L212,232 L184,244 L158,270 L118,272 Z" />
-              {/* Crete */}
-              <path d="M338,292 L374,290 L372,298 L336,299 Z" />
-
-              {/* Anatolia + Levant + Arabia + Iran + Central Asia + India */}
-              <path d="M388,236 L458,224 L518,226 L560,214 L635,204 L740,210 L860,228 L905,270 L890,348 L842,374 L810,430 L772,418 L746,356 L706,336 L656,334 L608,322 L566,306 L544,294 L556,318 L592,338 L616,374 L568,426 L496,434 L458,368 L434,316 L432,276 L392,268 Z" />
-
-              {/* North Africa + Egypt + Nile Corridor */}
-              <path d="M84,296 L176,284 L268,298 L346,312 L426,314 L444,354 L468,412 L456,466 L100,466 L76,372 Z" />
+            {/* Authentic Natural Earth Landmass Polygons */}
+            <g fill="var(--bg-surface)" stroke="var(--border-strong)" strokeWidth="1" strokeLinejoin="round">
+              {WORLD_LAND_PATHS.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
             </g>
 
-            {/* ─── Inland Seas & Sacred Rivers ─── */}
-            {/* Black Sea */}
-            <path
-              d="M398,214 Q444,194 494,210 Q502,226 476,232 Q428,234 398,224 Z"
-              fill="var(--bg-canvas)"
-              stroke="var(--border-strong)"
-              strokeWidth="1.1"
-            />
-            {/* Caspian Sea */}
-            <path
-              d="M558,176 Q584,174 588,208 Q592,238 572,246 Q552,242 554,212 Z"
-              fill="var(--bg-canvas)"
-              stroke="var(--border-strong)"
-              strokeWidth="1.1"
-            />
-            {/* Persian Gulf */}
-            <path
-              d="M552,306 Q586,320 622,332 Q610,348 578,342 Q550,328 546,312 Z"
-              fill="var(--bg-canvas)"
-              stroke="var(--border-strong)"
-              strokeWidth="1.1"
-            />
-            {/* Red Sea */}
-            <path
-              d="M428,318 L472,412 L486,406 L442,314 Z"
-              fill="var(--bg-canvas)"
-              stroke="var(--border-strong)"
-              strokeWidth="1"
-            />
-            {/* Nile River */}
-            <path
-              d="M396,314 Q404,344 398,376 Q390,414 396,462"
-              fill="none"
-              stroke="#3A7D8C"
-              strokeWidth="2.4"
-              strokeOpacity="0.8"
-            />
-            {/* Tigris & Euphrates */}
-            <path
-              d="M484,254 Q518,278 548,304"
-              fill="none"
-              stroke="#6B8E7E"
-              strokeWidth="1.8"
-              strokeOpacity="0.7"
-            />
-
-            {/* Sea Labels */}
-            <g fill="var(--ink-muted)" fontSize="11" opacity="0.78" textAnchor="middle">
-              <text x="295" y="294">دریای مدیترانه</text>
-              <text x="582" y="346">خلیج فارس</text>
-              <text x="571" y="216">کاسپین</text>
-              <text x="448" y="220">دریای سیاه</text>
-              <text x="372" y="390">رود نیل</text>
-              <text x="210" y="114">دریای شمال</text>
+            {/* Authentic Natural Earth Lakes (Caspian Sea, etc.) */}
+            <g fill="rgba(32, 52, 68, 0.25)" stroke="var(--border-strong)" strokeWidth="0.9">
+              {WORLD_LAKE_PATHS.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
             </g>
 
-            {/* Cross-Cultural Connection Arcs */}
-            <g fill="none" strokeDasharray="4 4" strokeWidth="1.6" opacity="0.55">
-              <path d="M 392 356 Q 498 286 610 268" stroke="#3A7D8C" />
-              <path d="M 336 256 Q 470 210 610 268" stroke="#B0745D" />
-              <path d="M 610 268 Q 704 282 790 342" stroke="#D48A3B" />
-              <path d="M 282 86 Q 304 172 336 256" stroke="#7C94AD" />
-              <path d="M 545 304 Q 578 286 610 268" stroke="#6B8E7E" />
+            {/* Sea labels */}
+            <g fill="var(--ink-muted)" fontSize="11" opacity="0.72" textAnchor="middle">
+              {SEA_LABELS.map((s) => {
+                const p = projectGeo(s.lon, s.lat);
+                return (
+                  <text key={s.label} x={p.x} y={p.y}>
+                    {s.label}
+                  </text>
+                );
+              })}
             </g>
 
-            {/* Compass Rose (Bottom Left) */}
-            <g transform="translate(54, 424)" opacity="0.55" stroke="var(--accent-bronze)" fill="none">
-              <circle r="20" strokeWidth="1" />
-              <path d="M 0 -24 L 5 -5 L 24 0 L 5 5 L 0 24 L -5 5 L -24 0 L -5 -5 Z" strokeWidth="1" />
-              <polygon points="0,-22 4,-4 0,-8 -4,-4" fill="var(--accent-bronze)" />
-              <text x="0" y="-28" textAnchor="middle" fontSize="10" fill="var(--accent-bronze)" stroke="none">
+            {/* Cross-cultural arcs */}
+            <g fill="none" strokeDasharray="4 4" strokeWidth="1.6" opacity="0.6">
+              {ARCS.map((arc) => {
+                const a = projected[arc.from];
+                const b = projected[arc.to];
+                const mx = (a.x + b.x) / 2;
+                const my = (a.y + b.y) / 2 - 28;
+                return <path key={`${arc.from}-${arc.to}`} d={`M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`} stroke={arc.color} />;
+              })}
+            </g>
+
+            {/* Compass Rose */}
+            <g transform="translate(52, 464)" opacity="0.58" stroke="var(--accent-bronze)" fill="none">
+              <circle r="18" strokeWidth="1" />
+              <path d="M 0 -22 L 4 -4 L 22 0 L 4 4 L 0 22 L -4 4 L -22 0 L -4 -4 Z" strokeWidth="1" />
+              <polygon points="0,-20 3.5,-4 0,-7 -3.5,-4" fill="var(--accent-bronze)" />
+              <text x="0" y="-26" textAnchor="middle" fontSize="10" fill="var(--accent-bronze)" stroke="none">
                 N
               </text>
             </g>
 
-            {/* Interactive Region Pins */}
+            {/* Interactive GPS Region Pins */}
             {REGIONS.map((r) => {
+              const p = projected[r.id];
               const isSelected = r.id === active.id;
+              const dy = r.labelDy ?? -22;
               return (
                 <g
                   key={r.id}
@@ -385,32 +352,32 @@ export function MythMapView({ allEntities, onSelectEntity, onOpenStory }: MythMa
                 >
                   {isSelected && (
                     <>
-                      <circle cx={r.x} cy={r.y} r={26} fill={r.color} fillOpacity="0.16" />
-                      <circle cx={r.x} cy={r.y} r={17} fill="none" stroke={r.color} strokeWidth="1.6" />
+                      <circle cx={p.x} cy={p.y} r={24} fill={r.color} fillOpacity="0.18" />
+                      <circle cx={p.x} cy={p.y} r={15} fill="none" stroke={r.color} strokeWidth="1.6" />
                     </>
                   )}
                   <circle
-                    cx={r.x}
-                    cy={r.y}
-                    r={isSelected ? 10 : 7.5}
+                    cx={p.x}
+                    cy={p.y}
+                    r={isSelected ? 9 : 6.8}
                     fill={r.color}
                     stroke="#151311"
-                    strokeWidth="2.4"
+                    strokeWidth="2.2"
                   />
                   <rect
-                    x={r.x - 46}
-                    y={r.y - 34}
-                    width="92"
+                    x={p.x - 42}
+                    y={p.y + dy - 13}
+                    width="84"
                     height="20"
                     rx="6"
                     fill="var(--bg-canvas)"
-                    fillOpacity="0.88"
+                    fillOpacity="0.9"
                     stroke={isSelected ? r.color : 'var(--border-subtle)'}
                     strokeWidth={isSelected ? '1.4' : '1'}
                   />
                   <text
-                    x={r.x}
-                    y={r.y - 20}
+                    x={p.x}
+                    y={p.y + dy + 1}
                     textAnchor="middle"
                     fill="var(--ink-primary)"
                     fontSize={isSelected ? '11.5' : '10.5'}
