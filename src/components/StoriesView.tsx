@@ -31,7 +31,8 @@ export function StoriesView({
   }, [activeStory]);
 
   const handleCopyStoryLink = async (id: string) => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#story/${id}`;
+    const base = window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`;
+    const shareUrl = `${window.location.origin}${base}story/${id}/`;
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedStory(true);

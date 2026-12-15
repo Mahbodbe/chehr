@@ -16,216 +16,7 @@ interface CalendarViewProps {
   onSelectEntity: (id: string) => void;
 }
 
-interface ZoroDayMeta {
-  day: number;
-  name: string;
-  meaning: string;
-  isNabor?: boolean;
-  entityId?: string;
-}
-
-const ZORO_DAYS: ZoroDayMeta[] = [
-  { day: 1, name: 'اورمزد', meaning: 'اهورامزدا، سرور دانا', entityId: 'ahura-mazda' },
-  { day: 2, name: 'وَهمَن (بهمن)', meaning: 'اندیشه‌ی نیک و نگهبان جانوران سودمند', isNabor: true, entityId: 'vohu-manah' },
-  { day: 3, name: 'اردیبهشت', meaning: 'بهترین راستی (اَشَه وهیشتَه)', entityId: 'asha' },
-  { day: 4, name: 'شهریور', meaning: 'شهریاری آرمانی', entityId: 'khshathra-vairya' },
-  { day: 5, name: 'سپندارمذ', meaning: 'فروتنی و زمینِ بارور', entityId: 'spenta-armaiti' },
-  { day: 6, name: 'خرداد', meaning: 'کمال و رسایی', entityId: 'haurvatat-ameretat' },
-  { day: 7, name: 'امرداد', meaning: 'بی‌مرگی و جاودانگی', entityId: 'haurvatat-ameretat' },
-  { day: 8, name: 'دی‌به‌آذر', meaning: 'آفریدگار (پیش از آذر)', entityId: 'ahura-mazda' },
-  { day: 9, name: 'آذر', meaning: 'آتشِ مقدس', entityId: 'atar' },
-  { day: 10, name: 'آبان', meaning: 'آب‌های پاک (آناهیتا)', entityId: 'anahita' },
-  { day: 11, name: 'خیر (خور)', meaning: 'خورشیدِ تیزاسب', entityId: 'hvar-mah-drvaspa' },
-  { day: 12, name: 'ماه', meaning: 'ماهِ گاوچهر (پالاینده‌ی جانوران)', isNabor: true, entityId: 'hvar-mah-drvaspa' },
-  { day: 13, name: 'تیر', meaning: 'تیشتر (ستاره‌ی شباهنگ و باران)', entityId: 'tishtrya' },
-  { day: 14, name: 'گوش', meaning: 'روانِ گاو و پاسدار چارپایان', isNabor: true, entityId: 'hvar-mah-drvaspa' },
-  { day: 15, name: 'دی‌به‌مهر', meaning: 'آفریدگار (پیش از مهر)', entityId: 'ahura-mazda' },
-  { day: 16, name: 'مهر', meaning: 'میترا، پیمان و روشنایی', entityId: 'mithra' },
-  { day: 17, name: 'سروش', meaning: 'فرمان‌برداری و نگهبان شب', entityId: 'sraosha-rashnu' },
-  { day: 18, name: 'رشن', meaning: 'داورِ ترازودار عدالت', entityId: 'sraosha-rashnu' },
-  { day: 19, name: 'فروردین', meaning: 'فروشی‌ها (روان‌های نگهبان)', entityId: 'fravashi' },
-  { day: 20, name: 'ورَهرام (بهرام)', meaning: 'ایزد پیروزی (ورثرغنه)', entityId: 'verethraghna' },
-  { day: 21, name: 'رام', meaning: 'آرامش، شادی و هوای خوش', isNabor: true, entityId: 'ashtad-ram' },
-  { day: 22, name: 'باد', meaning: 'وای / بادِ زندگی‌بخش' },
-  { day: 23, name: 'دی‌به‌دین', meaning: 'آفریدگار (پیش از دین)', entityId: 'ahura-mazda' },
-  { day: 24, name: 'دین', meaning: 'دِئنا، وجدان و بینش درونی', entityId: 'chinvat-bridge' },
-  { day: 25, name: 'ارد', meaning: 'اَشی، برکت و پاداشِ نیک' },
-  { day: 26, name: 'اشتاد', meaning: 'راستی و همراه رشن', entityId: 'ashtad-ram' },
-  { day: 27, name: 'آسمان', meaning: 'طاقِ بلورین سپهر' },
-  { day: 28, name: 'زامیاد', meaning: 'ایزدبانوی زمین و فرّه', entityId: 'zam-zamyad' },
-  { day: 29, name: 'مانثره‌سپند', meaning: 'کلامِ ورجاوند و مقدس', entityId: 'manthra-spenta' },
-  { day: 30, name: 'آنارام', meaning: 'روشناییِ بی‌آغاز و بیکران' },
-];
-
-const PANJEH_DAYS = [
-  { day: 1, name: 'اَهنود', meaning: 'نخستین گاه از گاهان زرتشت · گهنبار همسپت‌میدیم' },
-  { day: 2, name: 'اُشتَود', meaning: 'دومین گاه (خوشبختی) · گهنبار همسپت‌میدیم' },
-  { day: 3, name: 'سپنتَمَد', meaning: 'سومین گاه (منشِ پاک) · گهنبار همسپت‌میدیم' },
-  { day: 4, name: 'وهوخشتر', meaning: 'چهارمین گاه (شهریاری نیک) · گهنبار همسپت‌میدیم' },
-  { day: 5, name: 'وهیشتوایش', meaning: 'پنجمین گاه (بهترین آرزو) · گهنبار همسپت‌میدیم' },
-  { day: 6, name: 'آورداد (روز کبیسه)', meaning: 'روز افزوده‌ی سال کبیسه پیش از نوروز' },
-];
-
-interface DayEvent {
-  day: number;
-  label: string;
-  kind: 'festival' | 'gahanbar' | 'pilgrimage' | 'commemoration';
-}
-
-interface MonthMeta {
-  num: number;
-  name: string;
-  events: DayEvent[];
-}
-
-const MONTHS: MonthMeta[] = [
-  {
-    num: 1,
-    name: 'فروردین',
-    events: [
-      { day: 1, label: 'جشن نوروز (۱ فروردین)', kind: 'festival' },
-      { day: 6, label: 'زایش و پیامبری اشو زرتشت اسپنتمان (۶ فروردین)', kind: 'festival' },
-      { day: 7, label: 'آغاز زیارت پیر هریشت (۷ تا ۱۱ فروردین)', kind: 'pilgrimage' },
-      { day: 19, label: 'جشن فروردینگان / فرودگ (۱۹ فروردین)', kind: 'festival' },
-    ],
-  },
-  {
-    num: 2,
-    name: 'اردیبهشت',
-    events: [
-      { day: 3, label: 'جشن اردیبهشتگان (۲ اردیبهشت)', kind: 'festival' },
-      { day: 11, label: 'گهنبار چهره‌ی میدیوزرم (۱۰ تا ۱۴ اردیبهشت)', kind: 'gahanbar' },
-      { day: 12, label: 'گهنبار میدیوزرم (روز ۲)', kind: 'gahanbar' },
-      { day: 13, label: 'گهنبار میدیوزرم (روز ۳)', kind: 'gahanbar' },
-      { day: 14, label: 'گهنبار میدیوزرم (روز ۴)', kind: 'gahanbar' },
-      { day: 15, label: 'گهنبار میدیوزرم (روز ۵ — آفرینش آسمان)', kind: 'gahanbar' },
-    ],
-  },
-  {
-    num: 3,
-    name: 'خرداد',
-    events: [
-      { day: 6, label: 'جشن خردادگان (۴ خرداد)', kind: 'festival' },
-      { day: 26, label: 'زیارت پیر ستی‌پیر (۲۴ خرداد) و آغاز پیر سبز چک‌چکو (۲۴–۲۸ خرداد)', kind: 'pilgrimage' },
-    ],
-  },
-  {
-    num: 4,
-    name: 'تیر',
-    events: [
-      { day: 1, label: 'پرسه‌ی همگانی (۲۹ خرداد)', kind: 'commemoration' },
-      { day: 5, label: 'آغاز زیارت پیر نارستانه (۲ تا ۶ تیر)', kind: 'pilgrimage' },
-      { day: 11, label: 'گهنبار چهره‌ی میدیوشهم (۸ تا ۱۲ تیر)', kind: 'gahanbar' },
-      { day: 12, label: 'گهنبار میدیوشهم (روز ۲)', kind: 'gahanbar' },
-      { day: 13, label: 'جشن تیرگان — آب‌پاشان (۱۰ تیر) · گهنبار میدیوشهم', kind: 'festival' },
-      { day: 14, label: 'گهنبار میدیوشهم (روز ۴)', kind: 'gahanbar' },
-      { day: 15, label: 'گهنبار میدیوشهم (روز ۵ — آفرینش آب)', kind: 'gahanbar' },
-      { day: 16, label: 'آغاز زیارت پیر پارس‌بانو (۱۳ تا ۱۷ تیر)', kind: 'pilgrimage' },
-    ],
-  },
-  {
-    num: 5,
-    name: 'امرداد',
-    events: [
-      { day: 7, label: 'جشن امردادگان (۳ امرداد)', kind: 'festival' },
-      { day: 16, label: 'آغاز زیارت پیر نارکی (۱۲ تا ۱۶ امرداد)', kind: 'pilgrimage' },
-    ],
-  },
-  {
-    num: 6,
-    name: 'شهریور',
-    events: [
-      { day: 4, label: 'جشن شهریورگان — روز مردان و پدران (۳۰ امرداد)', kind: 'festival' },
-      { day: 26, label: 'گهنبار چهره‌ی پَیته‌شهیم (۲۱ تا ۲۵ شهریور)', kind: 'gahanbar' },
-      { day: 27, label: 'گهنبار پیته‌شهیم (روز ۲)', kind: 'gahanbar' },
-      { day: 28, label: 'گهنبار پیته‌شهیم (روز ۳)', kind: 'gahanbar' },
-      { day: 29, label: 'گهنبار پیته‌شهیم (روز ۴)', kind: 'gahanbar' },
-      { day: 30, label: 'گهنبار پیته‌شهیم (روز ۵ — آفرینش زمین)', kind: 'gahanbar' },
-    ],
-  },
-  {
-    num: 7,
-    name: 'مهر',
-    events: [
-      { day: 16, label: 'جشن مهرگان (۱۰ مهر خورشیدی)', kind: 'festival' },
-      { day: 26, label: 'گهنبار چهره‌ی اَیاسرَم (۲۰ تا ۲۴ مهر)', kind: 'gahanbar' },
-      { day: 27, label: 'گهنبار ایاسرم (روز ۲)', kind: 'gahanbar' },
-      { day: 28, label: 'گهنبار ایاسرم (روز ۳)', kind: 'gahanbar' },
-      { day: 29, label: 'گهنبار ایاسرم (روز ۴)', kind: 'gahanbar' },
-      { day: 30, label: 'گهنبار ایاسرم (روز ۵ — آفرینش گیاه)', kind: 'gahanbar' },
-    ],
-  },
-  {
-    num: 8,
-    name: 'آبان',
-    events: [{ day: 10, label: 'جشن آبانگان (۴ آبان خورشیدی)', kind: 'festival' }],
-  },
-  {
-    num: 9,
-    name: 'آذر',
-    events: [{ day: 9, label: 'جشن آذرگان (۳ آذر خورشیدی)', kind: 'festival' }],
-  },
-  {
-    num: 10,
-    name: 'دی',
-    events: [
-      { day: 1, label: 'جشن دیگان نخست — اورمزد (۲۵ آذر)', kind: 'festival' },
-      { day: 8, label: 'جشن دیگان دوم — دی‌به‌آذر (۲ دی)', kind: 'festival' },
-      { day: 11, label: 'درگذشت اشو زرتشت اسپنتمان (۵ دی)', kind: 'commemoration' },
-      { day: 15, label: 'جشن دیگان سوم — دی‌به‌مهر (۹ دی)', kind: 'festival' },
-      { day: 16, label: 'گهنبار چهره‌ی مِدیارَم (۱۰ تا ۱۴ دی)', kind: 'gahanbar' },
-      { day: 17, label: 'گهنبار مدیارم (روز ۲)', kind: 'gahanbar' },
-      { day: 18, label: 'گهنبار مدیارم (روز ۳)', kind: 'gahanbar' },
-      { day: 19, label: 'گهنبار مدیارم (روز ۴)', kind: 'gahanbar' },
-      { day: 20, label: 'گهنبار مدیارم (روز ۵ — آفرینش جانوران)', kind: 'gahanbar' },
-      { day: 23, label: 'جشن دیگان چهارم — دی‌به‌دین (۱۷ دی)', kind: 'festival' },
-    ],
-  },
-  {
-    num: 11,
-    name: 'بهمن',
-    events: [
-      { day: 2, label: 'جشن بهمنگان (۲۶ دی خورشیدی)', kind: 'festival' },
-      { day: 16, label: 'جشن سَده (۱۰ بهمن خورشیدی)', kind: 'festival' },
-    ],
-  },
-  {
-    num: 12,
-    name: 'اسفند',
-    events: [
-      { day: 1, label: 'پرسه‌ی همگانی (۲۵ بهمن)', kind: 'commemoration' },
-      { day: 5, label: 'جشن اسفندگان — روز بزرگداشت مقام مادر (۲۹ بهمن)', kind: 'festival' },
-    ],
-  },
-];
-
-const GAHANBARS_LIST = [
-  { name: '۱. میدیوزرم', creation: 'آفرینش آسمان', zoro: '۱۱ تا ۱۵ اردیبهشت زرتشتی', solar: '۱۰ تا ۱۴ اردیبهشت' },
-  { name: '۲. میدیوشهم', creation: 'آفرینش آب', zoro: '۱۱ تا ۱۵ تیر زرتشتی', solar: '۸ تا ۱۲ تیر' },
-  { name: '۳. پَیته‌شهیم', creation: 'آفرینش زمین', zoro: '۲۶ تا ۳۰ شهریور زرتشتی', solar: '۲۱ تا ۲۵ شهریور' },
-  { name: '۴. اَیاسرَم', creation: 'آفرینش گیاه', zoro: '۲۶ تا ۳۰ مهر زرتشتی', solar: '۲۰ تا ۲۴ مهر' },
-  { name: '۵. مِدیارَم', creation: 'آفرینش جانوران', zoro: '۱۶ تا ۲۰ دی زرتشتی', solar: '۱۰ تا ۱۴ دی' },
-  { name: '۶. هَمَسپَت‌میدیم', creation: 'آفرینش انسان', zoro: '۵ روز پنجه‌ی وَه (اهنود تا وهیشتوایش)', solar: '۲۵ تا ۲۹ اسفند' },
-];
-
-const SOLAR_MONTH_NAMES = [
-  'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'امرداد', 'شهریور',
-  'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
-];
-
-const MAJOR_FESTIVALS = [
-  { name: 'نوروز', doy: 1, entityId: 'event-nowruz-jamshid' },
-  { name: 'زایش و پیامبری زرتشت', doy: 6, entityId: 'ahura-mazda' },
-  { name: 'گهنبار میدیوزرم', doy: 41, entityId: 'event-gahanbar' },
-  { name: 'جشن تیرگان', doy: 103, entityId: 'event-tirgan-arrow' },
-  { name: 'جشن مهرگان', doy: 196, entityId: 'event-mehregan' },
-  { name: 'دیگان نخست (اورمزد)', doy: 271, entityId: 'zoroastrian-calendar' },
-  { name: 'شب یلدا (چله)', doy: 276, entityId: 'event-yalda-mithra' },
-  { name: 'گهنبار مدیارم', doy: 286, entityId: 'event-gahanbar' },
-  { name: 'جشن سَده', doy: 316, entityId: 'event-sadeh-fire' },
-  { name: 'اسفندگان (سپندارمذگان)', doy: 335, entityId: 'spenta-armaiti' },
-  { name: 'گهنبار همسپت‌میدیم', doy: 361, entityId: 'event-gahanbar' },
-];
+import { GAHANBARS_LIST, MAJOR_FESTIVALS, MONTHS, PANJEH_DAYS, SOLAR_MONTH_NAMES, ZORO_DAYS, type ZoroDayMeta } from '../data/calendarData';
 
 function doyToZoro(doy: number) {
   if (doy <= 360) {
@@ -331,26 +122,22 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
 
   return (
     <section className="tree-panel" aria-label="گاه‌شمار زرتشتی، خورشیدی و میلادی">
-      <div
-        className="tree-header"
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}
-      >
+      <div className="tree-header section-header-row">
         <div>
-          <strong style={{ fontSize: '1.05rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+          <strong className="section-title-inline">
             <CalendarDays size={18} color="var(--accent-bronze)" />
             گاه‌شمار زرتشتی ↔ خورشیدی رسمی ↔ میلادی
           </strong>
-          <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+          <div className="section-sub-muted">
             بر پایه‌ی تقویم رسمی زرتشتیان ایران: ۳۰ روز ماه، ۴ روز نَبُر، ۶ گهنبار پنج‌روزه، جشن‌های ماهانه و تبدیل تاریخ خورشیدی
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>تبدیل تاریخ خورشیدی:</span>
+        <div className="cal-picker-row">
+          <label className="cal-picker-label" htmlFor="cal-day-select">روز:</label>
           <select
-            aria-label="روز خورشیدی"
-            className="graph-select"
-            style={{ width: 'auto', minWidth: 68, padding: '6px 8px' }}
+            id="cal-day-select"
+            className="graph-select cal-select-day"
             value={clampedDay}
             onChange={(e) => {
               const d = Number(e.target.value);
@@ -364,10 +151,10 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
               </option>
             ))}
           </select>
+          <label className="cal-picker-label" htmlFor="cal-month-select">ماه:</label>
           <select
-            aria-label="ماه خورشیدی"
-            className="graph-select"
-            style={{ width: 'auto', minWidth: 102, padding: '6px 8px' }}
+            id="cal-month-select"
+            className="graph-select cal-select-month"
             value={solarMonth}
             onChange={(e) => {
               const m = Number(e.target.value);
@@ -383,8 +170,9 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
               </option>
             ))}
           </select>
+          <label className="cal-picker-label" htmlFor="cal-year-input">سال:</label>
           <input
-            aria-label="سال خورشیدی"
+            id="cal-year-input"
             type="number"
             min={1300}
             max={1450}
@@ -393,17 +181,7 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
               const y = Number(e.target.value);
               if (y >= 1300 && y <= 1450) setSolarYear(y);
             }}
-            style={{
-              width: 78,
-              padding: '6px 8px',
-              borderRadius: 8,
-              border: '1px solid var(--border-strong)',
-              background: 'var(--bg-surface)',
-              color: 'var(--ink-primary)',
-              fontFamily: 'inherit',
-              fontSize: '0.86rem',
-              textAlign: 'center',
-            }}
+            className="cal-year-input"
           />
           <button
             type="button"
@@ -421,42 +199,28 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
       </div>
 
       {/* Selected Day / Today Highlight Card */}
-      <div
-        className="compare-grid"
-        style={{ marginBottom: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}
-      >
-        <div className="compare-col" style={{ margin: 0, borderColor: 'var(--accent-bronze)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--accent-bronze)', fontWeight: 700 }}>
+      <div className="cal-summary-grid">
+        <div className="compare-col cal-card-accent">
+          <div className="cal-card-top">
+            <span className="cal-year-badge">
               گاه‌شماری زرتشتی · سال {info.zoroYear.toLocaleString('fa-IR')}
             </span>
             {info.zoro.dayMeta.isNabor && (
-              <span
-                style={{
-                  fontSize: '0.73rem',
-                  fontWeight: 700,
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  background: 'var(--accent-ochre-soft)',
-                  color: 'var(--accent-ochre)',
-                }}
-              >
-                روز نَبُر (پرهیز از گوشت)
-              </span>
+              <span className="cal-nabor-pill">روز نَبُر (پرهیز از گوشت)</span>
             )}
           </div>
-          <div style={{ fontSize: '1.32rem', fontWeight: 700, marginBottom: 4 }}>
+          <div className="cal-day-headline">
             {info.zoro.dayMeta.name}‌روز از ماه {info.zoro.monthName}
           </div>
-          <div style={{ fontSize: '0.88rem', color: 'var(--ink-muted)', marginBottom: 8 }}>
+          <div className="cal-day-sub">
             روز {info.zoro.zd.toLocaleString('fa-IR')}م — {info.zoro.dayMeta.meaning}
           </div>
           {info.selectedEvent && (
-            <div style={{ fontSize: '0.84rem', color: 'var(--accent-ochre)', fontWeight: 600, marginBottom: 10 }}>
+            <div className="cal-event-highlight">
               ★ مناسبت این روز: {info.selectedEvent.label}
             </div>
           )}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div className="cal-actions-row">
             {selectedEntity && (
               <button
                 type="button"
@@ -476,30 +240,12 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
           </div>
         </div>
 
-        <div className="compare-col" style={{ margin: 0 }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginBottom: 6 }}>
-            معادل در دو تقویم دیگر:
-          </div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 6 }}>
-            خورشیدی رسمی: {info.solarLabel}
-          </div>
-          <div
-            style={{
-              fontSize: '0.95rem',
-              color: 'var(--ink-muted)',
-              fontFamily: 'ui-monospace, monospace',
-              direction: 'ltr',
-              textAlign: 'right',
-              marginBottom: 12,
-            }}
-          >
-            {info.gregLabel}
-          </div>
-          <div
-            className="compare-meta-block"
-            style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}
-          >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.84rem' }}>
+        <div className="compare-col cal-card-plain">
+          <div className="cal-equiv-label">معادل در دو تقویم دیگر:</div>
+          <div className="cal-solar-headline">خورشیدی رسمی: {info.solarLabel}</div>
+          <div className="cal-greg-line">{info.gregLabel}</div>
+          <div className="compare-meta-block cal-next-festival">
+            <span className="cal-next-festival-text">
               <Sparkles size={14} color="var(--accent-bronze)" />
               نزدیک‌ترین مناسبت: <strong>{nextFestival.name}</strong> ({nextFestival.diff === 0 ? 'امروز!' : `${nextFestival.diff.toLocaleString('fa-IR')} روز دیگر`})
             </span>
@@ -515,7 +261,7 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
       </div>
 
       {/* Month Switcher + Legend */}
-      <div className="chip-row" style={{ marginBottom: 10 }}>
+      <div className="chip-row cal-month-row">
         <span className="chip-group-label">ماه زرتشتی:</span>
         {MONTHS.map((m) => (
           <button
@@ -538,78 +284,55 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
         </button>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: '0.78rem', color: 'var(--ink-muted)', marginBottom: 14 }}>
-        <span>● <strong style={{ color: 'var(--accent-ochre)' }}>نَبُر</strong>: ۴ روز گیاه‌خواری و پرهیز از کشتار (وهمن، ماه، گوش، رام)</span>
-        <span>● <strong style={{ color: '#4e7264' }}>گهنبار</strong>: ۶ جشن پنج‌روزه‌ی فصلی</span>
-        <span>● <strong style={{ color: 'var(--accent-bronze)' }}>★ جشن</strong>: جشن‌های ماهانه و آیینی</span>
+      <div className="cal-legend">
+        <span>● <strong className="cal-legend-nabor">نَبُر</strong>: ۴ روز گیاه‌خواری و پرهیز از کشتار (وهمن، ماه، گوش، رام)</span>
+        <span>● <strong className="cal-legend-gahanbar">گهنبار</strong>: ۶ جشن پنج‌روزه‌ی فصلی</span>
+        <span>● <strong className="cal-legend-fest">★ جشن</strong>: جشن‌های ماهانه و آیینی</span>
       </div>
 
       {/* 30-Day Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
-          gap: 10,
-          marginBottom: 24,
-        }}
-      >
+      <div className="cal-days-grid">
         {monthCells.map((cell) => {
           const hasEntity = Boolean(cell.meta.entityId && entityMap.has(cell.meta.entityId));
           const isGahanbar = cell.isPanjehGahanbar || cell.ev?.kind === 'gahanbar';
           const isFest = cell.ev?.kind === 'festival';
+          const cellClass = [
+            'cal-day-cell',
+            cell.isSelectedDay ? 'is-selected' : '',
+            isFest ? 'is-festival' : '',
+            isGahanbar ? 'is-gahanbar' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
           return (
             <button
               key={cell.dayNum}
               type="button"
               disabled={!hasEntity}
               onClick={() => cell.meta.entityId && onSelectEntity(cell.meta.entityId)}
-              style={{
-                textAlign: 'right',
-                padding: '11px 12px',
-                borderRadius: 10,
-                border: cell.isSelectedDay
-                  ? '2px solid var(--accent-bronze)'
-                  : isFest
-                  ? '1.5px solid var(--accent-bronze)'
-                  : isGahanbar
-                  ? '1.5px solid #4e7264'
-                  : '1px solid var(--border-subtle)',
-                background: cell.isSelectedDay
-                  ? 'var(--accent-bronze-soft)'
-                  : isGahanbar
-                  ? 'rgba(78, 114, 100, 0.1)'
-                  : 'var(--bg-surface)',
-                color: 'var(--ink-primary)',
-                font: 'inherit',
-                cursor: hasEntity ? 'pointer' : 'default',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-              }}
+              className={cellClass}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+              <div className="cal-cell-head">
                 <span>روز {cell.dayNum.toLocaleString('fa-IR')}</span>
-                <span style={{ fontFamily: 'ui-monospace, monospace', direction: 'ltr' }}>{cell.gregText}</span>
+                <span className="cal-cell-greg">{cell.gregText}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                <strong style={{ fontSize: '0.94rem', color: cell.meta.isNabor ? 'var(--accent-ochre)' : 'var(--ink-primary)' }}>
+              <div className="cal-cell-title-row">
+                <strong className={cell.meta.isNabor ? 'cal-cell-name is-nabor' : 'cal-cell-name'}>
                   {cell.meta.name}
                 </strong>
-                {cell.meta.isNabor && (
-                  <span style={{ fontSize: '0.68rem', color: 'var(--accent-ochre)', fontWeight: 700 }}>نَبُر</span>
-                )}
+                {cell.meta.isNabor && <span className="cal-cell-nabor-tag">نَبُر</span>}
               </div>
-              <span style={{ fontSize: '0.77rem', color: 'var(--accent-bronze)' }}>{cell.solarText}</span>
-              <span style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', lineHeight: 1.5 }}>{cell.meta.meaning}</span>
+              <span className="cal-cell-solar">{cell.solarText}</span>
+              <span className="cal-cell-meaning">{cell.meta.meaning}</span>
               {cell.ev && (
                 <span
-                  style={{
-                    fontSize: '0.72rem',
-                    color: isGahanbar ? '#4e7264' : isFest ? 'var(--accent-bronze)' : 'var(--ink-muted)',
-                    fontWeight: 700,
-                    marginTop: 2,
-                    lineHeight: 1.45,
-                  }}
+                  className={
+                    isGahanbar
+                      ? 'cal-cell-ev is-gahanbar'
+                      : isFest
+                      ? 'cal-cell-ev is-festival'
+                      : 'cal-cell-ev'
+                  }
                 >
                   {isFest ? '★ ' : isGahanbar ? '◈ ' : '• '}
                   {cell.ev.label}
@@ -621,17 +344,17 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
       </div>
 
       {/* Dedicated Educational Explainers: Nabor & Gahanbar */}
-      <div className="compare-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-        <div className="compare-col" style={{ margin: 0 }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '1.02rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+      <div className="cal-explainers-grid">
+        <div className="compare-col cal-card-plain">
+          <h3 className="cal-explainer-title">
             <Leaf size={17} color="var(--accent-ochre)" />
             روزهای «نَبُر» چیستند؟
           </h3>
-          <p style={{ margin: '0 0 10px', fontSize: '0.88rem', lineHeight: 1.85, color: 'var(--ink-muted)' }}>
+          <p className="cal-explainer-text">
             واژه‌ی <strong>نَبُر</strong> (از ریشه‌ی «نَبُریدن» و سرنبریدن) در سنت زرتشتی به <strong>۴ روز در هر ماه</strong> گفته می‌شود
             که زرتشتیان برای پاسداشت جانوران و مهر به هستی، از کشتار حیوانات و خوردن گوشت پرهیز می‌کنند (و در تقویم رسمی با رنگ سرخ مشخص می‌شوند):
           </p>
-          <ul style={{ margin: '0 0 12px', paddingRight: 18, fontSize: '0.86rem', lineHeight: 1.85 }}>
+          <ul className="cal-explainer-list">
             <li><strong>روز ۲ — وَهمَن (بهمن):</strong> امشاسپندِ اندیشه‌ی نیک و نگهبان جانوران سودمند</li>
             <li><strong>روز ۱۲ — ماه:</strong> ماهِ «گاوچهر» که در بندهش پالاینده‌ی نطفه‌ی جانوران است</li>
             <li><strong>روز ۱۴ — گوش:</strong> «گوش‌اورون»، روانِ گاو یکتاآفریده و پاسدار چارپایان</li>
@@ -643,20 +366,20 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
           </button>
         </div>
 
-        <div className="compare-col" style={{ margin: 0 }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '1.02rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+        <div className="compare-col cal-card-plain">
+          <h3 className="cal-explainer-title">
             <Flame size={17} color="#4e7264" />
             شش «گَهنبار» (جشن‌های فصلی آفرینش)
           </h3>
-          <p style={{ margin: '0 0 10px', fontSize: '0.88rem', lineHeight: 1.85, color: 'var(--ink-muted)' }}>
+          <p className="cal-explainer-text">
             <strong>گهنبار</strong> (در پهلوی <em>Gāhānbār</em> = فصل بار دادن و همبستگی) شش جشنِ پنج‌روزه‌ی همگانی در طول سال است که هر یک
             به یاد یکی از شش مرحله‌ی آفرینش گیتی به دست اهورامزدا برگزار می‌شود؛ فلسفه‌ی اجتماعی آن نشستن همگان (دارا و ندار) بر سر یک سفره‌ی مشترک است:
           </p>
-          <ul style={{ margin: '0 0 12px', paddingRight: 18, fontSize: '0.84rem', lineHeight: 1.8 }}>
+          <ul className="cal-explainer-list">
             {GAHANBARS_LIST.map((g) => (
               <li key={g.name}>
                 <strong>{g.name}</strong> ({g.creation}): {g.solar}{' '}
-                <span style={{ color: 'var(--ink-muted)', fontSize: '0.78rem' }}>({g.zoro})</span>
+                <span className="cal-zoro-note">({g.zoro})</span>
               </li>
             ))}
           </ul>

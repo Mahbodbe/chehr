@@ -1992,3 +1992,458 @@ dialog::backdrop {
   color: var(--ink-muted);
   font-size: 0.85rem;
 }
+
+
+/* ==========================================================================
+   Shared Section Headers + CalendarView & QuizView Semantic Classes
+   ========================================================================== */
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.section-title-inline {
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.section-sub-muted {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* CalendarView */
+.cal-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cal-picker-label {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.cal-select-day {
+  width: auto;
+  min-width: 64px;
+  padding: 6px 8px;
+}
+
+.cal-select-month {
+  width: auto;
+  min-width: 100px;
+  padding: 6px 8px;
+}
+
+.cal-year-input {
+  width: 78px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.cal-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.cal-card-accent {
+  margin: 0;
+  border-color: var(--accent-bronze);
+}
+
+.cal-card-plain {
+  margin: 0;
+}
+
+.cal-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cal-year-badge {
+  font-size: 0.78rem;
+  color: var(--accent-bronze);
+  font-weight: 700;
+}
+
+.cal-nabor-pill {
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-ochre-soft);
+  color: var(--accent-ochre);
+}
+
+.cal-day-headline {
+  font-size: 1.32rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.cal-day-sub {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.cal-event-highlight {
+  font-size: 0.84rem;
+  color: var(--accent-ochre);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.cal-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cal-equiv-label {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.cal-solar-headline {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.cal-greg-line {
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  font-family: ui-monospace, monospace;
+  direction: ltr;
+  text-align: right;
+  margin-bottom: 12px;
+}
+
+.cal-next-festival {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-next-festival-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
+}
+
+.cal-month-row {
+  margin-bottom: 10px;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-bottom: 14px;
+}
+
+.cal-legend-nabor { color: var(--accent-ochre); }
+.cal-legend-gahanbar { color: #4e7264; }
+.cal-legend-fest { color: var(--accent-bronze); }
+
+.cal-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.cal-day-cell {
+  text-align: right;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cal-day-cell:disabled {
+  cursor: default;
+}
+
+.cal-day-cell.is-festival {
+  border: 1.5px solid var(--accent-bronze);
+}
+
+.cal-day-cell.is-gahanbar {
+  border: 1.5px solid #4e7264;
+  background: rgba(78, 114, 100, 0.1);
+}
+
+.cal-day-cell.is-selected {
+  border: 2px solid var(--accent-bronze);
+  background: var(--accent-bronze-soft);
+}
+
+.cal-cell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.cal-cell-greg {
+  font-family: ui-monospace, monospace;
+  direction: ltr;
+}
+
+.cal-cell-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-cell-name {
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+}
+
+.cal-cell-name.is-nabor {
+  color: var(--accent-ochre);
+}
+
+.cal-cell-nabor-tag {
+  font-size: 0.68rem;
+  color: var(--accent-ochre);
+  font-weight: 700;
+}
+
+.cal-cell-solar {
+  font-size: 0.77rem;
+  color: var(--accent-bronze);
+}
+
+.cal-cell-meaning {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.cal-cell-ev {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.cal-cell-ev.is-gahanbar { color: #4e7264; }
+.cal-cell-ev.is-festival { color: var(--accent-bronze); }
+
+.cal-explainers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.cal-explainer-title {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cal-explainer-text {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: var(--ink-muted);
+}
+
+.cal-explainer-list {
+  margin: 0 0 12px;
+  padding-inline-start: 18px;
+  font-size: 0.85rem;
+  line-height: 1.85;
+}
+
+.cal-zoro-note {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+/* QuizView */
+.quiz-finish-box {
+  text-align: center;
+  padding: 28px 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.quiz-award-icon {
+  margin-bottom: 10px;
+}
+
+.quiz-score-heading {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.quiz-rank-label {
+  margin: 0 0 18px;
+  font-size: 1.1rem;
+  color: var(--accent-bronze);
+  font-weight: 700;
+}
+
+.quiz-finish-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quiz-stage {
+  max-width: 740px;
+  margin: 12px auto 0;
+}
+
+.quiz-progress-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.quiz-prompt {
+  margin: 0 0 16px;
+  font-size: 1.12rem;
+  line-height: 1.75;
+}
+
+.quiz-options-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.quiz-option-btn {
+  text-align: right;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quiz-option-btn:disabled {
+  cursor: default;
+}
+
+.quiz-option-btn.is-correct {
+  border-color: #4e7264;
+  background: rgba(78, 114, 100, 0.14);
+}
+
+.quiz-option-btn.is-wrong {
+  border-color: var(--accent-ochre);
+  background: rgba(158, 59, 46, 0.14);
+}
+
+.quiz-feedback-box {
+  margin-top: 16px;
+  border-color: var(--accent-bronze);
+}
+
+.quiz-feedback-text {
+  margin: 0 0 12px;
+  line-height: 1.85;
+}
+
+.quiz-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+
+/* MythMapView Dossier Classes */
+.map-dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.map-dossier-title {
+  margin: 0;
+  font-size: 1.16rem;
+}
+
+.map-dossier-sub {
+  font-size: 0.84rem;
+  color: var(--accent-bronze);
+  margin-bottom: 10px;
+}
+
+.map-dossier-desc {
+  margin: 0 0 12px;
+  font-size: 0.91rem;
+  line-height: 1.85;
+}
+
+.map-dossier-landmarks,
+.map-dossier-chips {
+  margin-bottom: 14px;
+}
+
+.map-dossier-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+.map-dossier-stories-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}

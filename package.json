@@ -8,7 +8,7 @@
     "dev": "vite",
     "validate": "node scripts/validate-data.mjs",
     "test": "node --experimental-strip-types --test scripts/run-tests.mjs",
-    "build": "npm run validate && tsc -b && vite build",
+    "build": "npm run validate && tsc -b && vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

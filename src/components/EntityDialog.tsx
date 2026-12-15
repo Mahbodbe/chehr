@@ -184,7 +184,8 @@ export function EntityDialog({
 
   const handleCopyLink = async () => {
     if (!entity) return;
-    const shareUrl = `${window.location.origin}${window.location.pathname}#entity/${entity.id}`;
+    const base = window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`;
+    const shareUrl = `${window.location.origin}${base}entity/${entity.id}/`;
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
