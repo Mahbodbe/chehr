@@ -679,10 +679,9 @@ export function App() {
                           style={{ ['--card-accent' as string]: primaryTrad.hex }}
                           aria-hidden="true"
                         >
-                          <div className="entity-emblem">
-                            <Emblem kind={entity.emblem} size={28} />
+                          <div className="card-typo-emblem">
+                            <Emblem kind={entity.emblem} size={38} />
                           </div>
-                          <span className="card-typo-script">{entity.nativeScript}</span>
                           <span className="card-media-badge">
                             {ENTITY_KINDS[entity.kind].label}
                           </span>

@@ -1807,25 +1807,23 @@ dialog::backdrop {
   margin-bottom: 12px;
   padding: 14px;
   background:
-    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--card-accent, #c89b54) 24%, transparent), transparent 65%),
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--card-accent, #c89b54) 22%, transparent), transparent 68%),
     var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-top: 3px solid var(--card-accent, var(--accent-bronze));
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  place-items: center;
   overflow: hidden;
 }
 
-.card-typo-script {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  letter-spacing: 0.02em;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.card-typo-emblem {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--card-accent, #c89b54) 45%, transparent);
+  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  display: grid;
+  place-items: center;
 }
 
 /* ==========================================================================
