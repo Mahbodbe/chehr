@@ -259,19 +259,37 @@ export function App() {
     [activeEntityId]
   );
 
-  // Dynamic document.title & meta description for active view / entity
+  const didMountTrackRef = useRef(false);
+
+  // Dynamic document.title, meta description & GoatCounter SPA virtual pageviews
   useEffect(() => {
     const metaDesc = document.querySelector('meta[name="description"]');
+    let trackPath = `/#${viewMode}`;
+    let trackTitle = document.title;
+
     if (activeEntity) {
-      document.title = `${activeEntity.title} | چِهر`;
+      trackTitle = `${activeEntity.title} | چِهر`;
+      trackPath = `/entity/${activeEntity.id}`;
+      document.title = trackTitle;
       if (metaDesc) metaDesc.setAttribute('content', `${activeEntity.title} — ${activeEntity.summary}`);
+    } else {
+      const tabMeta = VIEW_TABS.find((t) => t.id === viewMode);
+      if (tabMeta) {
+        trackTitle = tabMeta.pageTitle;
+        document.title = trackTitle;
+      }
+      if (viewMode === 'stories' && activeStoryId) {
+        trackPath = `/story/${activeStoryId}`;
+      }
+    }
+
+    if (!didMountTrackRef.current) {
+      didMountTrackRef.current = true;
       return;
     }
-    const tabMeta = VIEW_TABS.find((t) => t.id === viewMode);
-    if (tabMeta) {
-      document.title = tabMeta.pageTitle;
-    }
-  }, [activeEntity, viewMode]);
+    const gc = (window as unknown as { goatcounter?: { count?: (opts: { path: string; title?: string }) => void } }).goatcounter;
+    gc?.count?.({ path: trackPath, title: trackTitle });
+  }, [activeEntity, viewMode, activeStoryId]);
 
   const switchView = (next: ViewMode) => {
     setNotFoundHash(null);
