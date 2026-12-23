@@ -212,6 +212,25 @@ export function App() {
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
   const mainRef = useRef<HTMLElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showMoreMenu) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setShowMoreMenu(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowMoreMenu(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showMoreMenu]);
 
   // Reset pagination whenever filters change
   useEffect(() => {
@@ -441,7 +460,7 @@ export function App() {
             })}
           </nav>
 
-          <div className="more-tabs-wrap">
+          <div className="more-tabs-wrap" ref={moreMenuRef}>
             <button
               type="button"
               className="btn"
