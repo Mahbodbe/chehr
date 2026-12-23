@@ -21,7 +21,7 @@ function TreeBranch({
   onSelectEntity: (id: string) => void;
   depth?: number;
 }) {
-  const [expanded, setExpanded] = useState(depth < 2);
+  const [expanded, setExpanded] = useState(false);
   const hasChildren = Boolean(node.children && node.children.length > 0);
   const entity = node.entityId ? entityMap.get(node.entityId) : undefined;
   const dotColor = entity ? TRADITIONS[entity.traditions[0]].colorVar : 'var(--accent-bronze)';
