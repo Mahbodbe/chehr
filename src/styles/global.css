@@ -968,13 +968,6 @@ dialog::backdrop {
   border-color: var(--accent-bronze);
   transform: translateY(-1px);
 }
-  background: var(--bg-subtle);
-  color: var(--ink-secondary);
-  font-size: 0.84rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
 
 .lens-tab-btn[aria-selected='true'] {
   background: var(--accent-ochre);
