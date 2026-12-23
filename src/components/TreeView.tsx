@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronLeft, GitFork } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { TRADITIONS } from '../data/taxonomy';
+import { toFaDigits } from '../utils/formatText';
 
 import { MYTH_TREE, type TreeNodeData } from '../data/tree';
 
@@ -61,6 +62,11 @@ function TreeBranch({
           >
             <GitFork size={14} color="var(--accent-bronze)" />
             <strong>{node.label}</strong>
+            {hasChildren && (
+              <span className="entity-kind-badge" style={{ fontSize: '0.72rem', padding: '1px 7px' }}>
+                {toFaDigits(node.children!.length)}
+              </span>
+            )}
             {node.note && <span className="tree-node-note">— {node.note}</span>}
           </button>
         )}
@@ -84,6 +90,7 @@ function TreeBranch({
 }
 
 export function TreeView({ entities, onSelectEntity }: TreeViewProps) {
+  const [collapseKey, setCollapseKey] = useState(0);
   const entityMap = new Map(entities.map((e) => [e.id, e]));
 
   return (
@@ -94,12 +101,20 @@ export function TreeView({ entities, onSelectEntity }: TreeViewProps) {
             نمودار درختی خاندان‌ها، ایزدان و اسطوره‌های ایران، نورس، یونان و مصر باستان
           </strong>
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            هر رسته به‌صورت عمودی و نسل‌به‌نسل مرتب شده؛ با کلیک روی هر گره، پرونده‌ی کامل جُستار باز می‌شود.
+            همه‌ی شاخه‌ها به‌صورت پیش‌فرض بسته‌اند؛ روی هر تمدن کلیک کنید تا زیرشاخه‌ها باز شوند.
           </div>
         </div>
+        <button
+          type="button"
+          className="btn"
+          style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+          onClick={() => setCollapseKey((k) => k + 1)}
+        >
+          بستن همه‌ی شاخه‌ها
+        </button>
       </div>
 
-      <ul className="tree-root">
+      <ul className="tree-root" key={collapseKey}>
         {MYTH_TREE.map((rootNode) => (
           <TreeBranch
             key={rootNode.id}

@@ -8,6 +8,53 @@ export interface TreeNodeData {
 
 export const MYTH_TREE: TreeNodeData[] = [
   {
+    id: 'branch-iran-root',
+    label: 'ایران باستان، عیلام و شاهنامه',
+    note: 'از تمدن عیلام و اوستا تا کیهان‌شناسی بندهش، تبارنامه‌ی شاهنامه و جشن‌های کهن',
+    children: [
+  {
+    id: 'branch-elam-pre',
+    label: 'ایرانِ پیشازرتشتی و تمدن عیلام',
+    note: 'کهن‌ترین لایه‌های دینی فلات ایران (۲۷۰۰ پ.م تا هندوایرانی باستان)',
+    children: [
+      {
+        id: 'el-pantheon',
+        label: 'ایزدان بزرگ شوش و انشان (تمدن عیلام)',
+        children: [
+          { id: 'el-inshu', label: 'اینشوشیناک (سرور شوش و داور مردگان)', entityId: 'inshushinak' },
+          { id: 'el-humban', label: 'هومبان (خدای آسمان و تخت‌جمشید)', entityId: 'humban' },
+          { id: 'el-napi', label: 'ناپیرشا و کیریریشا (چغازنبیل)', entityId: 'napirisha' },
+          { id: 'el-kiri', label: 'کیریریشا و پینیکیر (ایزدبانوان مادر)', entityId: 'kiririsha-pinikir' },
+          { id: 'el-manzat', label: 'مَنزَت (رنگین‌کمان) و خوت‌ران', entityId: 'manzat-hutran' },
+          { id: 'el-nahhunte', label: 'ناهونته (خورشید و دادگری)', entityId: 'nahhunte' },
+          { id: 'el-narundi', label: 'ناروندی (ایزدبانوی پیروزی شوش)', entityId: 'narundi' },
+          { id: 'el-simut', label: 'سیموت (پیک خدایان و بهرام)', entityId: 'simut' },
+          { id: 'el-judges', label: 'ایشمه-کَرَب و لَگَمال (داوران جهان زیرین)', entityId: 'ishmekarab-lagamal' },
+        ],
+      },
+      {
+        id: 'el-sacred',
+        label: 'مفاهیم، خط و جغرافیای مقدس عیلام',
+        children: [
+          { id: 'el-kiten', label: 'کی‌تِن (فرّ و حمایت الهی)', entityId: 'kiten-elam' },
+          { id: 'el-chogha', label: 'چغازنبیل و کورانگون', entityId: 'chogha-zanbil-kurangun' },
+          { id: 'el-kulfarah', label: 'کول‌فرح و شکفت سلمان (ایذه)', entityId: 'kul-e-farah-shekaft-salman' },
+          { id: 'el-linear', label: 'خط عیلامی خطی (رمزگشایی ۲۰۲۲)', entityId: 'linear-elamite' },
+        ],
+      },
+      {
+        id: 'n-indo-iranian',
+        label: 'ایزدان مشترکِ هندوایرانیِ پیشازرتشتی',
+        children: [
+          { id: 'n-vayu', label: 'وای / وایه (باد و فضا)', entityId: 'vayu' },
+          { id: 'n-apam', label: 'اپام‌نپات (فرزند آب‌ها)', entityId: 'apam-napat' },
+          { id: 'n-airyaman', label: 'آرْیَمَن و اَشی', entityId: 'airyaman-ashi' },
+          { id: 'n-hvar', label: 'خورشید، ماه و دْرواسپ', entityId: 'hvar-mah-drvaspa' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'branch-cosmology',
     label: 'کیهان‌شناسی و آفرینش ایران باستان (اوستا و بندهش)',
     note: 'ساختار هستی، امشاسپندان، ایزدان و نبرد ۱۲هزارساله',
@@ -87,33 +134,6 @@ export const MYTH_TREE: TreeNodeData[] = [
           { id: 'n-akomana', label: 'اکومنه (بداندیشی)', entityId: 'akomana' },
           { id: 'n-jahi', label: 'جَهی', entityId: 'jahi' },
           { id: 'n-pairika', label: 'پری / پیریکه و فولکلور آل', entityId: 'pairika' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'branch-elam-pre',
-    label: 'ایرانِ پیشازرتشتی و تمدن عیلام',
-    note: 'کهن‌ترین لایه‌های دینی فلات ایران (۲۷۰۰ پ.م تا هندوایرانی باستان)',
-    children: [
-      {
-        id: 'n-elam-pantheon',
-        label: 'پانتئون تمدن عیلام (شوش، انشان و چغازنبیل)',
-        children: [
-          { id: 'n-inshushinak', label: 'اینشوشیناک (سرور شوش و چغازنبیل)', entityId: 'inshushinak' },
-          { id: 'n-humban', label: 'هومبان (خدای آسمان تا تخت‌جمشید)', entityId: 'humban' },
-          { id: 'n-napirisha', label: 'ناپیرشا (خدای انشان)', entityId: 'napirisha' },
-          { id: 'n-kiririsha', label: 'کیریریشا و پینیکیر (ایزدبانوان مادر)', entityId: 'kiririsha-pinikir' },
-        ],
-      },
-      {
-        id: 'n-indo-iranian',
-        label: 'ایزدان مشترکِ هندوایرانیِ پیشازرتشتی',
-        children: [
-          { id: 'n-vayu', label: 'وای / وایه (باد و فضا)', entityId: 'vayu' },
-          { id: 'n-apam', label: 'اپام‌نپات (فرزند آب‌ها)', entityId: 'apam-napat' },
-          { id: 'n-airyaman', label: 'آرْیَمَن و اَشی', entityId: 'airyaman-ashi' },
-          { id: 'n-hvar', label: 'خورشید، ماه و دْرواسپ', entityId: 'hvar-mah-drvaspa' },
         ],
       },
     ],
@@ -337,6 +357,8 @@ export const MYTH_TREE: TreeNodeData[] = [
       { id: 'ev-chess', label: 'شطرنج و نرد (بزرگمهر)', entityId: 'event-chess-india' },
       { id: 'ev-cypress', label: 'سرو کاشمر', entityId: 'event-cypress-kashmar' },
       { id: 'ev-sog', label: 'سووشون (سوگ سیاوش)', entityId: 'event-sog-siyavash' },
+    ],
+  },
     ],
   },
   {
@@ -604,38 +626,6 @@ export const MYTH_TREE: TreeNodeData[] = [
           { id: 'eg-sons', label: 'چهار پسر حوروس و آنخ/اودجات', entityId: 'four-sons-of-horus' },
           { id: 'eg-ogdoad', label: 'اگدواد هرموپولیس و حعپی (نیل)', entityId: 'ogdoad-hermopolis' },
           { id: 'eg-bes', label: 'بِس و تاورت و ملوان کشتی‌شکسته', entityId: 'bes-taweret' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'branch-elam',
-    label: 'تمدن و اساطیر عیلام باستان (ایرانِ پیشازرتشتی)',
-    note: 'پانتئون شوش، انشان، چغازنبیل و پیوند با تخت‌جمشید',
-    children: [
-      {
-        id: 'el-pantheon',
-        label: 'ایزدان بزرگ شوش و انشان',
-        children: [
-          { id: 'el-inshu', label: 'اینشوشیناک (سرور شوش و داور مردگان)', entityId: 'inshushinak' },
-          { id: 'el-humban', label: 'هومبان (خدای آسمان و تخت‌جمشید)', entityId: 'humban' },
-          { id: 'el-napi', label: 'ناپیرشا و کیریریشا (چغازنبیل)', entityId: 'napirisha' },
-          { id: 'el-kiri', label: 'کیریریشا و پینیکیر', entityId: 'kiririsha-pinikir' },
-          { id: 'el-manzat', label: 'مَنزَت (رنگین‌کمان) و خوت‌ران', entityId: 'manzat-hutran' },
-          { id: 'el-nahhunte', label: 'ناهونته (خورشید و دادگری)', entityId: 'nahhunte' },
-          { id: 'el-narundi', label: 'ناروندی (ایزدبانوی پیروزی شوش)', entityId: 'narundi' },
-          { id: 'el-simut', label: 'سیموت (پیک خدایان و بهرام)', entityId: 'simut' },
-          { id: 'el-judges', label: 'ایشمه-کَرَب و لَگَمال (داوران جهان زیرین)', entityId: 'ishmekarab-lagamal' },
-        ],
-      },
-      {
-        id: 'el-sacred',
-        label: 'مفاهیم، خط و جغرافیای مقدس عیلام',
-        children: [
-          { id: 'el-kiten', label: 'کی‌تِن (فرّ و حمایت الهی)', entityId: 'kiten-elam' },
-          { id: 'el-chogha', label: 'چغازنبیل و کورانگون', entityId: 'chogha-zanbil-kurangun' },
-          { id: 'el-kulfarah', label: 'کول‌فرح و شکفت سلمان (ایذه)', entityId: 'kul-e-farah-shekaft-salman' },
-          { id: 'el-linear', label: 'خط عیلامی خطی (رمزگشایی ۲۰۲۲)', entityId: 'linear-elamite' },
         ],
       },
     ],
