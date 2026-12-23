@@ -790,6 +790,8 @@ export function App() {
                             src={entity.image.url}
                             alt=""
                             aria-hidden="true"
+                            width={400}
+                            height={240}
                             loading="lazy"
                             decoding="async"
                           />
