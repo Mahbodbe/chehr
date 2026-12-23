@@ -12,6 +12,7 @@ import {
   getPersianParts,
   jalaliToDate,
 } from '../src/utils/calendar.ts';
+import { parseHashString, safeDecode } from '../src/utils/hashRouter.ts';
 
 test('search: normalizes Arabic/Persian Yeh, Kaf, Alef, diacritics, and ZWNJ', () => {
   assert.equal(normalizeSearch('آناهيتا'), normalizeSearch('اناهیتا'));
@@ -56,4 +57,15 @@ test('calendar: jalaliToDate round-trips back to identical Persian parts', () =>
   const d = jalaliToDate(1405, 1, 1);
   const p = getPersianParts(d);
   assert.deepEqual(p, { jy: 1405, jm: 1, jd: 1 });
+});
+
+test('hashRouter: parses views, entities, stories, compare pairs, guides, and notFound', () => {
+  const valid = new Set(['ahura-mazda', 'maat', 'asha']);
+  assert.equal(safeDecode('%E2%80%8C%'), '');
+  assert.deepEqual(parseHashString('', valid), { view: 'atlas', entityId: null, storyId: null, notFound: null });
+  assert.deepEqual(parseHashString('#entity/ahura-mazda', valid), { entityId: 'ahura-mazda', notFound: null });
+  assert.deepEqual(parseHashString('#entity/unknown', valid), { view: 'atlas', entityId: null, notFound: 'entity/unknown' });
+  assert.deepEqual(parseHashString('#story/rostam-sohrab', valid), { view: 'stories', storyId: 'rostam-sohrab', entityId: null, notFound: null });
+  assert.deepEqual(parseHashString('#compare/maat/asha', valid), { view: 'compare', comparePair: ['maat', 'asha'], entityId: null, storyId: null, notFound: null });
+  assert.deepEqual(parseHashString('#guides/timeline-iran', valid), { view: 'guides', guidesSubTab: 'timeline-iran', entityId: null, storyId: null, notFound: null });
 });

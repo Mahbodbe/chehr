@@ -26,6 +26,8 @@ import { Emblem } from './components/Emblem';
 import { ThemeToggle } from './components/ThemeToggle';
 import { matchesSearchEntry, toSearchEntry, type SearchEntry } from './utils/search';
 import { renderRichText, toFaDigits } from './utils/formatText';
+import { parseHashString, type ViewMode } from './utils/hashRouter';
+import { useBookmarks } from './hooks/useBookmarks';
 
 const EntityDialog = lazy(() =>
   import('./components/EntityDialog').then((m) => ({ default: m.EntityDialog }))
@@ -60,18 +62,6 @@ const CalendarView = lazy(() =>
   import('./components/CalendarView').then((m) => ({ default: m.CalendarView }))
 );
 
-type ViewMode =
-  | 'atlas'
-  | 'tree'
-  | 'stories'
-  | 'guides'
-  | 'compare'
-  | 'graph'
-  | 'map'
-  | 'quiz'
-  | 'calendar'
-  | 'questions';
-
 const VIEW_TABS: {
   id: ViewMode;
   label: string;
@@ -91,98 +81,11 @@ const VIEW_TABS: {
   { id: 'questions', label: 'پرسش‌ها', pageTitle: 'پرسش‌های خوانندگان | چِهر', icon: MessagesSquare, prefetch: () => void import('./components/QuestionsView') },
 ];
 
-const GUIDES_SUBTABS: GuidesSubTab[] = [
-  'paths',
-  'guides',
-  'timeline-iran',
-  'timeline-norse',
-  'timeline-greece',
-  'timeline-egypt',
-];
-
 const STORY_COUNT = 44;
 const PAGE_SIZE = 12;
-const BOOKMARKS_KEY = 'chehr-bookmarks';
 const VALID_ENTITY_IDS = new Set(ATLAS_ENTITIES.map((e) => e.id));
 
-function safeDecode(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return '';
-  }
-}
-
-function loadBookmarks(): string[] {
-  try {
-    const raw = localStorage.getItem(BOOKMARKS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is string => typeof item === 'string' && VALID_ENTITY_IDS.has(item));
-  } catch {
-    return [];
-  }
-}
-
-interface ParsedHash {
-  view?: ViewMode;
-  entityId?: string | null;
-  storyId?: string | null;
-  comparePair?: [string, string];
-  guidesSubTab?: GuidesSubTab;
-  notFound?: string | null;
-}
-
-function parseHash(): ParsedHash {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!raw) return { view: 'atlas', entityId: null, storyId: null, notFound: null };
-
-  if (raw.startsWith('entity/')) {
-    const id = safeDecode(raw.slice('entity/'.length));
-    if (id && VALID_ENTITY_IDS.has(id)) return { entityId: id, notFound: null };
-    return { view: 'atlas', entityId: null, notFound: raw };
-  }
-
-  if (raw.startsWith('story/')) {
-    const id = safeDecode(raw.slice('story/'.length));
-    if (id) return { view: 'stories', storyId: id, entityId: null, notFound: null };
-    return { view: 'atlas', entityId: null, notFound: raw };
-  }
-
-  if (raw.startsWith('compare/')) {
-    const parts = raw.slice('compare/'.length).split('/').map(safeDecode);
-    if (parts.length === 2 && VALID_ENTITY_IDS.has(parts[0]) && VALID_ENTITY_IDS.has(parts[1])) {
-      return {
-        view: 'compare',
-        comparePair: [parts[0], parts[1]],
-        entityId: null,
-        storyId: null,
-        notFound: null,
-      };
-    }
-    return { view: 'compare', entityId: null, storyId: null, notFound: null };
-  }
-
-  if (raw.startsWith('guides/')) {
-    const sub = safeDecode(raw.slice('guides/'.length)) as GuidesSubTab;
-    if (GUIDES_SUBTABS.includes(sub)) {
-      return { view: 'guides', guidesSubTab: sub, entityId: null, storyId: null, notFound: null };
-    }
-    return { view: 'guides', entityId: null, storyId: null, notFound: null };
-  }
-
-  const tabs = VIEW_TABS.map((t) => t.id);
-  if (tabs.includes(raw as ViewMode)) {
-    return { view: raw as ViewMode, storyId: null, entityId: null, notFound: null };
-  }
-
-  const decodedRaw = safeDecode(raw);
-  if (decodedRaw && VALID_ENTITY_IDS.has(decodedRaw)) {
-    return { entityId: decodedRaw, notFound: null };
-  }
-
-  return { view: 'atlas', entityId: null, storyId: null, notFound: raw };
-}
+const parseHash = () => parseHashString(window.location.hash, VALID_ENTITY_IDS);
 
 interface EntitySearchDoc {
   title: SearchEntry;
@@ -209,7 +112,7 @@ export function App() {
   const [showAboutChehr, setShowAboutChehr] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
+  const { bookmarks, toggleBookmark } = useBookmarks(VALID_ENTITY_IDS);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
   const mainRef = useRef<HTMLElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -271,14 +174,6 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
-    } catch {
-      // ignore storage errors
-    }
-  }, [bookmarks]);
-
   const activeEntity = useMemo(
     () => ATLAS_ENTITIES.find((e) => e.id === activeEntityId) ?? null,
     [activeEntityId]
@@ -321,12 +216,6 @@ export function App() {
     setViewMode(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
-  };
-
-  const toggleBookmark = (id: string) => {
-    setBookmarks((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
   };
 
   const searchIndex = useMemo(() => {

@@ -24,8 +24,24 @@ await esbuild({
 const { ATLAS_ENTITIES, ATLAS_STORIES } = await import(pathToFileURL(tmpFile).href);
 fs.rmSync(tmpFile, { force: true });
 const SITE_ORIGIN = 'https://mahbodbe.github.io/chehr';
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
 const TODAY = new Date().toISOString().slice(0, 10);
+
+// Inject live counts into dist/index.html so meta/noscript never drift from data
+const faNum = (n) => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+const imgCount = fs.existsSync(path.join(ROOT, 'public', 'images'))
+  ? fs.readdirSync(path.join(ROOT, 'public', 'images')).filter((f) => f.endsWith('.webp')).length
+  : 98;
+const distIndex = path.join(DIST, 'index.html');
+if (fs.existsSync(distIndex)) {
+  let html = fs.readFileSync(distIndex, 'utf8');
+  html = html
+    .replace(/۲۸۸ جُستار/g, `${faNum(ATLAS_ENTITIES.length)} جُستار`)
+    .replace(/۴۴ داستان/g, `${faNum(ATLAS_STORIES.length)} داستان`)
+    .replace(/۹۸ نگاره‌ی/g, `${faNum(imgCount)} نگاره‌ی`)
+    .replace(/og-image\.png/g, 'og-image.jpg');
+  fs.writeFileSync(distIndex, html, 'utf8');
+}
 
 function escHtml(str) {
   return String(str)
