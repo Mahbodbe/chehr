@@ -726,6 +726,16 @@ dialog::backdrop {
   color: var(--accent-bronze);
 }
 
+.guides-intro-note {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border-inline-start: 3px solid var(--accent-bronze);
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
 .guides-subnav-bar {
   display: flex;
   flex-wrap: wrap;

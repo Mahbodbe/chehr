@@ -52,6 +52,10 @@ export function TimelineAndGuidesView({
 
   return (
     <section aria-label="مسیرهای مطالعه، خط زمان و راهنمای مفاهیم کلیدی">
+      <div className="guides-intro-note">
+        <strong>شروع و آموزش</strong> برای یادگیریِ قدم‌به‌قدم و شناختِ مفاهیم پایه است؛{' '}
+        <strong>خطوط زمان</strong> سیرِ تاریخیِ دوره‌ها و لایه‌های هر تمدن را به ترتیب نشان می‌دهد.
+      </div>
       <div className="guides-subnav-bar" role="group" aria-label="انتخاب زیربخش">
         <div className="guides-subnav-group">
           <span className="guides-subnav-label">شروع و آموزش:</span>

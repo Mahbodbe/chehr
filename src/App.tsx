@@ -439,50 +439,50 @@ export function App() {
                 </button>
               );
             })}
-
-            <div className="more-tabs-wrap">
-              <button
-                type="button"
-                className="view-tab"
-                aria-expanded={showMoreMenu}
-                aria-pressed={
-                  showMoreMenu ||
-                  ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(viewMode)
-                }
-                onClick={() => setShowMoreMenu((v) => !v)}
-              >
-                بیشتر
-                <ChevronDown size={14} />
-              </button>
-              {showMoreMenu && (
-                <div className="more-tabs-menu" role="menu">
-                  {VIEW_TABS.filter((t) =>
-                    ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(t.id)
-                  ).map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="menuitem"
-                        className="more-tab-item"
-                        aria-pressed={viewMode === tab.id}
-                        onClick={() => {
-                          setShowMoreMenu(false);
-                          switchView(tab.id);
-                        }}
-                        onMouseEnter={tab.prefetch}
-                        onFocus={tab.prefetch}
-                      >
-                        <Icon size={15} />
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
           </nav>
+
+          <div className="more-tabs-wrap">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={showMoreMenu}
+              aria-pressed={
+                showMoreMenu ||
+                ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(viewMode)
+              }
+              onClick={() => setShowMoreMenu((v) => !v)}
+            >
+              بیشتر
+              <ChevronDown size={14} />
+            </button>
+            {showMoreMenu && (
+              <div className="more-tabs-menu" role="menu">
+                {VIEW_TABS.filter((t) =>
+                  ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(t.id)
+                ).map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="menuitem"
+                      className="more-tab-item"
+                      aria-pressed={viewMode === tab.id}
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        switchView(tab.id);
+                      }}
+                      onMouseEnter={tab.prefetch}
+                      onFocus={tab.prefetch}
+                    >
+                      <Icon size={15} />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
