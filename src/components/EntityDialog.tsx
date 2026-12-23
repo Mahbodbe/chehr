@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, BookOpen, Check, Download, ExternalLink, GitBranch, Layers, Link2, ScrollText, Sparkles, X } from 'lucide-react';
+import { Bookmark, BookOpen, Check, Download, ExternalLink, GitBranch, Languages, Layers, Link2, ScrollText, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -330,6 +330,15 @@ export function EntityDialog({
           </header>
 
           <div className="dialog-body">
+            <div className="dialog-summary-box">
+              <div className="dialog-summary-label">
+                <Sparkles size={15} />
+                <span>در یک نگاه</span>
+              </div>
+              <p className="dialog-summary-subtitle">{entity.subtitle}</p>
+              <p className="dialog-summary-text">{entity.summary}</p>
+            </div>
+
             {entity.image && (
               <figure className="dialog-figure">
                 <a
@@ -371,8 +380,14 @@ export function EntityDialog({
             )}
 
             <div className="etymology-box">
-              <strong>ریشه‌شناسی: </strong>
-              {entity.etymology}
+              <div className="etymology-header">
+                <Languages size={16} />
+                <strong>ساختار زبان‌شناسی و ریشه‌شناسی</strong>
+                {entity.nativeScript && (
+                  <span className="etymology-script" dir="ltr">{entity.nativeScript}</span>
+                )}
+              </div>
+              <p className="etymology-text">{entity.etymology}</p>
             </div>
 
             {/* Tradition Lens Tabs — ONE entity, multiple cultural lenses */}

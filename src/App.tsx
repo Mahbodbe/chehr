@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowLeftRight,
   Bookmark,
   BookOpenText,
@@ -13,6 +14,7 @@ import {
   MessagesSquare,
   Network,
   Search,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { ATLAS_ENTITIES } from './data/entities';
@@ -202,6 +204,7 @@ export function App() {
   const [selectedKind, setSelectedKind] = useState<EntityKind | 'all'>('all');
   const [onlyMultiTradition, setOnlyMultiTradition] = useState(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
@@ -459,11 +462,10 @@ export function App() {
       {viewMode === 'atlas' && (
         <section className="hero-intro">
           <div className="hero-copy">
-            <h2>یک جُستار، چندین لنزِ فرهنگی و تاریخی</h2>
+            <h2>اطلس تعاملی اساطیر ایران، مصر، یونان و نورس</h2>
             <p>
-              در <strong>چِهر</strong>، اسطوره‌ها و مفاهیم مشترک میان ایران باستان، شاهنامه، مصر باستان، نورس،
-              هندِ ودایی، یونان و فلسفه در رکوردهای تکراری گم نمی‌شوند؛ هر جُستار با تب‌های روایتیِ مستقل، نگاره‌های
-              موزه‌ای و منابع قابلِ صحت‌سنجی در کنار هم قرار می‌گیرد.
+              روی هر کارت کلیک کنید تا <strong>خلاصه‌ی ساده</strong>، <strong>ریشه‌شناسی</strong>، روایت‌های
+              متفاوت در سنت‌های تاریخی و <strong>پیوندهای مفهومی</strong> آن را ببینید.
             </p>
             <div className="quick-paths-bar">
               <span>تازه‌واردید؟</span>
@@ -516,20 +518,13 @@ export function App() {
             <button
               type="button"
               className="chip"
-              aria-pressed={onlyMultiTradition}
-              onClick={() => setOnlyMultiTradition((v) => !v)}
+              aria-expanded={showAdvancedFilters}
+              aria-pressed={showAdvancedFilters || selectedKind !== 'all' || onlyMultiTradition || onlyBookmarked}
+              onClick={() => setShowAdvancedFilters((v) => !v)}
             >
-              فقط جُستارهای چندسنتی
-            </button>
-
-            <button
-              type="button"
-              className="chip"
-              aria-pressed={onlyBookmarked}
-              onClick={() => setOnlyBookmarked((v) => !v)}
-            >
-              <Bookmark size={14} fill={onlyBookmarked ? 'currentColor' : 'none'} />
-              نشانه‌گذاری‌شده‌ها ({toFaDigits(bookmarks.length)})
+              <SlidersHorizontal size={14} />
+              فیلترهای بیشتر
+              {(selectedKind !== 'all' || onlyMultiTradition || onlyBookmarked) && ' •'}
             </button>
           </div>
 
@@ -557,28 +552,51 @@ export function App() {
             ))}
           </div>
 
-          <div className="chip-row">
-            <span className="chip-group-label">گونه:</span>
-            <button
-              type="button"
-              className="chip"
-              aria-pressed={selectedKind === 'all'}
-              onClick={() => setSelectedKind('all')}
-            >
-              همه
-            </button>
-            {(Object.keys(ENTITY_KINDS) as EntityKind[]).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                className="chip"
-                aria-pressed={selectedKind === kind}
-                onClick={() => setSelectedKind(kind)}
-              >
-                {ENTITY_KINDS[kind].label}
-              </button>
-            ))}
-          </div>
+          {showAdvancedFilters && (
+            <div className="advanced-filters-panel">
+              <div className="chip-row">
+                <span className="chip-group-label">گونه:</span>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={selectedKind === 'all'}
+                  onClick={() => setSelectedKind('all')}
+                >
+                  همه
+                </button>
+                {(Object.keys(ENTITY_KINDS) as EntityKind[]).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="chip"
+                    aria-pressed={selectedKind === kind}
+                    onClick={() => setSelectedKind(kind)}
+                  >
+                    {ENTITY_KINDS[kind].label}
+                  </button>
+                ))}
+              </div>
+              <div className="chip-row">
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={onlyMultiTradition}
+                  onClick={() => setOnlyMultiTradition((v) => !v)}
+                >
+                  فقط جُستارهای چندسنتی
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={onlyBookmarked}
+                  onClick={() => setOnlyBookmarked((v) => !v)}
+                >
+                  <Bookmark size={14} fill={onlyBookmarked ? 'currentColor' : 'none'} />
+                  نشانه‌گذاری‌شده‌ها ({toFaDigits(bookmarks.length)})
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="results-status" aria-live="polite">
             نمایش {toFaDigits(Math.min(visibleCount, filteredEntities.length))} از{' '}
@@ -752,6 +770,10 @@ export function App() {
                             aria-label="نشانه‌گذاری‌شده"
                           />
                         )}
+                        <span className="card-read-more" aria-hidden="true">
+                          ادامه مطلب
+                          <ArrowLeft size={13} />
+                        </span>
                       </div>
                     </article>
                   );

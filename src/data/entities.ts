@@ -111,6 +111,8 @@ const CORE_ENTITIES: AtlasEntity[] = [
       },
     ],
     relations: [
+      { targetId: 'zarathushtra', type: 'concept', note: 'پیامبر آیین زرتشتی و سراینده‌ی گاهان در ستایش اهورامزدا' },
+      { targetId: 'amesha-spentas', type: 'concept', note: 'شش جلوه‌ی جاودانه‌ی اهورامزدا و ستون‌های آیین زرتشتی' },
       { targetId: 'two-spirits', type: 'evolved', note: 'ادغام اهورامزدا و سپنتا مینو در مفهوم هرمزد' },
       { targetId: 'asha', type: 'concept', note: 'اهورامزدا در یسنای ۴۴ پدرِ نخستین اَشَه خوانده شده است' },
       { targetId: 'daeva-deva', type: 'cognate', note: 'وارونگی معنای اهورا/اسورا در برابر دیو/دوا بین ایران و هند' },
