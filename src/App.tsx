@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowLeftRight,
   Bookmark,
   BookOpenText,
   CalendarDays,
+  ChevronDown,
   Clock,
   Compass,
   Dices,
@@ -206,6 +207,7 @@ export function App() {
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showAboutChehr, setShowAboutChehr] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
@@ -337,15 +339,18 @@ export function App() {
     return map;
   }, []);
 
+  const deferredSearch = useDeferredValue(searchQuery);
+  const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
+
   const filteredEntities = useMemo(() => {
-    const q = toSearchEntry(searchQuery);
+    const q = toSearchEntry(deferredSearch);
     const matched: { entity: (typeof ATLAS_ENTITIES)[number]; score: number }[] = [];
 
     for (const entity of ATLAS_ENTITIES) {
       if (selectedTradition !== 'all' && !entity.traditions.includes(selectedTradition)) continue;
       if (selectedKind !== 'all' && entity.kind !== selectedKind) continue;
       if (onlyMultiTradition && entity.traditions.length < 2) continue;
-      if (onlyBookmarked && !bookmarks.includes(entity.id)) continue;
+      if (onlyBookmarked && !bookmarkSet.has(entity.id)) continue;
 
       if (!q.key) {
         matched.push({ entity, score: 0 });
@@ -369,7 +374,7 @@ export function App() {
       matched.sort((a, b) => b.score - a.score);
     }
     return matched.map((m) => m.entity);
-  }, [searchQuery, searchIndex, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked, bookmarks]);
+  }, [deferredSearch, searchIndex, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked, bookmarkSet]);
 
   const totalLenses = useMemo(
     () => ATLAS_ENTITIES.reduce((sum, e) => sum + e.lenses.length, 0),
@@ -393,10 +398,6 @@ export function App() {
   const pageStart = (safePage - 1) * PAGE_SIZE;
   const pagedEntities = filteredEntities.slice(pageStart, pageStart + PAGE_SIZE);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked]);
-
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
@@ -416,7 +417,9 @@ export function App() {
 
         <div className="header-actions">
           <nav className="view-tabs" aria-label="بخش‌های اطلس">
-            {VIEW_TABS.map((tab) => {
+            {VIEW_TABS.filter((t) =>
+              ['atlas', 'stories', 'guides', 'tree', 'map'].includes(t.id)
+            ).map((tab) => {
               const Icon = tab.icon;
               return (
                 <button
@@ -424,7 +427,10 @@ export function App() {
                   type="button"
                   className="view-tab"
                   aria-pressed={viewMode === tab.id}
-                  onClick={() => switchView(tab.id)}
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    switchView(tab.id);
+                  }}
                   onMouseEnter={tab.prefetch}
                   onFocus={tab.prefetch}
                 >
@@ -433,6 +439,49 @@ export function App() {
                 </button>
               );
             })}
+
+            <div className="more-tabs-wrap">
+              <button
+                type="button"
+                className="view-tab"
+                aria-expanded={showMoreMenu}
+                aria-pressed={
+                  showMoreMenu ||
+                  ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(viewMode)
+                }
+                onClick={() => setShowMoreMenu((v) => !v)}
+              >
+                بیشتر
+                <ChevronDown size={14} />
+              </button>
+              {showMoreMenu && (
+                <div className="more-tabs-menu" role="menu">
+                  {VIEW_TABS.filter((t) =>
+                    ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(t.id)
+                  ).map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="menuitem"
+                        className="more-tab-item"
+                        aria-pressed={viewMode === tab.id}
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          switchView(tab.id);
+                        }}
+                        onMouseEnter={tab.prefetch}
+                        onFocus={tab.prefetch}
+                      >
+                        <Icon size={15} />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
 
           <button
@@ -801,7 +850,7 @@ export function App() {
                             {toFaDigits(entity.lenses.length)} روایت
                           </span>
                         )}
-                        {bookmarks.includes(entity.id) && (
+                        {bookmarkSet.has(entity.id) && (
                           <Bookmark
                             size={14}
                             color="var(--accent-bronze)"

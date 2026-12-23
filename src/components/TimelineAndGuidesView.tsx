@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Clock, Compass, ExternalLink, HelpCircle, Route } from 'lucide-react';
 import { CONCEPT_GUIDES, EGYPT_TIMELINE, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
+import { ENTITY_KINDS, TRADITIONS } from '../data/taxonomy';
 import type { AtlasEntity } from '../types/atlas';
 import { toFaDigits } from '../utils/formatText';
 
@@ -51,62 +52,71 @@ export function TimelineAndGuidesView({
 
   return (
     <section aria-label="مسیرهای مطالعه، خط زمان و راهنمای مفاهیم کلیدی">
-      <div className="chip-row" style={{ marginBottom: 20 }}>
-        <div className="view-tabs" role="group" aria-label="انتخاب زیربخش">
-          <button
-            type="button"
-            className="view-tab"
-            aria-pressed={subTab === 'paths'}
-            onClick={() => handleSelectSubTab('paths')}
-          >
-            <Route size={15} />
-            مسیرهای مطالعه ({toFaDigits(READING_PATHS.length)})
-          </button>
-          <button
-            type="button"
-            className="view-tab"
-            aria-pressed={subTab === 'guides'}
-            onClick={() => handleSelectSubTab('guides')}
-          >
-            <HelpCircle size={15} />
-            مفاهیم کلیدی ({toFaDigits(CONCEPT_GUIDES.length)})
-          </button>
-          <button
-            type="button"
-            className="view-tab"
-            aria-pressed={subTab === 'timeline-iran'}
-            onClick={() => handleSelectSubTab('timeline-iran')}
-          >
-            <Clock size={15} />
-            خط زمان ایران ({toFaDigits(IRAN_TIMELINE.length)})
-          </button>
-          <button
-            type="button"
-            className="view-tab"
-            aria-pressed={subTab === 'timeline-norse'}
-            onClick={() => handleSelectSubTab('timeline-norse')}
-          >
-            <Compass size={15} />
-            خط زمان نورس ({toFaDigits(NORSE_TIMELINE.length)})
-          </button>
-          <button
-            type="button"
-            className="view-tab"
-            aria-pressed={subTab === 'timeline-greece'}
-            onClick={() => handleSelectSubTab('timeline-greece')}
-          >
-            <Compass size={15} />
-            خط زمان یونان ({toFaDigits(GREECE_TIMELINE.length)})
-          </button>
-          <button
-            type="button"
-            className="view-tab"
-            aria-pressed={subTab === 'timeline-egypt'}
-            onClick={() => handleSelectSubTab('timeline-egypt')}
-          >
-            <Compass size={15} />
-            خط زمان مصر ({toFaDigits(EGYPT_TIMELINE.length)})
-          </button>
+      <div className="guides-subnav-bar" role="group" aria-label="انتخاب زیربخش">
+        <div className="guides-subnav-group">
+          <span className="guides-subnav-label">شروع و آموزش:</span>
+          <div className="view-tabs">
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={subTab === 'paths'}
+              onClick={() => handleSelectSubTab('paths')}
+            >
+              <Route size={15} />
+              مسیرهای مطالعه ({toFaDigits(READING_PATHS.length)})
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={subTab === 'guides'}
+              onClick={() => handleSelectSubTab('guides')}
+            >
+              <HelpCircle size={15} />
+              مفاهیم کلیدی ({toFaDigits(CONCEPT_GUIDES.length)})
+            </button>
+          </div>
+        </div>
+
+        <div className="guides-subnav-group">
+          <span className="guides-subnav-label">خطوط زمان:</span>
+          <div className="view-tabs">
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={subTab === 'timeline-iran'}
+              onClick={() => handleSelectSubTab('timeline-iran')}
+            >
+              <Clock size={15} />
+              ایران ({toFaDigits(IRAN_TIMELINE.length)})
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={subTab === 'timeline-norse'}
+              onClick={() => handleSelectSubTab('timeline-norse')}
+            >
+              <Compass size={15} />
+              نورس ({toFaDigits(NORSE_TIMELINE.length)})
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={subTab === 'timeline-greece'}
+              onClick={() => handleSelectSubTab('timeline-greece')}
+            >
+              <Compass size={15} />
+              یونان ({toFaDigits(GREECE_TIMELINE.length)})
+            </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={subTab === 'timeline-egypt'}
+              onClick={() => handleSelectSubTab('timeline-egypt')}
+            >
+              <Compass size={15} />
+              مصر ({toFaDigits(EGYPT_TIMELINE.length)})
+            </button>
+          </div>
         </div>
       </div>
 
@@ -132,6 +142,7 @@ export function TimelineAndGuidesView({
                 {path.steps.map((step, idx) => {
                   const ent = entityMap.get(step.entityId);
                   if (!ent) return null;
+                  const trad = TRADITIONS[ent.traditions[0]];
                   return (
                     <li key={step.entityId} className="path-step">
                       <button
@@ -139,9 +150,18 @@ export function TimelineAndGuidesView({
                         className="path-step-btn"
                         onClick={() => onSelectEntity(step.entityId)}
                       >
-                        <span className="chapter-num">{idx + 1}</span>
+                        <span className="chapter-num">{toFaDigits(idx + 1)}</span>
                         <span className="path-step-body">
-                          <strong>{ent.title}</strong>
+                          <span className="path-step-head">
+                            <strong>{ent.title}</strong>
+                            <span className="path-step-meta">
+                              <span
+                                className="trad-dot"
+                                style={{ backgroundColor: trad?.colorVar ?? 'var(--accent-bronze)' }}
+                              />
+                              {trad?.shortLabel} • {ENTITY_KINDS[ent.kind].label}
+                            </span>
+                          </span>
                           <span>{step.note}</span>
                         </span>
                       </button>
