@@ -18,15 +18,15 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
-import { ATLAS_ENTITIES } from './data/entities';
+import { ATLAS_ENTITY_INDEX } from './data/entityIndex.generated';
 import { ENTITY_KINDS, TRADITIONS } from './data/taxonomy';
-import type { EntityKind, TraditionId } from './types/atlas';
+import type { AtlasEntity, EntityKind, TraditionId } from './types/atlas';
 import type { GuidesSubTab } from './components/TimelineAndGuidesView';
 import { Emblem } from './components/Emblem';
 import { ThemeToggle } from './components/ThemeToggle';
 import { matchesSearchEntry, toSearchEntry, type SearchEntry } from './utils/search';
 import { renderRichText, toFaDigits } from './utils/formatText';
-import { parseHashString, type ViewMode } from './utils/hashRouter';
+import { getBasePath, parseAppLocation, type ViewMode } from './utils/hashRouter';
 import { useBookmarks } from './hooks/useBookmarks';
 
 const EntityDialog = lazy(() =>
@@ -83,9 +83,11 @@ const VIEW_TABS: {
 
 const STORY_COUNT = 44;
 const PAGE_SIZE = 12;
+const ATLAS_ENTITIES = ATLAS_ENTITY_INDEX;
 const VALID_ENTITY_IDS = new Set(ATLAS_ENTITIES.map((e) => e.id));
 
-const parseHash = () => parseHashString(window.location.hash, VALID_ENTITY_IDS);
+const parseHash = () =>
+  parseAppLocation(window.location.pathname, window.location.hash, VALID_ENTITY_IDS);
 
 interface EntitySearchDoc {
   title: SearchEntry;
@@ -114,8 +116,17 @@ export function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const { bookmarks, toggleBookmark } = useBookmarks(VALID_ENTITY_IDS);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
+  const [fullEntities, setFullEntities] = useState<AtlasEntity[] | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  // Lazy-load full entity narratives/lenses only when opening a dialog or CompareView
+  useEffect(() => {
+    if (fullEntities) return;
+    if (activeEntityId || viewMode === 'compare') {
+      import('./data/entities').then((m) => setFullEntities(m.ATLAS_ENTITIES));
+    }
+  }, [activeEntityId, viewMode, fullEntities]);
 
   useEffect(() => {
     if (!showMoreMenu) return;
@@ -140,28 +151,30 @@ export function App() {
     setCurrentPage(1);
   }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked]);
 
-  // Keep URL hash in sync for shareable deep links
+  // Keep URL in sync using clean History API paths (backward-compatible with #hash links)
   useEffect(() => {
     if (notFoundHash) return;
-    let nextHash = '';
+    const base = getBasePath(window.location.pathname);
+    let route = '';
     if (activeEntityId) {
-      nextHash = `#entity/${activeEntityId}`;
+      route = `entity/${activeEntityId}`;
     } else if (viewMode === 'stories' && activeStoryId) {
-      nextHash = `#story/${activeStoryId}`;
+      route = `story/${activeStoryId}`;
     } else if (viewMode === 'compare') {
-      nextHash = `#compare/${comparePair[0]}/${comparePair[1]}`;
+      route = `compare/${comparePair[0]}/${comparePair[1]}`;
     } else if (viewMode === 'guides' && guidesSubTab !== 'paths') {
-      nextHash = `#guides/${guidesSubTab}`;
+      route = `guides/${guidesSubTab}`;
     } else if (viewMode !== 'atlas') {
-      nextHash = `#${viewMode}`;
+      route = viewMode;
     }
-    if (window.location.hash !== nextHash) {
-      window.history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
+    const nextUrl = `${base}${route}${window.location.search}`;
+    if (window.location.pathname + window.location.search !== nextUrl || window.location.hash) {
+      window.history.replaceState(null, '', nextUrl);
     }
   }, [activeEntityId, viewMode, activeStoryId, comparePair, guidesSubTab, notFoundHash]);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const onRouteChange = () => {
       const parsed = parseHash();
       if (parsed.view) setViewMode(parsed.view);
       if (parsed.storyId !== undefined) setActiveStoryId(parsed.storyId);
@@ -170,14 +183,19 @@ export function App() {
       setActiveEntityId(parsed.entityId ?? null);
       setNotFoundHash(parsed.notFound ?? null);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
   }, []);
 
-  const activeEntity = useMemo(
-    () => ATLAS_ENTITIES.find((e) => e.id === activeEntityId) ?? null,
-    [activeEntityId]
-  );
+  const activeEntity = useMemo(() => {
+    if (!activeEntityId) return null;
+    const pool = fullEntities ?? ATLAS_ENTITIES;
+    return pool.find((e) => e.id === activeEntityId) ?? null;
+  }, [activeEntityId, fullEntities]);
 
   const didMountTrackRef = useRef(false);
 
@@ -629,7 +647,7 @@ export function App() {
             />
           ) : viewMode === 'compare' ? (
             <CompareView
-              allEntities={ATLAS_ENTITIES}
+              allEntities={fullEntities ?? ATLAS_ENTITIES}
               onSelectEntity={(id) => setActiveEntityId(id)}
               initialLeftId={comparePair[0]}
               initialRightId={comparePair[1]}

@@ -106,3 +106,24 @@ export function parseHashString(hash: string, validEntityIds: Set<string>): Pars
 
   return { view: 'atlas', entityId: null, storyId: null, notFound: raw };
 }
+
+export function getBasePath(pathname: string): string {
+  return pathname.startsWith('/chehr/') || pathname === '/chehr' ? '/chehr/' : '/';
+}
+
+export function parseAppLocation(
+  pathname: string,
+  hash: string,
+  validEntityIds: Set<string>
+): ParsedHash {
+  if (hash && hash !== '#' && hash !== '#/') {
+    return parseHashString(hash, validEntityIds);
+  }
+  const base = getBasePath(pathname);
+  const rel = pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\/+/, '');
+  const trimmed = rel.replace(/\/+$/, '');
+  if (!trimmed || trimmed === 'index.html') {
+    return { view: 'atlas', entityId: null, storyId: null, notFound: null };
+  }
+  return parseHashString(trimmed, validEntityIds);
+}

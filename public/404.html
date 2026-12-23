@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>صفحه یافت نشد (۴۰۴) | چِهر</title>
+    <script>
+      (function () {
+        var p = window.location.pathname;
+        var base = p.indexOf('/chehr/') === 0 ? '/chehr/' : '/';
+        var rel = p.slice(base.length).replace(/\/+$/, '');
+        if (/^(entity\/|story\/|compare\/|guides(\/|$)|stories$|tree$|graph$|map$|quiz$|calendar$|questions$|atlas$)/.test(rel)) {
+          try {
+            sessionStorage.setItem('chehr-spa-redirect', p + window.location.search + window.location.hash);
+          } catch (e) {}
+          window.location.replace(base);
+        }
+      })();
+    </script>
     <style>
       :root {
         color-scheme: light dark;
