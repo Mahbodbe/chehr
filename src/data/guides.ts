@@ -12,6 +12,9 @@ export interface ConceptGuide {
 
 export interface TimelineEra {
   id: string;
+  phaseTitle?: string;
+  phaseNote?: string;
+  phaseAccent?: string;
   period: string;
   title: string;
   summary: string;
@@ -328,6 +331,9 @@ export const CONCEPT_GUIDES: ConceptGuide[] = [
 export const IRAN_TIMELINE: TimelineEra[] = [
   {
     id: 'era-elam',
+    phaseTitle: 'لایه‌ی ۱: پیشازرتشتی، عیلام و میراث مشترک هندوایرانی',
+    phaseNote: 'تمدن‌ها و باورهای کهن‌تر از گاهان — این دو دوره بستر زبانی و جغرافیایی پیش از دین زرتشتی هستند.',
+    phaseAccent: '#6B8E7E',
     period: 'حدود ۲۷۰۰ تا ۶۴۰ پیش از میلاد',
     title: 'تمدن عیلام (شوش، انشان و چغازنبیل)',
     summary:
@@ -341,6 +347,9 @@ export const IRAN_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'era-indo-iranian',
+    phaseTitle: 'لایه‌ی ۱: پیشازرتشتی، عیلام و میراث مشترک هندوایرانی',
+    phaseNote: 'تمدن‌ها و باورهای کهن‌تر از گاهان — این دو دوره بستر زبانی و جغرافیایی پیش از دین زرتشتی هستند.',
+    phaseAccent: '#6B8E7E',
     period: 'حدود ۲۰۰۰ تا ۱۵۰۰ پیش از میلاد',
     title: 'عصر مشترک هندوایرانی (پیشازرتشتی)',
     summary:
@@ -354,6 +363,9 @@ export const IRAN_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'era-gathas',
+    phaseTitle: 'لایه‌ی ۲: دین زرتشتی، اوستا و دوره‌ی هخامنشی',
+    phaseNote: 'شکل‌گیری الهیات گاهانی، ثبت یشت‌ها و بازتاب اَرتَه در کتیبه‌های شاهنشاهی هخامنشی.',
+    phaseAccent: '#C89B54',
     period: 'حدود ۱۵۰۰ تا ۱۰۰۰ پیش از میلاد',
     title: 'عصر زرتشت و سرودن گاهان',
     summary:
@@ -367,6 +379,9 @@ export const IRAN_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'era-younger-avesta',
+    phaseTitle: 'لایه‌ی ۲: دین زرتشتی، اوستا و دوره‌ی هخامنشی',
+    phaseNote: 'شکل‌گیری الهیات گاهانی، ثبت یشت‌ها و بازتاب اَرتَه در کتیبه‌های شاهنشاهی هخامنشی.',
+    phaseAccent: '#C89B54',
     period: 'حدود ۹۰۰ تا ۳۳۰ پیش از میلاد (تا پایان هخامنشیان)',
     title: 'اوستای متأخر (یشت‌ها) و شاهنشاهی هخامنشی',
     summary:
@@ -380,6 +395,9 @@ export const IRAN_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'era-parthian-sasanian',
+    phaseTitle: 'لایه‌ی ۳: تدوین متون پهلوی و حماسه‌های ملی (شاهنامه)',
+    phaseNote: 'گذار از کیهان‌شناسی دینی ساسانی به حماسه‌ی پهلوانی و ادبیِ شاهنامه‌ی فردوسی.',
+    phaseAccent: '#C2523E',
     period: '۲۴۷ پ.م تا ۶۵۱ میلادی (اشکانیان و ساسانیان)',
     title: 'تدوین اوستا، متون پهلوی و چرخه‌های حماسی',
     summary:
@@ -393,6 +411,9 @@ export const IRAN_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'era-shahnameh',
+    phaseTitle: 'لایه‌ی ۳: تدوین متون پهلوی و حماسه‌های ملی (شاهنامه)',
+    phaseNote: 'گذار از کیهان‌شناسی دینی ساسانی به حماسه‌ی پهلوانی و ادبیِ شاهنامه‌ی فردوسی.',
+    phaseAccent: '#C2523E',
     period: 'سده‌ی چهارم و پنجم هجری (حکیم ابوالقاسم فردوسی)',
     title: 'شاهنامه‌ی فردوسی و حماسه‌های پهلوانی',
     summary:
@@ -409,6 +430,9 @@ export const IRAN_TIMELINE: TimelineEra[] = [
 export const NORSE_TIMELINE: TimelineEra[] = [
   {
     id: 'norse-era-proto-germanic',
+    phaseTitle: 'بخش ۱: عصر شفاهی (نیاژرمنی تا وایکینگ‌ها)',
+    phaseNote: 'پیش از کتابت اداها؛ پرستش زنده، خط رونی و شعر اسکالدی.',
+    phaseAccent: '#7C94AD',
     period: 'پیش از سده‌ی هشتم میلادی (نیاژرمنی و عصر مهاجرت‌ها)',
     title: 'ریشه‌های هندواروپایی، سنگ‌نگاره‌ها و خط رونی',
     summary:
@@ -422,6 +446,9 @@ export const NORSE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'norse-era-viking-age',
+    phaseTitle: 'بخش ۱: عصر شفاهی (نیاژرمنی تا وایکینگ‌ها)',
+    phaseNote: 'پیش از کتابت اداها؛ پرستش زنده، خط رونی و شعر اسکالدی.',
+    phaseAccent: '#7C94AD',
     period: '۷۹۳ تا ۱۰۶۶ میلادی (عصر وایکینگ‌ها)',
     title: 'اوج فرهنگ شفاهی، شعر اسکالدی و سفرهای دریایی',
     summary:
@@ -435,6 +462,9 @@ export const NORSE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'norse-era-christianization',
+    phaseTitle: 'بخش ۲: گذار، کتابت اداها و احیای مدرن',
+    phaseNote: 'ثبت مکتوب اساطیر در ایسلند مسیحی و بازتاب آن در فرهنگ معاصر.',
+    phaseAccent: '#C89B54',
     period: 'سده‌ی دهم تا دوازدهم میلادی',
     title: 'مسیحی‌شدن اسکاندیناوی و گذار ایسلند (سال ۱۰۰۰ م)',
     summary:
@@ -447,6 +477,9 @@ export const NORSE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'norse-era-eddas',
+    phaseTitle: 'بخش ۲: گذار، کتابت اداها و احیای مدرن',
+    phaseNote: 'ثبت مکتوب اساطیر در ایسلند مسیحی و بازتاب آن در فرهنگ معاصر.',
+    phaseAccent: '#C89B54',
     period: 'سده‌ی سیزدهم میلادی (۱۲۲۰–۱۲۷۰ م)',
     title: 'تدوین ادای منثور، کدکس رگیوس و حماسه‌ها',
     summary:
@@ -459,6 +492,9 @@ export const NORSE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'norse-era-modern-revival',
+    phaseTitle: 'بخش ۲: گذار، کتابت اداها و احیای مدرن',
+    phaseNote: 'ثبت مکتوب اساطیر در ایسلند مسیحی و بازتاب آن در فرهنگ معاصر.',
+    phaseAccent: '#C89B54',
     period: 'سده‌ی نوزدهم تا امروز',
     title: 'احیای مدرن: واگنر، تالکین و فرهنگ عامه',
     summary:
@@ -474,6 +510,9 @@ export const NORSE_TIMELINE: TimelineEra[] = [
 export const GREECE_TIMELINE: TimelineEra[] = [
   {
     id: 'greece-era-minoan-mycenaean',
+    phaseTitle: 'بخش ۱: ریشه‌های عصر مفرغ و سرایش حماسه (هومر و هزیود)',
+    phaseNote: 'از کرت و میسن تا شکل‌گیری پانتئون المپ در ایلیاد، ادیسه و تئوگونیا.',
+    phaseAccent: '#B0745D',
     period: 'حدود ۲۰۰۰ تا ۱۱۰۰ پیش از میلاد (مینوسی و میسنی)',
     title: 'تمدن کرت، کاخ کنوسوس و الواح خط ب میسنی',
     summary:
@@ -486,6 +525,9 @@ export const GREECE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'greece-era-archaic',
+    phaseTitle: 'بخش ۱: ریشه‌های عصر مفرغ و سرایش حماسه (هومر و هزیود)',
+    phaseNote: 'از کرت و میسن تا شکل‌گیری پانتئون المپ در ایلیاد، ادیسه و تئوگونیا.',
+    phaseAccent: '#B0745D',
     period: 'سده‌ی هشتم و هفتم پیش از میلاد (عصر آرکائیک)',
     title: 'هومر، هزیود و تدوین ستون فقرات اساطیر یونان',
     summary:
@@ -498,6 +540,9 @@ export const GREECE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'greece-era-classical',
+    phaseTitle: 'بخش ۲: تراژدی آتنی، روم باستان و میراث مدرن',
+    phaseNote: 'بازخوانی فلسفی و ادبیِ اساطیر از آتن و روم تا رنسانس و روان‌شناسی معاصر.',
+    phaseAccent: '#C89B54',
     period: 'سده‌ی پنجم و چهارم پیش از میلاد (عصر کلاسیک آتن)',
     title: 'تراژدی آتنی، پارتنون و پیوند اسطوره با فلسفه',
     summary:
@@ -510,6 +555,9 @@ export const GREECE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'greece-era-hellenistic-roman',
+    phaseTitle: 'بخش ۲: تراژدی آتنی، روم باستان و میراث مدرن',
+    phaseNote: 'بازخوانی فلسفی و ادبیِ اساطیر از آتن و روم تا رنسانس و روان‌شناسی معاصر.',
+    phaseAccent: '#C89B54',
     period: 'سده‌ی سوم پ.م تا سده‌ی دوم میلادی (هلنیستی و روم)',
     title: 'آپولودوروس، ویرژیل، اووید و آمیزش یونان و روم',
     summary:
@@ -522,6 +570,9 @@ export const GREECE_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'greece-era-modern',
+    phaseTitle: 'بخش ۲: تراژدی آتنی، روم باستان و میراث مدرن',
+    phaseNote: 'بازخوانی فلسفی و ادبیِ اساطیر از آتن و روم تا رنسانس و روان‌شناسی معاصر.',
+    phaseAccent: '#C89B54',
     period: 'رنسانس تا اندیشه‌ی معاصر',
     title: 'رنسانس، روان‌شناسی و فلسفه‌ی مدرن',
     summary:
@@ -537,6 +588,9 @@ export const GREECE_TIMELINE: TimelineEra[] = [
 export const EGYPT_TIMELINE: TimelineEra[] = [
   {
     id: 'egypt-era-old-kingdom',
+    phaseTitle: 'بخش ۱: عصر اهرام و متون تابوت‌ها (پادشاهی کهن و میانه)',
+    phaseNote: 'کیهان‌شناسی هلیوپولیس و گسترش جاودانگی از فرعون به همگان.',
+    phaseAccent: '#3A7D8C',
     period: '۲۶۸۶ تا ۲۱۸۱ پ.م. (پادشاهی کهن و متون اهرام)',
     title: 'ساخت اهرام، ایمحوتپ و کهن‌ترین متون مذهبی جهان',
     summary:
@@ -549,6 +603,9 @@ export const EGYPT_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'egypt-era-middle-kingdom',
+    phaseTitle: 'بخش ۱: عصر اهرام و متون تابوت‌ها (پادشاهی کهن و میانه)',
+    phaseNote: 'کیهان‌شناسی هلیوپولیس و گسترش جاودانگی از فرعون به همگان.',
+    phaseAccent: '#3A7D8C',
     period: '۲۰۵۵ تا ۱۶۵۰ پ.م. (پادشاهی میانه و متون تابوت‌ها)',
     title: 'دموکراتیزه شدنِ جاودانگی و اوج‌گیری آیین اوزیریس',
     summary:
@@ -561,6 +618,9 @@ export const EGYPT_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'egypt-era-new-kingdom',
+    phaseTitle: 'بخش ۲: کتاب مردگان و آمیزش هلنیستی (پادشاهی نوین و بطلمیوسی)',
+    phaseNote: 'تدوین ترازوی قلب، آم‌دوات و پیوند سنت مصر با یونان و هرمسی‌گری.',
+    phaseAccent: '#C89B54',
     period: '۱۵۵۰ تا ۱۰۶۹ پ.م. (پادشاهی نوین و کتاب مردگان)',
     title: 'دره‌ی پادشاهان، آمون-رع، آم‌دوات و ترازوی قلب',
     summary:
@@ -573,6 +633,9 @@ export const EGYPT_TIMELINE: TimelineEra[] = [
   },
   {
     id: 'egypt-era-ptolemaic',
+    phaseTitle: 'بخش ۲: کتاب مردگان و آمیزش هلنیستی (پادشاهی نوین و بطلمیوسی)',
+    phaseNote: 'تدوین ترازوی قلب، آم‌دوات و پیوند سنت مصر با یونان و هرمسی‌گری.',
+    phaseAccent: '#C89B54',
     period: '۳۳۲ پ.م. تا سده‌ی چهارم میلادی (بطلمیوسی و رومی)',
     title: 'آمیزش مصر و یونان: هرمس-تحوت و آیین جهانیِ ایزیس',
     summary:

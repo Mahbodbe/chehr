@@ -240,39 +240,70 @@ export function TimelineAndGuidesView({
           })()}
         </div>
       ) : (
-        <ol className="timeline-list">
-          {activeTimeline.map((era) => (
-            <li key={era.id} className="timeline-card">
-              <span className="timeline-dot" aria-hidden="true" />
-              <div className="timeline-period">{era.period}</div>
-              <h3>{era.title}</h3>
-              <p className="timeline-summary">{era.summary}</p>
+        <div className="timeline-phases-stack">
+          {(() => {
+            const groups: { title: string; note?: string; accent: string; eras: typeof activeTimeline }[] = [];
+            for (const era of activeTimeline) {
+              const gTitle = era.phaseTitle ?? 'سیر زمانی';
+              const last = groups[groups.length - 1];
+              if (last && last.title === gTitle) {
+                last.eras.push(era);
+              } else {
+                groups.push({
+                  title: gTitle,
+                  note: era.phaseNote,
+                  accent: era.phaseAccent ?? '#C89B54',
+                  eras: [era],
+                });
+              }
+            }
+            return groups.map((group) => (
+              <section
+                key={group.title}
+                className="timeline-phase-group"
+                style={{ ['--phase-accent' as string]: group.accent }}
+              >
+                <header className="timeline-phase-header">
+                  <h2>{group.title}</h2>
+                  {group.note && <p>{group.note}</p>}
+                </header>
+                <ol className="timeline-list">
+                  {group.eras.map((era) => (
+                    <li key={era.id} className="timeline-card">
+                      <span className="timeline-dot" aria-hidden="true" />
+                      <div className="timeline-period">{era.period}</div>
+                      <h3>{era.title}</h3>
+                      <p className="timeline-summary">{era.summary}</p>
 
-              <ul className="timeline-highlights">
-                {era.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
+                      <ul className="timeline-highlights">
+                        {era.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
 
-              <div className="chip-row" style={{ marginTop: 12 }}>
-                {era.entityIds.map((id) => {
-                  const ent = entityMap.get(id);
-                  if (!ent) return null;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className="chip"
-                      onClick={() => onSelectEntity(id)}
-                    >
-                      {ent.title}
-                    </button>
-                  );
-                })}
-              </div>
-            </li>
-          ))}
-        </ol>
+                      <div className="chip-row" style={{ marginTop: 12 }}>
+                        {era.entityIds.map((id) => {
+                          const ent = entityMap.get(id);
+                          if (!ent) return null;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              className="chip"
+                              onClick={() => onSelectEntity(id)}
+                            >
+                              {ent.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ));
+          })()}
+        </div>
       )}
     </section>
   );

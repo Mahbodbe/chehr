@@ -100,7 +100,7 @@ const GUIDES_SUBTABS: GuidesSubTab[] = [
 ];
 
 const STORY_COUNT = 44;
-const PAGE_SIZE = 36;
+const PAGE_SIZE = 12;
 const BOOKMARKS_KEY = 'chehr-bookmarks';
 const VALID_ENTITY_IDS = new Set(ATLAS_ENTITIES.map((e) => e.id));
 
@@ -205,14 +205,15 @@ export function App() {
   const [onlyMultiTradition, setOnlyMultiTradition] = useState(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [showAboutChehr, setShowAboutChehr] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
   const mainRef = useRef<HTMLElement>(null);
 
   // Reset pagination whenever filters change
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
+    setCurrentPage(1);
   }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked]);
 
   // Keep URL hash in sync for shareable deep links
@@ -387,8 +388,14 @@ export function App() {
     if (pick) setActiveEntityId(pick.id);
   };
 
-  const pagedEntities = filteredEntities.slice(0, visibleCount);
-  const hasMore = visibleCount < filteredEntities.length;
+  const totalPages = Math.max(1, Math.ceil(filteredEntities.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const pagedEntities = filteredEntities.slice(pageStart, pageStart + PAGE_SIZE);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedTradition, selectedKind, onlyMultiTradition, onlyBookmarked]);
 
   return (
     <div className="app-shell">
@@ -460,44 +467,77 @@ export function App() {
       )}
 
       {viewMode === 'atlas' && (
-        <section className="hero-intro">
-          <div className="hero-copy">
-            <h2>اطلس تعاملی اساطیر ایران، مصر، یونان و نورس</h2>
-            <p>
-              روی هر کارت کلیک کنید تا <strong>خلاصه‌ی ساده</strong>، <strong>ریشه‌شناسی</strong>، روایت‌های
-              متفاوت در سنت‌های تاریخی و <strong>پیوندهای مفهومی</strong> آن را ببینید.
-            </p>
-            <div className="quick-paths-bar">
-              <span>تازه‌واردید؟</span>
-              <button
-                type="button"
-                className="chip"
-                onClick={() => switchView('guides')}
-              >
-                مسیرهای مطالعه‌ی هدایت‌شده (از کجا شروع کنم؟)
-              </button>
+        <>
+          <section className="hero-intro">
+            <div className="hero-copy">
+              <h2>اطلس تعاملی اساطیر ایران، مصر، یونان و نورس</h2>
+              <p>
+                روی هر کارت کلیک کنید تا <strong>خلاصه‌ی ساده</strong>، <strong>ریشه‌شناسی</strong>، روایت‌های
+                متفاوت در سنت‌های تاریخی و <strong>پیوندهای مفهومی</strong> آن را ببینید.
+              </p>
+              <div className="quick-paths-bar">
+                <button
+                  type="button"
+                  className="chip"
+                  aria-expanded={showAboutChehr}
+                  aria-pressed={showAboutChehr}
+                  onClick={() => setShowAboutChehr((v) => !v)}
+                >
+                  چِهر چیست و چرا ساخته شد؟
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => switchView('guides')}
+                >
+                  تازه‌واردید؟ از کجا شروع کنم؟
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="hero-stats" aria-label="آمار اطلس">
-            <div className="stat-pill">
-              <strong>{toFaDigits(ATLAS_ENTITIES.length)}</strong>
-              <span>جُستار مستند</span>
+            <div className="hero-stats" aria-label="آمار اطلس">
+              <div className="stat-pill">
+                <strong>{toFaDigits(ATLAS_ENTITIES.length)}</strong>
+                <span>جُستار مستند</span>
+              </div>
+              <div className="stat-pill">
+                <strong>{toFaDigits(STORY_COUNT)}</strong>
+                <span>داستان کامل</span>
+              </div>
+              <div className="stat-pill">
+                <strong>{toFaDigits(totalLenses)}</strong>
+                <span>لنز و روایت</span>
+              </div>
+              <div className="stat-pill">
+                <strong>{toFaDigits(totalRelations)}</strong>
+                <span>پیوند مفهومی</span>
+              </div>
             </div>
-            <div className="stat-pill">
-              <strong>{toFaDigits(STORY_COUNT)}</strong>
-              <span>داستان کامل</span>
-            </div>
-            <div className="stat-pill">
-              <strong>{toFaDigits(totalLenses)}</strong>
-              <span>لنز و روایت</span>
-            </div>
-            <div className="stat-pill">
-              <strong>{toFaDigits(totalRelations)}</strong>
-              <span>پیوند مفهومی</span>
-            </div>
-          </div>
-        </section>
+          </section>
+
+          {showAboutChehr && (
+            <section className="about-chehr-panel" aria-label="درباره‌ی چِهر">
+              <div className="about-chehr-grid">
+                <div>
+                  <h3>چِهر (čiθra) چیست؟</h3>
+                  <p>
+                    واژه‌ی اوستایی-پهلوی <strong>«چِهر»</strong> به معنای <em>خاستگاه، گوهر و تبار</em> است.
+                    چِهر یک اطلس باز و مستند برای شناخت اساطیر و اندیشه‌ی چهار سنت بزرگ جهان باستان (ایران و شاهنامه،
+                    مصر، یونان و نورس) است — بدون افسانه‌سراییِ بی‌پشتوانه و با ارجاع مستقیم به متون اصیل.
+                  </p>
+                </div>
+                <div>
+                  <h3>چرا ساخته شد؟</h3>
+                  <p>
+                    محتوای فارسی درباره اساطیر معمولاً یا بیش‌ازحد پراکنده و بی‌منبع است، یا آن‌قدر تخصصی که
+                    خواننده‌ی تازه را خسته می‌کند. هدف چِهر این است که هر جُستار را هم با <strong>خلاصه‌ی ساده</strong>
+                    و هم با <strong>لایهٔ پژوهشی و پیوندهای میان‌فرهنگی</strong> در یک جا کنار هم بگذارد.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       {(viewMode === 'atlas' || viewMode === 'graph') && (
@@ -599,8 +639,7 @@ export function App() {
           )}
 
           <div className="results-status" aria-live="polite">
-            نمایش {toFaDigits(Math.min(visibleCount, filteredEntities.length))} از{' '}
-            {toFaDigits(filteredEntities.length)} جُستار
+            صفحه {toFaDigits(safePage)} از {toFaDigits(totalPages)} ({toFaDigits(filteredEntities.length)} جُستار)
             {searchQuery.trim() ? ` برای «${searchQuery.trim()}»` : ''}
           </div>
         </section>
@@ -780,23 +819,35 @@ export function App() {
                 })}
               </div>
 
-              {hasMore && (
-                <div className="pagination-bar">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                  >
-                    نمایش {toFaDigits(Math.min(PAGE_SIZE, filteredEntities.length - visibleCount))} جُستار بعدی
-                  </button>
+              {totalPages > 1 && (
+                <nav className="pagination-bar" aria-label="صفحه‌بندی جُستارها">
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => setVisibleCount(filteredEntities.length)}
+                    disabled={safePage <= 1}
+                    onClick={() => {
+                      setCurrentPage((p) => Math.max(1, p - 1));
+                      mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
                   >
-                    نمایش همه ({toFaDigits(filteredEntities.length)})
+                    صفحه قبل
                   </button>
-                </div>
+                  <span className="pagination-info">
+                    صفحه <strong>{toFaDigits(safePage)}</strong> از{' '}
+                    <strong>{toFaDigits(totalPages)}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={safePage >= totalPages}
+                    onClick={() => {
+                      setCurrentPage((p) => Math.min(totalPages, p + 1));
+                      mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                  >
+                    صفحه بعد
+                  </button>
+                </nav>
               )}
             </>
           ) : (
