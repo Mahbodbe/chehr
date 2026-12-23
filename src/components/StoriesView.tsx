@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Clock, ExternalLink, Link2, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, ExternalLink, Link2, ScrollText } from 'lucide-react';
 import { ATLAS_STORIES, type AtlasStory } from '../data/stories';
 import type { AtlasEntity } from '../types/atlas';
 import { renderRichText, toFaDigits } from '../utils/formatText';
@@ -187,7 +187,7 @@ export function StoriesView({
           <article key={story.id} className="story-card story-card-article">
             {story.image && (
               <div className="card-media">
-                <img src={story.image} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                <img src={story.image} alt="" aria-hidden="true" width={400} height={240} loading="lazy" decoding="async" />
                 <span className="card-media-badge">{story.category}</span>
               </div>
             )}
@@ -212,7 +212,8 @@ export function StoriesView({
               <p className="entity-summary">{renderRichText(story.summary)}</p>
               <div className="story-read-cta">
                 <ScrollText size={14} />
-                خواندن داستان کامل ({toFaDigits(story.chapters.length)} بخش)
+                <span>ادامه مطلب — خواندن داستان کامل ({toFaDigits(story.chapters.length)} بخش)</span>
+                <ArrowLeft size={14} className="story-cta-arrow" />
               </div>
             </div>
           </article>
