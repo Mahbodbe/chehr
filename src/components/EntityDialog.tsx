@@ -392,6 +392,12 @@ export function EntityDialog({
 
             {/* Tradition Lens Tabs — ONE entity, multiple cultural lenses */}
             <section aria-label="روایت در سنت‌های مختلف">
+              <div className="lens-tabs-header">
+                <strong>روایت در سنت‌های مختلف</strong>
+                {entity.lenses.length > 1 && (
+                  <span className="lens-tabs-hint">برای تغییر روایت روی هر تب کلیک کنید</span>
+                )}
+              </div>
               <div className="lens-tabs" role="tablist">
                 {entity.lenses.map((lens, idx) => {
                   const trad = TRADITIONS[lens.traditionId];

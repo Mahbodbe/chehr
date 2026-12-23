@@ -924,21 +924,50 @@ dialog::backdrop {
 }
 
 /* Tradition Lens Switcher inside Dialog */
+.lens-tabs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.lens-tabs-hint {
+  font-size: 0.76rem;
+  color: var(--accent-bronze);
+}
+
 .lens-tabs {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 12px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .lens-tab-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.lens-tab-btn:hover {
+  border-color: var(--accent-bronze);
+  transform: translateY(-1px);
+}
   background: var(--bg-subtle);
   color: var(--ink-secondary);
   font-size: 0.84rem;

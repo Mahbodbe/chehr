@@ -109,11 +109,6 @@ function renderStaticPage({
     <meta name="twitter:description" content="${escHtml(cleanDesc)}" />
     <meta name="twitter:image" content="${escHtml(ogImage)}" />
     <script type="application/ld+json">${jsonLd}</script>
-    <script>
-      if (!/bot|crawl|spider|slurp|telegram|twitter|whatsapp|facebook|linkedin|discord/i.test(navigator.userAgent)) {
-        window.location.replace('../../#${redirectHash}');
-      }
-    </script>
     <style>
       body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#141210;color:#f1e9dc;font-family:system-ui,-apple-system,sans-serif;line-height:1.9}
       main{max-width:680px;width:100%;background:#1d1916;border:1px solid rgba(200,155,84,.28);border-radius:16px;padding:28px}

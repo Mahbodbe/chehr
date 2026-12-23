@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -7,11 +8,27 @@ function stampServiceWorker(): Plugin {
   return {
     name: 'stamp-service-worker',
     closeBundle() {
-      const swPath = path.resolve(process.cwd(), 'dist', 'sw.js');
+      const distDir = path.resolve(process.cwd(), 'dist');
+      const swPath = path.join(distDir, 'sw.js');
       if (!fs.existsSync(swPath)) return;
-      const hash = Date.now().toString(36);
+      const assetsDir = path.join(distDir, 'assets');
+      const assetFiles = fs.existsSync(assetsDir)
+        ? fs.readdirSync(assetsDir).filter((f) => f.endsWith('.js') || f.endsWith('.css')).sort()
+        : [];
+      const hash = crypto
+        .createHash('sha256')
+        .update(assetFiles.join('|'))
+        .digest('hex')
+        .slice(0, 10);
+      const precacheList = assetFiles.map((f) => `./assets/${f}`);
       const src = fs.readFileSync(swPath, 'utf8');
-      fs.writeFileSync(swPath, src.replace(/__BUILD_HASH__/g, hash), 'utf8');
+      fs.writeFileSync(
+        swPath,
+        src
+          .replace(/__BUILD_HASH__/g, hash)
+          .replace(/\/\*__PRECACHE_ASSETS__\*\//g, JSON.stringify(precacheList)),
+        'utf8'
+      );
     },
   };
 }

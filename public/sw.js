@@ -8,13 +8,16 @@ const SHELL_ASSETS = [
   './chehr-icon.svg',
   './icon-192.png',
   './fonts/Vazirmatn-Variable.woff2',
+  .../*__PRECACHE_ASSETS__*/,
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(APP_CACHE)
-      .then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+      .then((cache) =>
+        Promise.allSettled(SHELL_ASSETS.map((url) => cache.add(url)))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -61,8 +64,11 @@ async function networkFirst(request, fallbackUrl) {
   } catch {
     const cached = await cache.match(request);
     if (cached) return cached;
-    if (fallbackUrl) return cache.match(fallbackUrl);
-    throw new Error('Offline and not cached');
+    if (fallbackUrl) {
+      const fb = await cache.match(fallbackUrl);
+      if (fb) return fb;
+    }
+    return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
 }
 
