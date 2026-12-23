@@ -332,6 +332,33 @@ export function ConstellationGraph({
         )}
       </div>
 
+      <div className="graph-visual-guide" aria-label="راهنمای علائم گراف">
+        <span className="graph-guide-item">
+          <svg width="26" height="10" aria-hidden="true">
+            <line x1="0" y1="5" x2="26" y2="5" stroke="var(--accent-bronze)" strokeWidth="2.2" />
+          </svg>
+          پیوند مفهومی / هم‌ریشگی / همراهی
+        </span>
+        <span className="graph-guide-item">
+          <svg width="26" height="10" aria-hidden="true">
+            <line x1="0" y1="5" x2="26" y2="5" stroke="#c2523e" strokeWidth="2.2" strokeDasharray="5 3" />
+          </svg>
+          در تقابل و دشمنی
+        </span>
+        <span className="graph-guide-item">
+          <svg width="18" height="18" aria-hidden="true">
+            <circle cx="9" cy="9" r="7" fill="none" stroke="var(--accent-bronze)" strokeWidth="1.2" strokeDasharray="3 2" />
+            <circle cx="9" cy="9" r="4" fill="var(--accent-bronze)" />
+          </svg>
+          جُستار چندسنتی
+        </span>
+        {mode === 'focus' && (
+          <span className="graph-guide-item">
+            <span className="graph-guide-pill">مدار داخلی: پیوند مستقیم • مدار بیرونی: با یک واسطه</span>
+          </span>
+        )}
+      </div>
+
       <div className="graph-svg-wrap" dir="ltr">
         <svg
           className="graph-svg"
@@ -351,6 +378,15 @@ export function ConstellationGraph({
                 stroke="var(--border-subtle)"
                 strokeDasharray="4 6"
               />
+              <text
+                x={CX}
+                y={CY - 171}
+                textAnchor="middle"
+                fill="var(--ink-muted)"
+                fontSize="10.5"
+              >
+                پیوند مستقیم
+              </text>
               <ellipse
                 cx={CX}
                 cy={CY}
@@ -360,6 +396,15 @@ export function ConstellationGraph({
                 stroke="var(--border-subtle)"
                 strokeDasharray="4 6"
               />
+              <text
+                x={CX}
+                y={CY - 281}
+                textAnchor="middle"
+                fill="var(--ink-muted)"
+                fontSize="10.5"
+              >
+                پیوند با یک واسطه
+              </text>
             </>
           )}
 
@@ -411,8 +456,14 @@ export function ConstellationGraph({
                   y1={edge.from.y}
                   x2={edge.to.x}
                   y2={edge.to.y}
-                  stroke={isDirect ? 'var(--accent-bronze)' : 'var(--border-strong)'}
-                  strokeWidth={isDirect ? 2 : 1}
+                  stroke={
+                    edge.type === 'antagonist'
+                      ? '#c2523e'
+                      : isDirect
+                        ? 'var(--accent-bronze)'
+                        : 'var(--border-strong)'
+                  }
+                  strokeWidth={isDirect ? 2.2 : 1}
                   strokeOpacity={opacity}
                   strokeDasharray={edge.type === 'antagonist' ? '5 4' : undefined}
                 />

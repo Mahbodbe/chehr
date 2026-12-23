@@ -781,6 +781,31 @@ dialog::backdrop {
   color: var(--ink-muted);
 }
 
+.graph-visual-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.graph-guide-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-guide-pill {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
 /* Dialog Content */
 .dialog-header {
   display: flex;
