@@ -343,12 +343,6 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
         </button>
       </div>
 
-      <div className="cal-legend">
-        <span>● <strong className="cal-legend-nabor">نَبُر</strong>: ۴ روز گیاه‌خواری و پرهیز از کشتار (وهمن، ماه، گوش، رام)</span>
-        <span>● <strong className="cal-legend-gahanbar">گهنبار</strong>: ۶ جشن پنج‌روزه‌ی فصلی</span>
-        <span>● <strong className="cal-legend-fest">★ جشن</strong>: جشن‌های ماهانه و آیینی</span>
-      </div>
-
       {/* 30-Day Grid */}
       <div className="cal-days-grid">
         {monthCells.map((cell) => {
