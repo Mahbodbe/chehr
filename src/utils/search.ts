@@ -33,6 +33,7 @@ export function normalizeSearch(input: string): string {
     .normalize('NFKC')
     .replace(DIACRITICS_RE, '')
     .replace(FOLD_RE, foldChar)
+    .replace(/عیلام/g, 'ایلام')
     .replace(/\u200c/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

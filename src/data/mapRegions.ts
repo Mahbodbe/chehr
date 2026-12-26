@@ -95,8 +95,8 @@ export const REGIONS: MapRegion[] = [
   },
   {
     id: 'elam',
-    name: 'شوش و عیلام باستان',
-    shortName: 'عیلام',
+    name: 'شوش و ایلام باستان (هَلتَمتی)',
+    shortName: 'ایلام باستان',
     subtitle: 'ایرانِ پیشازرتشتی (خوزستان و فارس)',
     lon: 48.25,
     lat: 31.8,
@@ -105,8 +105,9 @@ export const REGIONS: MapRegion[] = [
     countryIsos: ['IRN'],
     landmarks: 'شوش · زیگورات چغازنبیل · کورانگون · کول‌فرح ایذه · انشان · هفت‌تپه',
     description:
-      'کهن‌ترین لایه‌ی تمدنی و اسطوره‌ای فلات ایران پیش از ورود آریایی‌ها: زیگورات چغازنبیل، ایزد خورشید ناهونته، داوری ترازودار اینشوشیناک و پیوند زنده با تخت‌جمشید.',
+      'کهن‌ترین لایه‌ی تمدنی و اسطوره‌ای فلات ایران پیش از ورود آریایی‌ها (نام بومی: هَلتَمتی): زیگورات چغازنبیل، ایزد خورشید ناهونته، داوری ترازودار اینشوشیناک و پیوند زنده با تخت‌جمشید.',
     entityIds: [
+      'haltamti-elam',
       'inshushinak',
       'humban',
       'kiririsha-pinikir',
@@ -123,12 +124,12 @@ export const REGIONS: MapRegion[] = [
     ],
     storyIds: [],
     places: [
-      { id: 'susa', name: 'شوش', lon: 48.25, lat: 32.19, tier: 1, note: 'پایتخت کهن عیلام و کانون پرستش اینشوشیناک، داور مردگان.', entityId: 'inshushinak' },
-      { id: 'chogha-zanbil', name: 'چغازنبیل', lon: 48.52, lat: 32.01, tier: 1, note: 'زیگورات بزرگ عیلامی ساخته‌شده برای ناپیرشا و اینشوشیناک.', entityId: 'chogha-zanbil-kurangun' },
-      { id: 'izeh', name: 'کول‌فرح (ایذه)', lon: 49.87, lat: 31.83, tier: 2, note: 'نیایشگاه صخره‌ای عیلامی با نقش‌برجسته‌های آیین قربانی و موسیقی.', entityId: 'kul-e-farah-shekaft-salman' },
-      { id: 'anshan', name: 'انشان (ملیان)', lon: 52.4, lat: 30.01, tier: 2, note: 'پایتخت کوهستانی عیلام در فارس و خاستگاه عنوان «شاه انشان» کوروش.', entityId: 'humban' },
-      { id: 'kurangun', name: 'کورانگون', lon: 51.35, lat: 30.22, tier: 3, note: 'نقش‌برجسته‌ی عیلامی خدای آب‌ها بر تخت ماری در کنار رود فهلیان.', entityId: 'napirisha' },
-      { id: 'haft-tappeh', name: 'هفت‌تپه (کَبناک)', lon: 48.32, lat: 32.07, tier: 3, note: 'آرامگاه‌ها و لوح‌های عیلامیِ میانه با نشانه‌های آیین‌های جهان زیرین.', entityId: 'ishmekarab-lagamal' },
+      { id: 'susa', name: 'شوش', lon: 48.25, lat: 32.19, tier: 1, note: 'پایتخت کهن ایلام و کانون پرستش اینشوشیناک، داور مردگان.', entityId: 'inshushinak' },
+      { id: 'chogha-zanbil', name: 'چغازنبیل', lon: 48.52, lat: 32.01, tier: 1, note: 'زیگورات بزرگ ایلامی ساخته‌شده برای ناپیرشا و اینشوشیناک.', entityId: 'chogha-zanbil-kurangun' },
+      { id: 'izeh', name: 'کول‌فرح (ایذه)', lon: 49.87, lat: 31.83, tier: 2, note: 'نیایشگاه صخره‌ای ایلامی با نقش‌برجسته‌های آیین قربانی و موسیقی.', entityId: 'kul-e-farah-shekaft-salman' },
+      { id: 'anshan', name: 'انشان (ملیان)', lon: 52.4, lat: 30.01, tier: 2, note: 'پایتخت کوهستانی ایلام در فارس و خاستگاه عنوان «شاه انشان» کوروش.', entityId: 'humban' },
+      { id: 'kurangun', name: 'کورانگون', lon: 51.35, lat: 30.22, tier: 3, note: 'نقش‌برجسته‌ی ایلامی خدای آب‌ها بر تخت ماری در کنار رود فهلیان.', entityId: 'napirisha' },
+      { id: 'haft-tappeh', name: 'هفت‌تپه (کَبناک)', lon: 48.32, lat: 32.07, tier: 3, note: 'آرامگاه‌ها و لوح‌های ایلامیِ میانه با نشانه‌های آیین‌های جهان زیرین.', entityId: 'ishmekarab-lagamal' },
     ],
   },
   {
@@ -322,9 +323,9 @@ export const ARCS: MapArc[] = [
     to: 'iran',
     color: '#6B8E7E',
     shortLabel: 'کی‌تِن ↔ فرّه کیانی',
-    title: 'پیوند عیلام و ایران باستان: تداوم فرهنگی فلات ایران',
+    title: 'پیوند ایلام و ایران باستان: تداوم فرهنگی فلات ایران',
     summary:
-      'تمدن عیلام در شوش و انشان پیش از هخامنشیان زیست و مفاهیمی چون «کی‌تِن» (فرّ و حمایت الهی) و سنت‌های اداری و دینی‌اش در ایرانِ هخامنشی تداوم یافت.',
+      'تمدن ایلام در شوش و انشان پیش از هخامنشیان زیست و مفاهیمی چون «کی‌تِن» (فرّ و حمایت الهی) و سنت‌های اداری و دینی‌اش در ایرانِ هخامنشی تداوم یافت.',
     entityIds: ['kiten-elam', 'khvarenah', 'humban', 'inshushinak'],
     comparePair: ['kiten-elam', 'khvarenah'],
   },

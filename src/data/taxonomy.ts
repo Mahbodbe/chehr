@@ -11,8 +11,8 @@ export interface TraditionMeta {
 export const TRADITIONS: Record<TraditionId, TraditionMeta> = {
   elam: {
     id: 'elam',
-    label: 'ایرانِ پیشازرتشتی و عیلام',
-    shortLabel: 'عیلام باستان',
+    label: 'ایرانِ پیشازرتشتی و ایلام باستان (هَلتَمتی)',
+    shortLabel: 'ایلام باستان',
     colorVar: 'var(--trad-elam)',
     hex: '#6B8E7E',
   },

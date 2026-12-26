@@ -86,7 +86,7 @@ type TraditionFilter = TraditionId | 'all' | 'iran';
 const IRAN_TRADITIONS: TraditionId[] = ['iran-ancient', 'shahnameh', 'elam'];
 
 const QUICK_WORLDS: { id: TraditionFilter; name: string; colorVar: string; vibe: string }[] = [
-  { id: 'iran', name: 'ایران', colorVar: 'var(--trad-iran)', vibe: 'اوستا، شاهنامه و عیلام — نبرد نور و تاریکی و فرّه' },
+  { id: 'iran', name: 'ایران', colorVar: 'var(--trad-iran)', vibe: 'اوستا، شاهنامه و ایلام — نبرد نور و تاریکی و فرّه' },
   { id: 'egypt', name: 'مصر', colorVar: 'var(--trad-egypt)', vibe: 'ترازوی قلب، دنیای پس از مرگ و خدایان نیل' },
   { id: 'greece-rome', name: 'یونان و روم', colorVar: 'var(--trad-greece)', vibe: 'خدایان المپ، قهرمانان و تراژدی سرنوشت' },
   { id: 'norse', name: 'نورس', colorVar: 'var(--trad-norse)', vibe: 'درخت نُه جهان، اودین، ثور و پایان جهان' },

@@ -9,17 +9,17 @@ export interface TreeNodeData {
 export const MYTH_TREE: TreeNodeData[] = [
   {
     id: 'branch-iran-root',
-    label: 'ایران باستان، عیلام و شاهنامه',
-    note: 'از تمدن عیلام و اوستا تا کیهان‌شناسی بندهش، تبارنامه‌ی شاهنامه و جشن‌های کهن',
+    label: 'ایران باستان، ایلام و شاهنامه',
+    note: 'از تمدن ایلام و اوستا تا کیهان‌شناسی بندهش، تبارنامه‌ی شاهنامه و جشن‌های کهن',
     children: [
   {
     id: 'branch-elam-pre',
-    label: 'ایرانِ پیشازرتشتی و تمدن عیلام',
+    label: 'ایرانِ پیشازرتشتی و تمدن ایلام',
     note: 'کهن‌ترین لایه‌های دینی فلات ایران (۲۷۰۰ پ.م تا هندوایرانی باستان)',
     children: [
       {
         id: 'el-pantheon',
-        label: 'ایزدان بزرگ شوش و انشان (تمدن عیلام)',
+        label: 'ایزدان بزرگ شوش و انشان (تمدن ایلام)',
         children: [
           { id: 'el-inshu', label: 'اینشوشیناک (سرور شوش و داور مردگان)', entityId: 'inshushinak' },
           { id: 'el-humban', label: 'هومبان (خدای آسمان و تخت‌جمشید)', entityId: 'humban' },
@@ -34,12 +34,13 @@ export const MYTH_TREE: TreeNodeData[] = [
       },
       {
         id: 'el-sacred',
-        label: 'مفاهیم، خط و جغرافیای مقدس عیلام',
+        label: 'مفاهیم، نام‌شناسی، خط و جغرافیای مقدس ایلام باستان',
         children: [
+          { id: 'el-haltamti', label: 'هَلتَمتی (ایلام باستان — نام اصیل بومی)', entityId: 'haltamti-elam' },
           { id: 'el-kiten', label: 'کی‌تِن (فرّ و حمایت الهی)', entityId: 'kiten-elam' },
           { id: 'el-chogha', label: 'چغازنبیل و کورانگون', entityId: 'chogha-zanbil-kurangun' },
           { id: 'el-kulfarah', label: 'کول‌فرح و شکفت سلمان (ایذه)', entityId: 'kul-e-farah-shekaft-salman' },
-          { id: 'el-linear', label: 'خط عیلامی خطی (رمزگشایی ۲۰۲۲)', entityId: 'linear-elamite' },
+          { id: 'el-linear', label: 'خط ایلامی خطی (رمزگشایی ۲۰۲۲)', entityId: 'linear-elamite' },
         ],
       },
       {
