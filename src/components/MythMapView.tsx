@@ -230,14 +230,17 @@ export function MythMapView({
   const vw = MAP_BOUNDS.width / zoom;
   const vh = MAP_BOUNDS.height / zoom;
 
-  // Semantic Level-of-Detail (Google Maps style)
-  const lodLevel: 1 | 2 | 3 = zoom >= 2.2 ? 3 : zoom >= 1.45 ? 2 : 1;
+  // Semantic Level-of-Detail (Google Maps style, 4 progressive tiers!)
+  const lodLevel: 1 | 2 | 3 | 4 =
+    zoom >= 2.9 ? 4 : zoom >= 2.1 ? 3 : zoom >= 1.45 ? 2 : 1;
   const lodLabel =
-    lodLevel === 3
-      ? 'جزئیات عمیق و مسیرهای محلی'
-      : lodLevel === 2
-        ? 'مکان‌های نامدار و پیوندها'
-        : 'نمای کلی جهان';
+    lodLevel === 4
+      ? 'جزئیات کامل (همه‌ی مکان‌ها و مسیرها)'
+      : lodLevel === 3
+        ? 'مکان‌های فرعی و مسیرهای محلی'
+        : lodLevel === 2
+          ? 'مکان‌های نامدار و پیوندها'
+          : 'نمای کلی جهان';
 
   // Scale-compensated icon/font factor so labels stay crisp as you zoom in
   const invScale = 1 / Math.pow(zoom, 0.72);
@@ -512,10 +515,15 @@ export function MythMapView({
               })}
             </g>
 
-            {/* LOD 3 (>= 2.2x): Outgoing Local Mythic Connection Lines with labels right on the line */}
-            {lodLevel >= 3 && (
+            {/* LOD 3+ (>= 2.1x) OR when a place is selected: Outgoing Local Mythic Connection Lines */}
+            {(lodLevel >= 3 || activePlace) && (
               <g fill="none">
                 {LOCAL_MAP_LINKS.map((lnk) => {
+                  const isConnectedToPlace =
+                    activePlace !== null &&
+                    (lnk.fromPlaceId === activePlace.id || lnk.toPlaceId === activePlace.id);
+                  if (lodLevel < 3 && !isConnectedToPlace) return null;
+                  const dimmed = activePlace !== null && !isConnectedToPlace;
                   const a = projectGeo(lnk.fromLon, lnk.fromLat);
                   const b = projectGeo(lnk.toLon, lnk.toLat);
                   const mx = (a.x + b.x) / 2;
@@ -525,6 +533,7 @@ export function MythMapView({
                   return (
                     <g
                       key={lnk.id}
+                      opacity={dimmed ? 0.16 : 1}
                       style={{ cursor: lnk.entityId ? 'pointer' : 'default' }}
                       onClick={(ev) => {
                         ev.stopPropagation();
@@ -535,36 +544,48 @@ export function MythMapView({
                       <path d={d} stroke="transparent" strokeWidth={10 * invScale} />
                       <path
                         d={d}
-                        stroke={lnk.color}
-                        strokeWidth={1.5 * invScale}
-                        strokeDasharray={`${3.5 * invScale} ${2.5 * invScale}`}
-                        opacity={0.92}
+                        stroke={isConnectedToPlace ? '#fffaf3' : lnk.color}
+                        strokeWidth={(isConnectedToPlace ? 2.3 : 1.5) * invScale}
+                        strokeDasharray={
+                          isConnectedToPlace
+                            ? undefined
+                            : `${3.5 * invScale} ${2.5 * invScale}`
+                        }
+                        opacity={0.94}
                       />
-                      <text
-                        x={mx}
-                        y={midY - 4 * invScale}
-                        textAnchor="middle"
-                        fill="#fffaf3"
-                        fontSize={8.2 * invScale}
-                        fontWeight="600"
-                        stroke="#11161b"
-                        strokeWidth={2.4 * invScale}
-                        paintOrder="stroke"
-                        style={{ pointerEvents: 'none' }}
-                      >
-                        {lnk.label}
-                      </text>
+                      {(!dimmed || isConnectedToPlace) && (
+                        <text
+                          x={mx}
+                          y={midY - 4 * invScale}
+                          textAnchor="middle"
+                          fill="#fffaf3"
+                          fontSize={(isConnectedToPlace ? 8.8 : 8.0) * invScale}
+                          fontWeight={isConnectedToPlace ? '700' : '600'}
+                          stroke="#11161b"
+                          strokeWidth={2.4 * invScale}
+                          paintOrder="stroke"
+                          style={{ pointerEvents: 'none' }}
+                        >
+                          {lnk.label}
+                        </text>
+                      )}
                     </g>
                   );
                 })}
               </g>
             )}
 
-            {/* LOD 2 & LOD 3: Landmark Pins (Tier 1 at >=1.45x, Tier 2 at >=2.2x) */}
+            {/* LOD 2/3/4: Landmark Pins (Tier 1 at >=1.45x, Tier 2 at >=2.1x, Tier 3 at >=2.9x) */}
             {lodLevel >= 2 &&
               !activeArc &&
               allPlaces
-                .filter((pl) => pl.tier === 1 || lodLevel >= 3)
+                .filter(
+                  (pl) =>
+                    pl.tier === 1 ||
+                    (pl.tier === 2 && lodLevel >= 3) ||
+                    (pl.tier === 3 && lodLevel >= 4) ||
+                    pl.id === activePlace?.id
+                )
                 .map((pl) => {
                   const pt = projectGeo(pl.lon, pl.lat);
                   const isPlaceActive = activePlace?.id === pl.id;
@@ -585,7 +606,7 @@ export function MythMapView({
                       <circle
                         cx={pt.x}
                         cy={pt.y}
-                        r={(isPlaceActive ? 6.5 : pl.tier === 1 ? 4.4 : 3.5) * invScale}
+                        r={(isPlaceActive ? 6.5 : pl.tier === 1 ? 4.4 : pl.tier === 2 ? 3.5 : 3.0) * invScale}
                         fill={isPlaceActive ? '#fffaf3' : pl.tier === 1 ? '#f4efe6' : rColor}
                         stroke={isPlaceActive ? rColor : '#11161b'}
                         strokeWidth={1.6 * invScale}
@@ -595,7 +616,7 @@ export function MythMapView({
                         y={pt.y - 7.5 * invScale}
                         textAnchor="middle"
                         fill="#fffaf3"
-                        fontSize={(pl.tier === 1 ? 9.2 : 8.2) * invScale}
+                        fontSize={(pl.tier === 1 ? 9.2 : pl.tier === 2 ? 8.3 : 7.6) * invScale}
                         fontWeight={isPlaceActive || pl.tier === 1 ? '700' : '500'}
                         stroke="#11161b"
                         strokeWidth={2.5 * invScale}
@@ -758,7 +779,7 @@ export function MythMapView({
                           setSelectedPlaceId(next);
                           if (next) {
                             const pt = projectGeo(pl.lon, pl.lat);
-                            const z = Math.max(zoom, pl.tier === 2 ? 2.5 : 2.0);
+                            const z = Math.max(zoom, pl.tier === 3 ? 3.1 : pl.tier === 2 ? 2.4 : 2.0);
                             const nextVw = MAP_BOUNDS.width / z;
                             const nextVh = MAP_BOUNDS.height / z;
                             const clamped = clampViewport(z, pt.x - nextVw / 2, pt.y - nextVh / 2);

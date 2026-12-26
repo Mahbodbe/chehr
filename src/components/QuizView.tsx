@@ -19,15 +19,18 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 const SCOPE_LABELS: Record<QuizScope, string> = {
-  all: 'همه (۵ پرسش)',
+  all: 'همه',
   iran: 'ایران',
   egypt: 'مصر',
   greece: 'یونان و روم',
   norse: 'نورس',
 };
 
+const QUESTION_COUNTS = [5, 10, 15] as const;
+
 export function QuizView({ allEntities, onSelectEntity }: QuizViewProps) {
   const [scope, setScope] = useState<QuizScope>('all');
+  const [count, setCount] = useState<number>(5);
   const [seed, setSeed] = useState(0);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -37,13 +40,14 @@ export function QuizView({ allEntities, onSelectEntity }: QuizViewProps) {
   const questions = useMemo(() => {
     void seed;
     const pool = scope === 'all' ? QUESTION_BANK : QUESTION_BANK.filter((q) => q.scope === scope);
-    return shuffle(pool).slice(0, 5);
-  }, [scope, seed]);
+    return shuffle(pool).slice(0, Math.min(count, pool.length));
+  }, [scope, count, seed]);
 
   const current = questions[idx];
 
-  const reset = (nextScope: QuizScope = scope) => {
+  const reset = (nextScope: QuizScope = scope, nextCount: number = count) => {
     setScope(nextScope);
+    setCount(nextCount);
     setSeed((s) => s + 1);
     setIdx(0);
     setSelected(null);
@@ -148,9 +152,21 @@ export function QuizView({ allEntities, onSelectEntity }: QuizViewProps) {
               type="button"
               className="chip"
               aria-pressed={scope === sc}
-              onClick={() => reset(sc)}
+              onClick={() => reset(sc, count)}
             >
               {SCOPE_LABELS[sc]}
+            </button>
+          ))}
+          <span className="chip-group-label" style={{ marginInlineStart: 8 }}>تعداد:</span>
+          {QUESTION_COUNTS.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className="chip"
+              aria-pressed={count === n}
+              onClick={() => reset(scope, n)}
+            >
+              {n.toLocaleString('fa-IR')} پرسش
             </button>
           ))}
         </div>

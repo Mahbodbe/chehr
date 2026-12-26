@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Link2, Search } from 'lucide-react';
+import { ArrowLeftRight, Dices, Link2, Search } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 import { matchesSearchEntry, toSearchEntry } from '../utils/search';
@@ -15,14 +15,14 @@ interface CompareViewProps {
 }
 
 const COMPARE_PRESETS: { left: string; right: string; label: string }[] = [
+  { left: 'rostam', right: 'heracles', label: 'رستم ↔ هرکول' },
   { left: 'maat', right: 'asha', label: 'ماعت ↔ اَشَه' },
+  { left: 'zeus', right: 'odin', label: 'زئوس ↔ اودین' },
   { left: 'weighing-of-the-heart', right: 'chinvat-bridge', label: 'ترازوی قلب ↔ پل چینوَد' },
   { left: 'ra', right: 'mithra', label: 'رع ↔ مهر' },
   { left: 'apophis', right: 'jormungandr', label: 'آپوفیس ↔ یورمونگاند' },
   { left: 'anahita', right: 'aphrodite', label: 'آناهیتا ↔ آفرودیته' },
-  { left: 'ahura-mazda', right: 'two-spirits', label: 'هرمزد ↔ اهریمن' },
   { left: 'frashokereti', right: 'ragnarok', label: 'فرشگرد ↔ راگناروک' },
-  { left: 'rostam', right: 'esfandiyar', label: 'رستم ↔ اسفندیار' },
 ];
 
 function EntityCombobox({
@@ -119,16 +119,40 @@ export function CompareView({
 }: CompareViewProps) {
   const [leftId, setLeftId] = useState<string>(initialLeftId ?? 'maat');
   const [rightId, setRightId] = useState<string>(initialRightId ?? 'asha');
+  const [leftLensIdx, setLeftLensIdx] = useState(0);
+  const [rightLensIdx, setRightLensIdx] = useState(0);
 
   useEffect(() => {
-    if (initialLeftId && initialLeftId !== leftId) setLeftId(initialLeftId);
-    if (initialRightId && initialRightId !== rightId) setRightId(initialRightId);
+    if (initialLeftId && initialLeftId !== leftId) {
+      setLeftId(initialLeftId);
+      setLeftLensIdx(0);
+    }
+    if (initialRightId && initialRightId !== rightId) {
+      setRightId(initialRightId);
+      setRightLensIdx(0);
+    }
   }, [initialLeftId, initialRightId]);
 
   const updatePair = (nextLeft: string, nextRight: string) => {
     setLeftId(nextLeft);
     setRightId(nextRight);
+    setLeftLensIdx(0);
+    setRightLensIdx(0);
     onPairChange?.(nextLeft, nextRight);
+  };
+
+  const handleRandomPair = () => {
+    const pick = COMPARE_PRESETS[Math.floor(Math.random() * COMPARE_PRESETS.length)];
+    if (pick && (pick.left !== leftId || pick.right !== rightId)) {
+      updatePair(pick.left, pick.right);
+      return;
+    }
+    if (allEntities.length >= 2) {
+      const a = allEntities[Math.floor(Math.random() * allEntities.length)];
+      const others = allEntities.filter((e) => e.id !== a.id);
+      const b = others[Math.floor(Math.random() * others.length)];
+      if (a && b) updatePair(a.id, b.id);
+    }
   };
 
   const left = allEntities.find((e) => e.id === leftId) ?? allEntities[0];
@@ -148,54 +172,70 @@ export function CompareView({
         .filter((e): e is AtlasEntity => Boolean(e))
     : [];
 
-  const renderCol = (ent: AtlasEntity, onChange: (id: string) => void, label: string) => (
-    <div className="compare-col">
-      <EntityCombobox
-        entities={allEntities}
-        selected={ent}
-        onSelect={onChange}
-        label={label}
-      />
+  const renderCol = (
+    ent: AtlasEntity,
+    onChange: (id: string) => void,
+    label: string,
+    lensIdx: number,
+    setLensIdx: (i: number) => void
+  ) => {
+    const safeIdx = Math.min(lensIdx, Math.max(0, ent.lenses.length - 1));
+    const activeLens = ent.lenses[safeIdx];
+    return (
+      <div className="compare-col">
+        <EntityCombobox
+          entities={allEntities}
+          selected={ent}
+          onSelect={onChange}
+          label={label}
+        />
 
-      {ent.image && (
-        <div className="compare-img-wrap">
-          <img src={resolveAssetUrl(ent.image.url)} alt={ent.title} loading="eager" decoding="async" />
+        {ent.image && (
+          <div className="compare-img-wrap">
+            <img src={resolveAssetUrl(ent.image.url)} alt={ent.title} loading="eager" decoding="async" />
+          </div>
+        )}
+
+        <h3 className="entity-title" style={{ marginTop: 10 }}>
+          {ent.title}
+        </h3>
+        <span className="entity-native">{ent.nativeScript}</span>
+        <p className="entity-subtitle">{ent.subtitle}</p>
+
+        {ent.lenses.length > 1 && (
+          <div className="chip-row" style={{ marginBottom: 10 }}>
+            {ent.lenses.map((l, idx) => (
+              <button
+                key={l.label}
+                type="button"
+                className="chip"
+                aria-pressed={safeIdx === idx}
+                onClick={() => setLensIdx(idx)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="compare-meta-block">
+          <strong>روایت ({activeLens?.label}):</strong>
+          <p style={{ margin: '6px 0 0', lineHeight: 1.85 }}>
+            {activeLens?.narrative ? renderRichText(activeLens.narrative) : ''}
+          </p>
         </div>
-      )}
 
-      <h3 className="entity-title" style={{ marginTop: 10 }}>
-        {ent.title}
-      </h3>
-      <span className="entity-native">{ent.nativeScript}</span>
-      <p className="entity-subtitle">{ent.subtitle}</p>
-
-      <div className="compare-meta-block">
-        <strong>دوره:</strong> {ent.era}
+        <button
+          type="button"
+          className="btn"
+          style={{ marginTop: 12 }}
+          onClick={() => onSelectEntity(ent.id)}
+        >
+          باز کردن پرونده‌ی کامل «{ent.title}»
+        </button>
       </div>
-      <div className="compare-meta-block">
-        <strong>سنت‌ها:</strong>{' '}
-        {ent.traditions.map((t) => TRADITIONS[t].shortLabel).join('، ')}
-      </div>
-      <div className="compare-meta-block">
-        <strong>ریشه‌شناسی:</strong> {ent.etymology}
-      </div>
-      <div className="compare-meta-block">
-        <strong>روایت نخست ({ent.lenses[0]?.label}):</strong>
-        <p style={{ margin: '6px 0 0', lineHeight: 1.85 }}>
-          {ent.lenses[0]?.narrative ? renderRichText(ent.lenses[0].narrative) : ''}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        className="btn"
-        style={{ marginTop: 12 }}
-        onClick={() => onSelectEntity(ent.id)}
-      >
-        باز کردن پرونده‌ی کامل «{ent.title}»
-      </button>
-    </div>
-  );
+    );
+  };
 
   return (
     <section className="compare-panel" aria-label="مقایسه‌ی دو جُستار کنار هم">
@@ -211,6 +251,28 @@ export function CompareView({
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
             هر دو شخصیت، ایزد، دیو یا مفهوم را از میان {toFaDigits(allEntities.length)} جُستار جست‌وجو و انتخاب کنید و ریشه، دوره و روایتشان را کنار هم ببینید.
           </div>
+        </div>
+        <div className="chip-row">
+          <button
+            type="button"
+            className="btn"
+            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+            onClick={() => updatePair(right.id, left.id)}
+            title="جابه‌جایی دو ستون"
+          >
+            <ArrowLeftRight size={14} />
+            جابه‌جایی
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+            onClick={handleRandomPair}
+            title="مقایسه‌ی تصادفی جذاب"
+          >
+            <Dices size={14} />
+            مقایسه‌ی تصادفی
+          </button>
         </div>
         <div className="chip-row">
           {COMPARE_PRESETS.map((p) => (
@@ -255,8 +317,42 @@ export function CompareView({
       )}
 
       <div className="compare-grid">
-        {renderCol(left, (id) => updatePair(id, rightId), 'انتخاب جُستار نخست')}
-        {renderCol(right, (id) => updatePair(leftId, id), 'انتخاب جُستار دوم')}
+        {renderCol(left, (id) => updatePair(id, rightId), 'انتخاب جُستار نخست', leftLensIdx, setLeftLensIdx)}
+        {renderCol(right, (id) => updatePair(leftId, id), 'انتخاب جُستار دوم', rightLensIdx, setRightLensIdx)}
+      </div>
+
+      <div className="compare-table-wrap" aria-label="جدول مقایسه‌ی ردیف‌به‌ردیف">
+        <table className="compare-table">
+          <thead>
+            <tr>
+              <th>ویژگی</th>
+              <th>{left.title}</th>
+              <th>{right.title}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>گونه</th>
+              <td>{ENTITY_KINDS[left.kind].label}</td>
+              <td>{ENTITY_KINDS[right.kind].label}</td>
+            </tr>
+            <tr>
+              <th>تمدن و فرهنگ</th>
+              <td>{left.traditions.map((t) => TRADITIONS[t].shortLabel).join('، ')}</td>
+              <td>{right.traditions.map((t) => TRADITIONS[t].shortLabel).join('، ')}</td>
+            </tr>
+            <tr>
+              <th>دوره</th>
+              <td>{left.era}</td>
+              <td>{right.era}</td>
+            </tr>
+            <tr>
+              <th>ریشه‌شناسی</th>
+              <td>{left.etymology}</td>
+              <td>{right.etymology}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   );

@@ -149,6 +149,7 @@ export function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const { bookmarks, toggleBookmark } = useBookmarks(VALID_ENTITY_IDS);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
+  const [graphFocusId, setGraphFocusId] = useState<string | null>(null);
   const [fullEntities, setFullEntities] = useState<AtlasEntity[] | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -267,6 +268,17 @@ export function App() {
     setViewMode(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
+  };
+
+  const openInGraph = (entityId: string) => {
+    setActiveEntityId(null);
+    setSearchQuery('');
+    setSelectedTradition('all');
+    setSelectedKind('all');
+    setOnlyMultiTradition(false);
+    setOnlyBookmarked(false);
+    setGraphFocusId(entityId);
+    switchView('graph');
   };
 
   const handleResetHome = () => {
@@ -1022,6 +1034,19 @@ export function App() {
                             aria-label="نشانه‌گذاری‌شده"
                           />
                         )}
+                        <button
+                          type="button"
+                          className="card-graph-btn"
+                          title="مشاهده در مرکز شبکه‌ی پیوندها"
+                          aria-label={`نمایش ${entity.title} در مرکز شبکه‌ی پیوندها`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openInGraph(entity.id);
+                          }}
+                        >
+                          <Network size={13} />
+                          <span>شبکه</span>
+                        </button>
                         <span className="card-read-more" aria-hidden="true">
                           ادامه مطلب
                           <ArrowLeft size={13} />
@@ -1067,6 +1092,7 @@ export function App() {
             <ConstellationGraph
               entities={filteredEntities}
               onSelectEntity={(id) => setActiveEntityId(id)}
+              initialFocusId={graphFocusId}
               onComparePair={(left, right) => {
                 setComparePair([left, right]);
                 switchView('compare');

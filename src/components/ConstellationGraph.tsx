@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Focus, Maximize2, RotateCcw, Search, Share2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { AtlasEntity, TraditionId } from '../types/atlas';
 import { RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -8,6 +8,7 @@ interface ConstellationGraphProps {
   entities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
   onComparePair?: (leftId: string, rightId: string) => void;
+  initialFocusId?: string | null;
 }
 
 type GraphMode = 'focus' | 'bridges';
@@ -44,12 +45,23 @@ export function ConstellationGraph({
   entities,
   onSelectEntity,
   onComparePair,
+  initialFocusId,
 }: ConstellationGraphProps) {
   const [mode, setMode] = useState<GraphMode>('focus');
   const [showAllCluster, setShowAllCluster] = useState(false);
   const [focusId, setFocusId] = useState<string>(() =>
-    entities.find((e) => e.id === 'ahura-mazda')?.id ?? entities[0]?.id ?? ''
+    initialFocusId ?? entities.find((e) => e.id === 'ahura-mazda')?.id ?? entities[0]?.id ?? ''
   );
+
+  useEffect(() => {
+    if (initialFocusId) {
+      setFocusId(initialFocusId);
+      setMode('focus');
+      setSelectedEdgeKey(null);
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
+    }
+  }, [initialFocusId]);
   const [focusSearch, setFocusSearch] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedEdgeKey, setSelectedEdgeKey] = useState<string | null>(null);

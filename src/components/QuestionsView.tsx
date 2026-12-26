@@ -1,6 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, MessageSquarePlus, MessagesSquare, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ExternalLink, HelpCircle, MessageSquarePlus, MessagesSquare, RefreshCw } from 'lucide-react';
 import { toFaDigits } from '../utils/formatText';
+
+const FREQUENT_QUESTIONS: { id: string; q: string; a: string }[] = [
+  {
+    id: 'faq-daeva',
+    q: 'تفاوت «دیو» در ایران و «دِوا» در هند چیست؟',
+    a: 'هر دو از یک ریشه‌ی هندوایرانی می‌آیند. در ریگ‌ودای هند «دِوا» (Deva) به معنای خدای روشن و نیک است و «اسورا» به‌تدریج سویه‌ی تیره گرفت؛ اما در ایران باستان و اصلاحات زرتشت، «اهورا» (سرورِ دانا) در صدر قرار گرفت و «دئوه / دیو» به نیروهای فریب و آشوب گفته شد.',
+  },
+  {
+    id: 'faq-farrah',
+    q: 'فرق «فرّه کیانی» با «فروهر / فرَوَشی» چیست؟',
+    a: '«فرّه» (خورنه) شکوه، بخت و تأیید ایزدی است که به شهریاران و پهلوانان دادگر می‌رسد و در صورت ستمگری از آنان می‌گریزد (مثل جمشید). اما «فروشی» (فروهر) گوهرِ آسمانی و نگهبانِ ازلی هر انسان و آفریده‌ی نیک است.',
+  },
+  {
+    id: 'faq-shahnameh',
+    q: 'چرا در شاهنامه به‌جای «اهورامزدا» معمولاً «یزدان» و «خداوند جان و خرد» آمده است؟',
+    a: 'فردوسی در قرن چهارم هجری، حماسه‌ی کهن ایران را به فارسیِ دریِ روزگار خود سرود. «یزدان» شکلِ جمع/احترامی از ریشه‌ی اوستاییِ «یزته» (شایسته‌ی ستایش) است که در فارسی میانه و کلاسیک برای خداوندِ یکتا به کار می‌رفت.',
+  },
+  {
+    id: 'faq-mithra',
+    q: 'آیا میترائیسم رومی همان آیین مهر در ایران باستان است؟',
+    a: 'ریشه‌ی نام و برخی نمادهای خورشیدی و پیمان از ایرانِ باستان و آناتولی گرفته شد، اما میترائیسم رومی (قرن ۱ تا ۴ میلادی) یک آیینِ رازآمیزِ سربازان رومی با ساختار غارمانند (میترائوم) و صحنه‌ی گاوکشیِ ویژه بود که با مهرِ اوستایی تفاوت‌های بنیادین داشت.',
+  },
+  {
+    id: 'faq-end',
+    q: 'تفاوت «فرشگرد» در ایران با «رگناروک» در اساطیر نورس چیست؟',
+    a: 'در رگناروکِ نورس، تقدیر سرنوشتی تراژیک دارد و بسیاری از خدایان بزرگ (اودین، ثور، تیر) کشته می‌شوند و جهان می‌سوزد تا جهانی تازه سر برآورد. در فرشگردِ ایرانی، اهریمن و دروغ به‌طور کامل از میان می‌روند و جهان برای همیشه به نوسازی، جاودانگی و بی‌مرگی می‌رسد.',
+  },
+  {
+    id: 'faq-afterlife',
+    q: 'ترازوی قلبِ مصر با پل چینوَدِ ایران چه شباهتی دارد؟',
+    a: 'در هر دو سنت، سرنوشت پس از مرگ نه بر پایه‌ی تبار، بلکه بر پایه‌ی داوریِ اخلاقی است: در مصر قلبِ درگذشته با پرِ ماعت (حقیقت و نظم) سنجیده می‌شود و در ایران رشن ترازوی دادگری را بر سر پل چینوَد می‌گیرد.',
+  },
+  {
+    id: 'faq-elam',
+    q: 'تمدن عیلام چه ارتباطی با ایرانِ هخامنشی دارد؟',
+    a: 'عیلامیان بیش از دو هزار سال پیش از هخامنشیان در خوزستان (شوش) و فارس (انشان) زیستند. کوروش بزرگ خود را «شاه انشان» نامید و بسیاری از سنت‌های اداری، خط، مفهوم «کی‌تِن» (فرّ) و حتی نام ایزد «هومبان» در الواح باروی تخت‌جمشید زنده ماند.',
+  },
+];
 
 interface GitHubIssue {
   id: number;
@@ -26,6 +64,7 @@ export function QuestionsView() {
   const [error, setError] = useState<string | null>(null);
   const [qTitle, setQTitle] = useState('');
   const [qBody, setQBody] = useState('');
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FREQUENT_QUESTIONS[0].id);
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchQuestions = useCallback(async () => {
@@ -96,6 +135,32 @@ export function QuestionsView() {
           <RefreshCw size={14} />
           بروزرسانی فهرست
         </button>
+      </div>
+
+      <div className="faq-section" aria-label="پرسش‌های پرتکرار">
+        <h3 className="faq-heading">
+          <HelpCircle size={16} color="var(--accent-bronze)" />
+          پرسش‌های پرتکرار و پاسخ‌های مستند
+        </h3>
+        <div className="faq-list">
+          {FREQUENT_QUESTIONS.map((item) => {
+            const isOpen = openFaqId === item.id;
+            return (
+              <div key={item.id} className="faq-item">
+                <button
+                  type="button"
+                  className="faq-trigger"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                >
+                  <span>{item.q}</span>
+                  {isOpen ? <ChevronDown size={16} /> : <ChevronLeft size={16} />}
+                </button>
+                {isOpen && <p className="faq-answer">{item.a}</p>}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <form className="question-form" onSubmit={handleSubmit}>

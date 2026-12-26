@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, CalendarDays, Flame, Leaf, Sparkles } from 'lucide-react';
+import { BookOpen, CalendarDays, Flame, HelpCircle, Leaf, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import {
   daysUntilFestival,
@@ -41,7 +41,26 @@ function doyToZoro(doy: number) {
   };
 }
 
+const CALENDAR_GLOSSARY: { id: string; term: string; desc: string }[] = [
+  {
+    id: 'nabor',
+    term: 'روز نَبُر',
+    desc: 'چهار روز در هر ماه (بهمن، ماه، گوش و رام) که در سنت زرتشتی به احترام جانوران از کشتار و خوردن گوشت پرهیز می‌شود.',
+  },
+  {
+    id: 'gahanbar',
+    term: 'گهنبار',
+    desc: 'شش جشنِ پنج‌روزه‌ی فصلی در طول سال که یادآور شش مرحله‌ی آفرینش جهان (آسمان، آب، زمین، گیاه، جانور و انسان) است.',
+  },
+  {
+    id: 'panjeh',
+    term: 'پنجه‌ی وَه',
+    desc: 'پنج روزِ پایانی سال (در سال کبیسه شش روز) پس از دوازده ماه ۳۰روزه که به نام پنج سرودِ گات‌ها نام‌گذاری شده است.',
+  },
+];
+
 export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps) {
+  const [activeTermId, setActiveTermId] = useState<string | null>(null);
   const today = useMemo(() => new Date(), []);
   const todayPersian = useMemo(() => getPersianParts(today), [today]);
 
@@ -185,7 +204,8 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
           />
           <button
             type="button"
-            className="chip"
+            className="btn"
+            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
             onClick={() => {
               setSolarYear(todayPersian.jy);
               setSolarMonth(todayPersian.jm);
@@ -193,10 +213,49 @@ export function CalendarView({ allEntities, onSelectEntity }: CalendarViewProps)
               setViewMonth(doyToZoro(jalaliToDoy(todayPersian.jm, todayPersian.jd)).zm);
             }}
           >
-            امروز
+            بازگشت به امروز
           </button>
         </div>
       </div>
+
+      <div className="cal-glossary-bar">
+        <span className="chip-group-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <HelpCircle size={14} color="var(--accent-bronze)" />
+          راهنمای اصطلاحات:
+        </span>
+        {CALENDAR_GLOSSARY.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="chip"
+            aria-pressed={activeTermId === item.id}
+            onClick={() => setActiveTermId(activeTermId === item.id ? null : item.id)}
+          >
+            {item.term}
+          </button>
+        ))}
+      </div>
+
+      {activeTermId && (() => {
+        const term = CALENDAR_GLOSSARY.find((t) => t.id === activeTermId);
+        if (!term) return null;
+        return (
+          <div className="cal-glossary-card" role="status">
+            <div>
+              <strong>{term.term}:</strong> {term.desc}
+            </div>
+            <button
+              type="button"
+              className="btn btn-icon"
+              style={{ width: 28, height: 28, flexShrink: 0 }}
+              onClick={() => setActiveTermId(null)}
+              aria-label="بستن توضیح"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        );
+      })()}
 
       {/* Selected Day / Today Highlight Card */}
       <div className="cal-summary-grid">
