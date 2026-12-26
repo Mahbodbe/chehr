@@ -486,11 +486,12 @@ export function App() {
 
           <button
             type="button"
-            className="btn"
+            className="btn btn-icon"
             onClick={handleRandomExplore}
+            title="کاوش تصادفی"
+            aria-label="کاوش تصادفی"
           >
-            <Dices size={16} />
-            کاوش تصادفی
+            <Dices size={17} />
           </button>
 
           <ThemeToggle />
