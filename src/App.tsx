@@ -901,6 +901,10 @@ export function App() {
                 setActiveStoryId(storyId);
                 switchView('stories');
               }}
+              onComparePair={(left, right) => {
+                setComparePair([left, right]);
+                switchView('compare');
+              }}
             />
           ) : viewMode === 'quiz' ? (
             <QuizView
@@ -1063,6 +1067,10 @@ export function App() {
             <ConstellationGraph
               entities={filteredEntities}
               onSelectEntity={(id) => setActiveEntityId(id)}
+              onComparePair={(left, right) => {
+                setComparePair([left, right]);
+                switchView('compare');
+              }}
             />
           )}
         </Suspense>

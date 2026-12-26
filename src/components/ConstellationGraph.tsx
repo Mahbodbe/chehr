@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
-import { Focus, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowLeftRight, Focus, Maximize2, RotateCcw, Search, Share2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { AtlasEntity, TraditionId } from '../types/atlas';
 import { RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
+import { toFaDigits } from '../utils/formatText';
 
 interface ConstellationGraphProps {
   entities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
+  onComparePair?: (leftId: string, rightId: string) => void;
 }
 
-type GraphMode = 'focus' | 'cluster';
+type GraphMode = 'focus' | 'bridges';
 
 interface NodePos {
   entity: AtlasEntity;
@@ -18,21 +20,49 @@ interface NodePos {
   isMulti: boolean;
 }
 
+interface GraphEdge {
+  key: string;
+  from: NodePos;
+  to: NodePos;
+  type: AtlasEntity['relations'][number]['type'];
+  note: string;
+}
+
 const W = 1120;
 const H = 660;
 const CX = W / 2;
 const CY = H / 2;
 
+const STARTER_FOCUS_IDS = ['ahura-mazda', 'rostam', 'zeus', 'odin', 'osiris'];
+
+function majorCivilization(t: TraditionId): string {
+  if (t === 'iran-ancient' || t === 'shahnameh' || t === 'elam') return 'iran';
+  return t;
+}
+
 export function ConstellationGraph({
   entities,
   onSelectEntity,
+  onComparePair,
 }: ConstellationGraphProps) {
   const [mode, setMode] = useState<GraphMode>('focus');
+  const [showAllCluster, setShowAllCluster] = useState(false);
   const [focusId, setFocusId] = useState<string>(() =>
     entities.find((e) => e.id === 'ahura-mazda')?.id ?? entities[0]?.id ?? ''
   );
+  const [focusSearch, setFocusSearch] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [selectedEdgeKey, setSelectedEdgeKey] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    origPanX: number;
+    origPanY: number;
+  }>({ active: false, moved: false, startX: 0, startY: 0, origPanX: 0, origPanY: 0 });
 
   const entityMap = useMemo(() => {
     const m = new Map<string, AtlasEntity>();
@@ -40,7 +70,6 @@ export function ConstellationGraph({
     return m;
   }, [entities]);
 
-  // Build bidirectional adjacency for clean Focus / Ego network
   const adjacency = useMemo(() => {
     const adj = new Map<
       string,
@@ -66,15 +95,23 @@ export function ConstellationGraph({
 
   const effectiveFocusId = entityMap.has(focusId) ? focusId : (entities[0]?.id ?? '');
 
-  // Layout for Focus Mode (center node + 1-hop neighbors + 2-hop outer arc — ALWAYS crisp & readable!)
+  // Search suggestions for focus picker
+  const focusMatches = useMemo(() => {
+    const q = focusSearch.trim().toLowerCase();
+    if (!q) return [];
+    return entities
+      .filter((e) => e.title.toLowerCase().includes(q) || e.id.toLowerCase().includes(q))
+      .slice(0, 8);
+  }, [entities, focusSearch]);
+
+  // Layout 1: Focus Mode (center + 1-hop + 2-hop)
   const focusLayout = useMemo(() => {
     const center = entityMap.get(effectiveFocusId);
-    if (!center) return { nodes: [] as NodePos[], edges: [] as { key: string; from: NodePos; to: NodePos; type: AtlasEntity['relations'][number]['type'] }[] };
+    if (!center) return { nodes: [] as NodePos[], edges: [] as GraphEdge[] };
 
     const directRels = adjacency.get(center.id) ?? [];
     const hop1Ids = Array.from(new Set(directRels.map((r) => r.targetId))).slice(0, 14);
 
-    // Gather up to 16 second-hop nodes
     const hop2Set = new Set<string>();
     for (const h1 of hop1Ids) {
       for (const r of adjacency.get(h1) ?? []) {
@@ -123,7 +160,7 @@ export function ConstellationGraph({
 
     const posMap = new Map(nodes.map((n) => [n.entity.id, n]));
     const seen = new Set<string>();
-    const edges: { key: string; from: NodePos; to: NodePos; type: AtlasEntity['relations'][number]['type'] }[] = [];
+    const edges: GraphEdge[] = [];
 
     for (const n of nodes) {
       for (const r of adjacency.get(n.entity.id) ?? []) {
@@ -132,18 +169,43 @@ export function ConstellationGraph({
         const key = [n.entity.id, t.entity.id].sort().join('--');
         if (seen.has(key)) continue;
         seen.add(key);
-        edges.push({ key, from: n, to: t, type: r.type });
+        edges.push({ key, from: n, to: t, type: r.type, note: r.note });
       }
     }
 
     return { nodes, edges };
   }, [effectiveFocusId, entityMap, adjacency]);
 
-  // Layout for Clustered Mode (grouped cleanly by primary tradition into non-overlapping columns/clusters)
-  const clusterLayout = useMemo(() => {
+  // Layout 2: Cross-Civilization Bridges (default readable overview) OR Full Cluster
+  const overviewLayout = useMemo(() => {
+    let subset = entities;
+    if (!showAllCluster) {
+      // Score entities by how many cross-civilization links they have
+      const crossScore = new Map<string, number>();
+      for (const e of entities) {
+        const myCiv = majorCivilization(e.traditions[0]);
+        let score = 0;
+        for (const r of adjacency.get(e.id) ?? []) {
+          const other = entityMap.get(r.targetId);
+          if (other && majorCivilization(other.traditions[0]) !== myCiv) {
+            score += 1;
+          }
+        }
+        if (score > 0) crossScore.set(e.id, score);
+      }
+      const ranked = Array.from(crossScore.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 38)
+        .map(([id]) => entityMap.get(id)!)
+        .filter(Boolean);
+      if (ranked.length >= 6) {
+        subset = ranked;
+      }
+    }
+
     const groups = new Map<TraditionId, AtlasEntity[]>();
     for (const t of Object.keys(TRADITIONS) as TraditionId[]) groups.set(t, []);
-    for (const e of entities) {
+    for (const e of subset) {
       groups.get(e.traditions[0])?.push(e);
     }
 
@@ -173,8 +235,8 @@ export function ConstellationGraph({
 
       const subCols = Math.ceil(Math.sqrt(list.length * 1.4));
       const subRows = Math.ceil(list.length / subCols);
-      const padX = Math.min(68, (cellW - 44) / Math.max(subCols, 1));
-      const padY = Math.min(44, (cellH - 64) / Math.max(subRows, 1));
+      const padX = Math.min(showAllCluster ? 68 : 96, (cellW - 44) / Math.max(subCols, 1));
+      const padY = Math.min(showAllCluster ? 44 : 62, (cellH - 64) / Math.max(subRows, 1));
 
       list.forEach((entity, idx) => {
         const sc = idx % subCols;
@@ -193,24 +255,56 @@ export function ConstellationGraph({
 
     const posMap = new Map(nodes.map((n) => [n.entity.id, n]));
     const seen = new Set<string>();
-    const edges: { key: string; from: NodePos; to: NodePos; type: AtlasEntity['relations'][number]['type'] }[] = [];
+    const edges: GraphEdge[] = [];
 
     for (const n of nodes) {
       for (const r of adjacency.get(n.entity.id) ?? []) {
         const t = posMap.get(r.targetId);
         if (!t) continue;
+        if (
+          !showAllCluster &&
+          majorCivilization(n.entity.traditions[0]) === majorCivilization(t.entity.traditions[0])
+        ) {
+          continue;
+        }
         const key = [n.entity.id, t.entity.id].sort().join('--');
         if (seen.has(key)) continue;
         seen.add(key);
-        edges.push({ key, from: n, to: t, type: r.type });
+        edges.push({ key, from: n, to: t, type: r.type, note: r.note });
       }
     }
 
     return { nodes, edges, clusterHeaders };
-  }, [entities, adjacency]);
+  }, [entities, entityMap, adjacency, showAllCluster]);
 
-  const activeNodes = mode === 'focus' ? focusLayout.nodes : clusterLayout.nodes;
-  const activeEdges = mode === 'focus' ? focusLayout.edges : clusterLayout.edges;
+  const activeNodes = mode === 'focus' ? focusLayout.nodes : overviewLayout.nodes;
+  const activeEdges = mode === 'focus' ? focusLayout.edges : overviewLayout.edges;
+
+  const activeRelation: GraphEdge | null = useMemo(() => {
+    if (selectedEdgeKey) {
+      const exact = activeEdges.find((e) => e.key === selectedEdgeKey);
+      if (exact) return exact;
+    }
+    if (hoveredId) {
+      const byHover = activeEdges.find(
+        (e) =>
+          (mode === 'focus' &&
+            ((e.from.entity.id === effectiveFocusId && e.to.entity.id === hoveredId) ||
+              (e.to.entity.id === effectiveFocusId && e.from.entity.id === hoveredId))) ||
+          e.from.entity.id === hoveredId ||
+          e.to.entity.id === hoveredId
+      );
+      if (byHover) return byHover;
+    }
+    if (mode === 'focus') {
+      return (
+        activeEdges.find(
+          (e) => e.from.entity.id === effectiveFocusId || e.to.entity.id === effectiveFocusId
+        ) ?? activeEdges[0] ?? null
+      );
+    }
+    return activeEdges[0] ?? null;
+  }, [activeEdges, selectedEdgeKey, hoveredId, mode, effectiveFocusId]);
 
   const connectedIds = useMemo(() => {
     if (!hoveredId) return null;
@@ -224,20 +318,66 @@ export function ConstellationGraph({
 
   const viewW = W / zoom;
   const viewH = H / zoom;
-  const viewX = (W - viewW) / 2;
-  const viewY = (H - viewH) / 2;
+  const viewX = (W - viewW) / 2 - pan.x;
+  const viewY = (H - viewH) / 2 - pan.y;
+
+  const resetViewport = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    dragRef.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      origPanX: pan.x,
+      origPanY: pan.y,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (!dragRef.current.moved && Math.hypot(dx, dy) > 5) {
+      dragRef.current.moved = true;
+    }
+    if (dragRef.current.moved) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const scaleX = viewW / Math.max(rect.width, 1);
+      const scaleY = viewH / Math.max(rect.height, 1);
+      setPan({
+        x: dragRef.current.origPanX + dx * scaleX,
+        y: dragRef.current.origPanY + dy * scaleY,
+      });
+    }
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current.active = false;
+  };
+
+  const starterEntities = useMemo(
+    () => STARTER_FOCUS_IDS.map((id) => entityMap.get(id)).filter((e): e is AtlasEntity => Boolean(e)),
+    [entityMap]
+  );
 
   return (
     <section className="graph-panel" aria-label="شبکه‌ی پیوندهای اساطیر و فلسفه">
       <div className="graph-toolbar">
         <div>
           <strong style={{ fontSize: '0.96rem' }}>
-            شبکه‌ی هوشمند پیوندها ({entities.length} جُستار)
+            شبکه‌ی پیوندها ({toFaDigits(activeNodes.length)} گره • {toFaDigits(activeEdges.length)} پیوند)
           </strong>
           <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
             {mode === 'focus'
-              ? 'روی هر گره کلیک کنید تا به مرکز شبکه بیاید؛ روی دکمه‌ی «باز کردن پرونده» یا گره‌ی مرکزی بزنید تا جُستارش باز شود.'
-              : 'نمای خوشه‌ایِ همه‌ی سنت‌ها: موس را روی هر گره ببرید تا پیوندهایش روشن شود؛ با کلیک روی گره وارد حالت تمرکز شوید.'}
+              ? 'روی هر خط یا گره کلیک کنید تا دلیل پیوند را ببینید؛ برای جابه‌جایی صفحه، گراف را با موس بکشید.'
+              : showAllCluster
+                ? 'نمای خوشه‌ای کل شبکه: موس را روی هر گره ببرید یا روی خط‌ها کلیک کنید.'
+                : 'پل‌های میان‌تمدنی: فقط پیوندهایی که دو تمدن مختلف را به هم وصل می‌کنند.'}
           </div>
         </div>
 
@@ -249,43 +389,49 @@ export function ConstellationGraph({
               aria-pressed={mode === 'focus'}
               onClick={() => {
                 setMode('focus');
-                setZoom(1);
+                setSelectedEdgeKey(null);
+                resetViewport();
               }}
             >
               <Focus size={14} />
-              حالت تمرکز (خلوت)
+              حالت تمرکز
             </button>
             <button
               type="button"
               className="view-tab"
-              aria-pressed={mode === 'cluster'}
-              onClick={() => setMode('cluster')}
+              aria-pressed={mode === 'bridges'}
+              onClick={() => {
+                setMode('bridges');
+                setSelectedEdgeKey(null);
+                resetViewport();
+              }}
             >
-              <Maximize2 size={14} />
-              نمای خوشه‌ای کل شبکه
+              <Share2 size={14} />
+              پل‌های میان‌تمدنی
             </button>
           </div>
 
-          {mode === 'focus' && (
-            <select
-              className="graph-select"
-              value={effectiveFocusId}
-              onChange={(e) => setFocusId(e.target.value)}
-              aria-label="انتخاب جُستار مرکزی"
+          {mode === 'bridges' && (
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={showAllCluster}
+              onClick={() => {
+                setShowAllCluster((v) => !v);
+                setSelectedEdgeKey(null);
+                resetViewport();
+              }}
             >
-              {entities.map((e) => (
-                <option key={e.id} value={e.id}>
-                  مرکز: {e.title}
-                </option>
-              ))}
-            </select>
+              <Maximize2 size={13} />
+              نمایش همه‌ی {toFaDigits(entities.length)} جُستار
+            </button>
           )}
 
           <div style={{ display: 'inline-flex', gap: 6 }}>
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.25).toFixed(2)))}
+              onClick={() => setZoom((z) => Math.min(2.4, +(z + 0.3).toFixed(2)))}
               aria-label="بزرگ‌نمایی گراف"
               title="بزرگ‌نمایی"
             >
@@ -294,7 +440,7 @@ export function ConstellationGraph({
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.25).toFixed(2)))}
+              onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.3).toFixed(2)))}
               aria-label="کوچک‌نمایی گراف"
               title="کوچک‌نمایی"
             >
@@ -303,9 +449,9 @@ export function ConstellationGraph({
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => setZoom(1)}
-              aria-label="بازنشانی بزرگ‌نمایی گراف"
-              title="بازنشانی زوم"
+              onClick={resetViewport}
+              aria-label="بازنشانی نمای گراف"
+              title="بازنشانی زوم و موقعیت"
             >
               <RotateCcw size={15} />
             </button>
@@ -313,24 +459,109 @@ export function ConstellationGraph({
         </div>
       </div>
 
-      <div className="graph-legend" style={{ marginBottom: 12 }}>
-        {Object.values(TRADITIONS).map((t) => (
-          <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span className="trad-dot" style={{ backgroundColor: t.hex }} />
-            {t.shortLabel}
-          </span>
-        ))}
-        {mode === 'focus' && effectiveFocusId && (
-          <button
-            type="button"
-            className="btn"
-            style={{ padding: '4px 12px', fontSize: '0.78rem', marginInlineStart: 'auto' }}
-            onClick={() => onSelectEntity(effectiveFocusId)}
-          >
-            باز کردن پرونده‌ی «{entityMap.get(effectiveFocusId)?.title}»
-          </button>
-        )}
-      </div>
+      {mode === 'focus' && (
+        <div className="graph-focus-bar">
+          <div className="graph-search-wrap">
+            <Search size={14} className="graph-search-icon" />
+            <input
+              type="search"
+              className="graph-search-input"
+              value={focusSearch}
+              onChange={(e) => setFocusSearch(e.target.value)}
+              placeholder={`تغییر مرکز (فعلی: ${entityMap.get(effectiveFocusId)?.title ?? ''})`}
+              aria-label="جست‌وجوی جُستار مرکزی"
+            />
+            {focusMatches.length > 0 && (
+              <div className="graph-search-dropdown" role="listbox">
+                {focusMatches.map((ent) => (
+                  <button
+                    key={ent.id}
+                    type="button"
+                    className="graph-search-option"
+                    onClick={() => {
+                      setFocusId(ent.id);
+                      setFocusSearch('');
+                      setSelectedEdgeKey(null);
+                      resetViewport();
+                    }}
+                  >
+                    <span
+                      className="trad-dot"
+                      style={{ backgroundColor: TRADITIONS[ent.traditions[0]].colorVar }}
+                    />
+                    <span>{ent.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="chip-row">
+            <span className="chip-group-label">شروع پیشنهادی:</span>
+            {starterEntities.map((ent) => (
+              <button
+                key={ent.id}
+                type="button"
+                className="chip"
+                aria-pressed={effectiveFocusId === ent.id}
+                onClick={() => {
+                  setFocusId(ent.id);
+                  setSelectedEdgeKey(null);
+                  resetViewport();
+                }}
+              >
+                <span
+                  className="trad-dot"
+                  style={{ backgroundColor: TRADITIONS[ent.traditions[0]].colorVar }}
+                />
+                {ent.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeRelation && (
+        <div className="graph-relation-card" aria-live="polite">
+          <div className="graph-relation-head">
+            <span className="graph-relation-pair">
+              <strong>{activeRelation.from.entity.title}</strong>
+              <span className="graph-relation-badge">
+                {RELATION_LABELS[activeRelation.type]}
+              </span>
+              <strong>{activeRelation.to.entity.title}</strong>
+            </span>
+            <div className="graph-relation-actions">
+              {onComparePair && (
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ padding: '4px 11px', fontSize: '0.78rem' }}
+                  onClick={() =>
+                    onComparePair(activeRelation.from.entity.id, activeRelation.to.entity.id)
+                  }
+                >
+                  <ArrowLeftRight size={13} />
+                  مقایسه‌ی این دو
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: '4px 11px', fontSize: '0.78rem' }}
+                onClick={() =>
+                  onSelectEntity(
+                    mode === 'focus' ? effectiveFocusId : activeRelation.from.entity.id
+                  )
+                }
+              >
+                باز کردن پرونده
+              </button>
+            </div>
+          </div>
+          <p className="graph-relation-note">{activeRelation.note}</p>
+        </div>
+      )}
 
       <div className="graph-visual-guide" aria-label="راهنمای علائم گراف">
         <span className="graph-guide-item">
@@ -361,11 +592,15 @@ export function ConstellationGraph({
 
       <div className="graph-svg-wrap" dir="ltr">
         <svg
-          className="graph-svg"
+          className="graph-svg is-pannable"
           viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label="گراف تعاملی پیوندهای میان جُستارهای چِهر"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
         >
           {mode === 'focus' && (
             <>
@@ -378,13 +613,7 @@ export function ConstellationGraph({
                 stroke="var(--border-subtle)"
                 strokeDasharray="4 6"
               />
-              <text
-                x={CX}
-                y={CY - 171}
-                textAnchor="middle"
-                fill="var(--ink-muted)"
-                fontSize="10.5"
-              >
+              <text x={CX} y={CY - 171} textAnchor="middle" fill="var(--ink-muted)" fontSize="10.5">
                 پیوند مستقیم
               </text>
               <ellipse
@@ -396,20 +625,14 @@ export function ConstellationGraph({
                 stroke="var(--border-subtle)"
                 strokeDasharray="4 6"
               />
-              <text
-                x={CX}
-                y={CY - 281}
-                textAnchor="middle"
-                fill="var(--ink-muted)"
-                fontSize="10.5"
-              >
+              <text x={CX} y={CY - 281} textAnchor="middle" fill="var(--ink-muted)" fontSize="10.5">
                 پیوند با یک واسطه
               </text>
             </>
           )}
 
-          {mode === 'cluster' &&
-            clusterLayout.clusterHeaders.map((h) => (
+          {mode === 'bridges' &&
+            overviewLayout.clusterHeaders.map((h) => (
               <text
                 key={h.label}
                 x={h.x}
@@ -419,13 +642,15 @@ export function ConstellationGraph({
                 fontSize="13"
                 fontWeight="700"
               >
-                {h.label} ({h.count})
+                {h.label} ({toFaDigits(h.count)})
               </text>
             ))}
 
           {/* Edges */}
           {activeEdges.map((edge) => {
+            const isSelectedEdge = activeRelation?.key === edge.key;
             const isDirect =
+              isSelectedEdge ||
               (hoveredId !== null &&
                 (edge.from.entity.id === hoveredId || edge.to.entity.id === hoveredId)) ||
               (mode === 'focus' &&
@@ -434,23 +659,46 @@ export function ConstellationGraph({
                   edge.to.entity.id === effectiveFocusId));
 
             const opacity =
-              mode === 'cluster'
-                ? isDirect
-                  ? 0.9
-                  : hoveredId
-                    ? 0.04
-                    : 0.14
-                : isDirect
-                  ? 0.85
-                  : hoveredId
-                    ? 0.08
-                    : 0.22;
+              mode === 'bridges'
+                ? isSelectedEdge
+                  ? 1
+                  : isDirect
+                    ? 0.9
+                    : hoveredId
+                      ? 0.06
+                      : showAllCluster
+                        ? 0.14
+                        : 0.42
+                : isSelectedEdge
+                  ? 1
+                  : isDirect
+                    ? 0.85
+                    : hoveredId
+                      ? 0.08
+                      : 0.22;
 
             const mx = (edge.from.x + edge.to.x) / 2;
             const my = (edge.from.y + edge.to.y) / 2;
 
             return (
-              <g key={edge.key}>
+              <g
+                key={edge.key}
+                style={{ cursor: 'pointer' }}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  if (dragRef.current.moved) return;
+                  setSelectedEdgeKey(edge.key);
+                }}
+              >
+                {/* Invisible wider hit target for easy clicking */}
+                <line
+                  x1={edge.from.x}
+                  y1={edge.from.y}
+                  x2={edge.to.x}
+                  y2={edge.to.y}
+                  stroke="transparent"
+                  strokeWidth="12"
+                />
                 <line
                   x1={edge.from.x}
                   y1={edge.from.y}
@@ -463,11 +711,11 @@ export function ConstellationGraph({
                         ? 'var(--accent-bronze)'
                         : 'var(--border-strong)'
                   }
-                  strokeWidth={isDirect ? 2.2 : 1}
+                  strokeWidth={isSelectedEdge ? 3.2 : isDirect ? 2.2 : 1.1}
                   strokeOpacity={opacity}
                   strokeDasharray={edge.type === 'antagonist' ? '5 4' : undefined}
                 />
-                {isDirect && mode === 'focus' && zoom >= 0.95 && (
+                {isDirect && (mode === 'focus' || isSelectedEdge) && zoom >= 0.9 && (
                   <text
                     x={mx}
                     y={my - 4}
@@ -489,9 +737,12 @@ export function ConstellationGraph({
             const isCenter = mode === 'focus' && node.entity.id === effectiveFocusId;
             const isHovered = hoveredId === node.entity.id;
             const dimmed = connectedIds !== null && !connectedIds.has(node.entity.id);
-            const r = isCenter ? 24 : mode === 'focus' ? 15 : 9;
+            const r = isCenter ? 24 : mode === 'focus' ? 15 : showAllCluster ? 9 : 12;
             const showLabel =
-              mode === 'focus' || isHovered || (connectedIds?.has(node.entity.id) ?? false);
+              mode === 'focus' ||
+              !showAllCluster ||
+              isHovered ||
+              (connectedIds?.has(node.entity.id) ?? false);
 
             return (
               <g
@@ -501,13 +752,16 @@ export function ConstellationGraph({
                 opacity={dimmed ? 0.18 : 1}
                 onMouseEnter={() => setHoveredId(node.entity.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                onClick={() => {
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  if (dragRef.current.moved) return;
                   if (mode === 'focus' && isCenter) {
                     onSelectEntity(node.entity.id);
                   } else {
                     setFocusId(node.entity.id);
                     setMode('focus');
-                    setZoom(1);
+                    setSelectedEdgeKey(null);
+                    resetViewport();
                   }
                 }}
                 role="button"
@@ -534,10 +788,10 @@ export function ConstellationGraph({
 
                 {showLabel && (
                   <text
-                    y={r + 17}
+                    y={r + 16}
                     textAnchor="middle"
                     fill="var(--ink-primary)"
-                    fontSize={isCenter ? '14.5' : '12.5'}
+                    fontSize={isCenter ? '14.5' : mode === 'focus' ? '12.5' : '11.2'}
                     fontWeight={isCenter || isHovered ? '700' : '500'}
                     style={{ pointerEvents: 'none' }}
                   >
