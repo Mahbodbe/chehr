@@ -111,6 +111,13 @@ export function getBasePath(pathname: string): string {
   return pathname.startsWith('/chehr/') || pathname === '/chehr' ? '/chehr/' : '/';
 }
 
+export function resolveAssetUrl(url: string): string {
+  if (!url) return url;
+  if (/^(https?:|data:|blob:|\/)/i.test(url)) return url;
+  const base = typeof window !== 'undefined' ? getBasePath(window.location.pathname) : '/';
+  return `${base}${url.replace(/^\.\//, '')}`;
+}
+
 export function parseAppLocation(
   pathname: string,
   hash: string,

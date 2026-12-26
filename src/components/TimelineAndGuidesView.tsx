@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Clock, Compass, ExternalLink, HelpCircle, Route } from 'lucide-react';
+import { BookOpen, Clock, ExternalLink, HelpCircle, Route } from 'lucide-react';
 import { CONCEPT_GUIDES, EGYPT_TIMELINE, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
 import { ENTITY_KINDS, TRADITIONS } from '../data/taxonomy';
 import type { AtlasEntity } from '../types/atlas';
@@ -50,77 +50,107 @@ export function TimelineAndGuidesView({
       ? EGYPT_TIMELINE
       : IRAN_TIMELINE;
 
+  const isTimelineSection = subTab.startsWith('timeline-');
+
   return (
     <section aria-label="مسیرهای مطالعه، خط زمان و راهنمای مفاهیم کلیدی">
-      <div className="guides-intro-note">
-        <strong>شروع و آموزش</strong> برای یادگیریِ قدم‌به‌قدم و شناختِ مفاهیم پایه است؛{' '}
-        <strong>خطوط زمان</strong> سیرِ تاریخیِ دوره‌ها و لایه‌های هر تمدن را به ترتیب نشان می‌دهد.
-      </div>
-      <div className="guides-subnav-bar" role="group" aria-label="انتخاب زیربخش">
-        <div className="guides-subnav-group">
-          <span className="guides-subnav-label">شروع و آموزش:</span>
-          <div className="view-tabs">
-            <button
-              type="button"
-              className="view-tab"
-              aria-pressed={subTab === 'paths'}
-              onClick={() => handleSelectSubTab('paths')}
-            >
-              <Route size={15} />
-              مسیرهای مطالعه ({toFaDigits(READING_PATHS.length)})
-            </button>
-            <button
-              type="button"
-              className="view-tab"
-              aria-pressed={subTab === 'guides'}
-              onClick={() => handleSelectSubTab('guides')}
-            >
-              <HelpCircle size={15} />
-              مفاهیم کلیدی ({toFaDigits(CONCEPT_GUIDES.length)})
-            </button>
-          </div>
+      <div className="guides-nav-shell">
+        <div className="guides-primary-tabs" role="tablist" aria-label="بخش اصلی">
+          <button
+            type="button"
+            role="tab"
+            className="guides-primary-tab"
+            aria-selected={!isTimelineSection}
+            onClick={() => {
+              if (isTimelineSection) handleSelectSubTab('paths');
+            }}
+          >
+            <BookOpen size={18} className="guides-primary-icon" />
+            <span className="guides-primary-copy">
+              <strong>یادگیری و مفاهیم</strong>
+              <span>مسیرهای قدم‌به‌قدم و مفاهیم پایه</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            className="guides-primary-tab"
+            aria-selected={isTimelineSection}
+            onClick={() => {
+              if (!isTimelineSection) handleSelectSubTab('timeline-iran');
+            }}
+          >
+            <Clock size={18} className="guides-primary-icon" />
+            <span className="guides-primary-copy">
+              <strong>خطوط زمان تمدن‌ها</strong>
+              <span>سیر تاریخی ایران، مصر، یونان و نورس</span>
+            </span>
+          </button>
         </div>
 
-        <div className="guides-subnav-group">
-          <span className="guides-subnav-label">خطوط زمان:</span>
-          <div className="view-tabs">
-            <button
-              type="button"
-              className="view-tab"
-              aria-pressed={subTab === 'timeline-iran'}
-              onClick={() => handleSelectSubTab('timeline-iran')}
-            >
-              <Clock size={15} />
-              ایران ({toFaDigits(IRAN_TIMELINE.length)})
-            </button>
-            <button
-              type="button"
-              className="view-tab"
-              aria-pressed={subTab === 'timeline-norse'}
-              onClick={() => handleSelectSubTab('timeline-norse')}
-            >
-              <Compass size={15} />
-              نورس ({toFaDigits(NORSE_TIMELINE.length)})
-            </button>
-            <button
-              type="button"
-              className="view-tab"
-              aria-pressed={subTab === 'timeline-greece'}
-              onClick={() => handleSelectSubTab('timeline-greece')}
-            >
-              <Compass size={15} />
-              یونان ({toFaDigits(GREECE_TIMELINE.length)})
-            </button>
-            <button
-              type="button"
-              className="view-tab"
-              aria-pressed={subTab === 'timeline-egypt'}
-              onClick={() => handleSelectSubTab('timeline-egypt')}
-            >
-              <Compass size={15} />
-              مصر ({toFaDigits(EGYPT_TIMELINE.length)})
-            </button>
-          </div>
+        <div className="guides-subtabs-row" role="group" aria-label="انتخاب زیربخش">
+          {!isTimelineSection ? (
+            <>
+              <button
+                type="button"
+                className="guides-sub-tab"
+                aria-pressed={subTab === 'paths'}
+                onClick={() => handleSelectSubTab('paths')}
+              >
+                <Route size={15} />
+                مسیرهای مطالعه ({toFaDigits(READING_PATHS.length)})
+              </button>
+              <button
+                type="button"
+                className="guides-sub-tab"
+                aria-pressed={subTab === 'guides'}
+                onClick={() => handleSelectSubTab('guides')}
+              >
+                <HelpCircle size={15} />
+                مفاهیم کلیدی ({toFaDigits(CONCEPT_GUIDES.length)})
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="guides-sub-tab"
+                aria-pressed={subTab === 'timeline-iran'}
+                onClick={() => handleSelectSubTab('timeline-iran')}
+              >
+                <span className="trad-dot" style={{ backgroundColor: 'var(--trad-iran)' }} />
+                ایران ({toFaDigits(IRAN_TIMELINE.length)})
+              </button>
+              <button
+                type="button"
+                className="guides-sub-tab"
+                aria-pressed={subTab === 'timeline-egypt'}
+                onClick={() => handleSelectSubTab('timeline-egypt')}
+              >
+                <span className="trad-dot" style={{ backgroundColor: 'var(--trad-egypt)' }} />
+                مصر ({toFaDigits(EGYPT_TIMELINE.length)})
+              </button>
+              <button
+                type="button"
+                className="guides-sub-tab"
+                aria-pressed={subTab === 'timeline-greece'}
+                onClick={() => handleSelectSubTab('timeline-greece')}
+              >
+                <span className="trad-dot" style={{ backgroundColor: 'var(--trad-greece)' }} />
+                یونان و روم ({toFaDigits(GREECE_TIMELINE.length)})
+              </button>
+              <button
+                type="button"
+                className="guides-sub-tab"
+                aria-pressed={subTab === 'timeline-norse'}
+                onClick={() => handleSelectSubTab('timeline-norse')}
+              >
+                <span className="trad-dot" style={{ backgroundColor: 'var(--trad-norse)' }} />
+                نورس ({toFaDigits(NORSE_TIMELINE.length)})
+              </button>
+            </>
+          )}
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, ExternalLink, Link2, Scr
 import { ATLAS_STORIES, type AtlasStory } from '../data/stories';
 import type { AtlasEntity } from '../types/atlas';
 import { renderRichText, toFaDigits } from '../utils/formatText';
+import { resolveAssetUrl } from '../utils/hashRouter';
 
 interface StoriesViewProps {
   activeStoryId: string | null;
@@ -12,6 +13,23 @@ interface StoriesViewProps {
 }
 
 type StoryFilter = 'all' | AtlasStory['category'];
+
+const STORY_CATEGORY_LABELS: Record<AtlasStory['category'], string> = {
+  'اساطیر کهن ایران (غیرشاهنامه‌ای)': 'ایران باستان',
+  'شاهنامه': 'شاهنامه',
+  'اساطیر مصر': 'مصر',
+  'اساطیر یونان': 'یونان و روم',
+  'اساطیر نورس': 'نورس',
+};
+
+const STORY_FILTER_ORDER: StoryFilter[] = [
+  'all',
+  'اساطیر کهن ایران (غیرشاهنامه‌ای)',
+  'شاهنامه',
+  'اساطیر مصر',
+  'اساطیر یونان',
+  'اساطیر نورس',
+];
 
 export function StoriesView({
   activeStoryId,
@@ -82,7 +100,7 @@ export function StoriesView({
               {copiedStory ? <Check size={14} color="var(--accent-bronze)" /> : <Link2 size={14} />}
               {copiedStory ? 'لینک کپی شد' : 'کپی لینک داستان'}
             </button>
-            <span className="entity-kind-badge">{activeStory.category}</span>
+            <span className="entity-kind-badge">{STORY_CATEGORY_LABELS[activeStory.category]}</span>
             <span className="entity-kind-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <Clock size={13} />
               حدود {toFaDigits(activeStory.readingMinutes)} دقیقه مطالعه
@@ -97,7 +115,7 @@ export function StoriesView({
 
         {activeStory.image && (
           <div className="story-reader-banner">
-            <img src={activeStory.image} alt={activeStory.title} loading="eager" decoding="async" />
+            <img src={resolveAssetUrl(activeStory.image)} alt={activeStory.title} loading="eager" decoding="async" />
           </div>
         )}
 
@@ -168,8 +186,8 @@ export function StoriesView({
   return (
     <section aria-label="بخش داستان‌های کامل">
       <div className="chip-row" style={{ marginBottom: 18 }}>
-        <span className="chip-group-label">دسته‌بندی داستان‌ها:</span>
-        {(['all', 'شاهنامه', 'اساطیر کهن ایران (غیرشاهنامه‌ای)', 'اساطیر نورس', 'اساطیر یونان', 'اساطیر مصر'] as StoryFilter[]).map((cat) => (
+        <span className="chip-group-label">تمدن و فرهنگ:</span>
+        {STORY_FILTER_ORDER.map((cat) => (
           <button
             key={cat}
             type="button"
@@ -177,7 +195,7 @@ export function StoriesView({
             aria-pressed={filter === cat}
             onClick={() => setFilter(cat)}
           >
-            {cat === 'all' ? `همه (${toFaDigits(ATLAS_STORIES.length)})` : cat}
+            {cat === 'all' ? `همه (${toFaDigits(ATLAS_STORIES.length)})` : STORY_CATEGORY_LABELS[cat]}
           </button>
         ))}
       </div>
@@ -187,13 +205,13 @@ export function StoriesView({
           <article key={story.id} className="story-card story-card-article">
             {story.image && (
               <div className="card-media">
-                <img src={story.image} alt="" aria-hidden="true" width={400} height={240} loading="lazy" decoding="async" />
-                <span className="card-media-badge">{story.category}</span>
+                <img src={resolveAssetUrl(story.image)} alt="" aria-hidden="true" width={400} height={240} loading="lazy" decoding="async" />
+                <span className="card-media-badge">{STORY_CATEGORY_LABELS[story.category]}</span>
               </div>
             )}
             <div className="story-card-body">
               <div className="story-card-top">
-                {!story.image && <span className="entity-kind-badge">{story.category}</span>}
+                {!story.image && <span className="entity-kind-badge">{STORY_CATEGORY_LABELS[story.category]}</span>}
                 <span className="story-time">
                   <Clock size={13} />
                   {toFaDigits(story.readingMinutes)} دقیقه

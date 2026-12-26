@@ -19,11 +19,11 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 const SCOPE_LABELS: Record<QuizScope, string> = {
-  all: 'همه‌ی سنت‌ها (۵ پرسش)',
-  iran: 'ایران باستان',
-  egypt: 'مصر باستان',
-  greece: 'یونان باستان',
-  norse: 'اساطیر نورس',
+  all: 'همه (۵ پرسش)',
+  iran: 'ایران',
+  egypt: 'مصر',
+  greece: 'یونان و روم',
+  norse: 'نورس',
 };
 
 export function QuizView({ allEntities, onSelectEntity }: QuizViewProps) {

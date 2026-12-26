@@ -5,6 +5,7 @@ import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 import { Emblem } from './Emblem';
 import { renderRichText } from '../utils/formatText';
+import { resolveAssetUrl } from '../utils/hashRouter';
 
 interface EntityDialogProps {
   entity: AtlasEntity | null;
@@ -342,14 +343,14 @@ export function EntityDialog({
             {entity.image && (
               <figure className="dialog-figure">
                 <a
-                  href={entity.image.sourceUrl ?? entity.image.url}
+                  href={entity.image.sourceUrl ?? resolveAssetUrl(entity.image.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="مشاهده‌ی نگاره در اندازه‌ی کامل"
                   className="dialog-figure-frame"
                 >
                   <img
-                    src={entity.image.url}
+                    src={resolveAssetUrl(entity.image.url)}
                     alt={entity.image.caption}
                     loading="eager"
                     decoding="async"

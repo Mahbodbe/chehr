@@ -4,6 +4,7 @@ import type { AtlasEntity } from '../types/atlas';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
 import { matchesSearchEntry, toSearchEntry } from '../utils/search';
 import { renderRichText, toFaDigits } from '../utils/formatText';
+import { resolveAssetUrl } from '../utils/hashRouter';
 
 interface CompareViewProps {
   allEntities: AtlasEntity[];
@@ -158,7 +159,7 @@ export function CompareView({
 
       {ent.image && (
         <div className="compare-img-wrap">
-          <img src={ent.image.url} alt={ent.title} loading="lazy" decoding="async" />
+          <img src={resolveAssetUrl(ent.image.url)} alt={ent.title} loading="eager" decoding="async" />
         </div>
       )}
 

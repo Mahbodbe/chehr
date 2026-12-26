@@ -26,7 +26,7 @@ import { Emblem } from './components/Emblem';
 import { ThemeToggle } from './components/ThemeToggle';
 import { matchesSearchEntry, toSearchEntry, type SearchEntry } from './utils/search';
 import { renderRichText, toFaDigits } from './utils/formatText';
-import { getBasePath, parseAppLocation, type ViewMode } from './utils/hashRouter';
+import { getBasePath, parseAppLocation, resolveAssetUrl, type ViewMode } from './utils/hashRouter';
 import { useBookmarks } from './hooks/useBookmarks';
 
 const EntityDialog = lazy(() =>
@@ -82,11 +82,14 @@ const VIEW_TABS: {
   { id: 'questions', label: 'پرسش‌ها', desc: 'سؤال‌های رایج و پاسخ‌های مستند', pageTitle: 'پرسش‌های خوانندگان | چِهر', icon: MessagesSquare, prefetch: () => void import('./components/QuestionsView') },
 ];
 
-const QUICK_WORLDS: { id: TraditionId; name: string; vibe: string }[] = [
-  { id: 'iran-ancient', name: 'ایران باستان', vibe: 'نبرد نور و تاریکی، فرّه و نظمِ جهان' },
-  { id: 'egypt', name: 'مصر باستان', vibe: 'ترازوی قلب، دنیای پس از مرگ و خدایان نیل' },
-  { id: 'greece-rome', name: 'یونان و روم', vibe: 'خدایان المپ، قهرمانان و تراژدی سرنوشت' },
-  { id: 'norse', name: 'نورس (اسکاندیناوی)', vibe: 'درخت نُه جهان، اودین، ثور و پایان جهان' },
+type TraditionFilter = TraditionId | 'all' | 'iran';
+const IRAN_TRADITIONS: TraditionId[] = ['iran-ancient', 'shahnameh', 'elam'];
+
+const QUICK_WORLDS: { id: TraditionFilter; name: string; colorVar: string; vibe: string }[] = [
+  { id: 'iran', name: 'ایران', colorVar: 'var(--trad-iran)', vibe: 'اوستا، شاهنامه و عیلام — نبرد نور و تاریکی و فرّه' },
+  { id: 'egypt', name: 'مصر', colorVar: 'var(--trad-egypt)', vibe: 'ترازوی قلب، دنیای پس از مرگ و خدایان نیل' },
+  { id: 'greece-rome', name: 'یونان و روم', colorVar: 'var(--trad-greece)', vibe: 'خدایان المپ، قهرمانان و تراژدی سرنوشت' },
+  { id: 'norse', name: 'نورس', colorVar: 'var(--trad-norse)', vibe: 'درخت نُه جهان، اودین، ثور و پایان جهان' },
 ];
 
 const QUICK_STORIES: { id: string; title: string; world: string }[] = [
@@ -136,7 +139,7 @@ export function App() {
   const [guidesSubTab, setGuidesSubTab] = useState<GuidesSubTab>(initialHash.guidesSubTab ?? 'paths');
   const [notFoundHash, setNotFoundHash] = useState<string | null>(initialHash.notFound ?? null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTradition, setSelectedTradition] = useState<TraditionId | 'all'>('all');
+  const [selectedTradition, setSelectedTradition] = useState<TraditionFilter>('all');
   const [selectedKind, setSelectedKind] = useState<EntityKind | 'all'>('all');
   const [onlyMultiTradition, setOnlyMultiTradition] = useState(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
@@ -266,6 +269,23 @@ export function App() {
     requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
   };
 
+  const handleResetHome = () => {
+    setNotFoundHash(null);
+    setViewMode('atlas');
+    setActiveEntityId(null);
+    setActiveStoryId(null);
+    setSearchQuery('');
+    setSelectedTradition('all');
+    setSelectedKind('all');
+    setOnlyMultiTradition(false);
+    setOnlyBookmarked(false);
+    setShowAdvancedFilters(false);
+    setShowAboutChehr(false);
+    setShowMoreMenu(false);
+    setCurrentPage(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const searchIndex = useMemo(() => {
     const map = new Map<string, EntitySearchDoc>();
     for (const entity of ATLAS_ENTITIES) {
@@ -303,7 +323,11 @@ export function App() {
     const matched: { entity: (typeof ATLAS_ENTITIES)[number]; score: number }[] = [];
 
     for (const entity of ATLAS_ENTITIES) {
-      if (selectedTradition !== 'all' && !entity.traditions.includes(selectedTradition)) continue;
+      if (selectedTradition === 'iran') {
+        if (!entity.traditions.some((t) => IRAN_TRADITIONS.includes(t))) continue;
+      } else if (selectedTradition !== 'all' && !entity.traditions.includes(selectedTradition)) {
+        continue;
+      }
       if (selectedKind !== 'all' && entity.kind !== selectedKind) continue;
       if (onlyMultiTradition && entity.traditions.length < 2) continue;
       if (onlyBookmarked && !bookmarkSet.has(entity.id)) continue;
@@ -361,7 +385,12 @@ export function App() {
       </a>
 
       <header className="site-header">
-        <div className="brand">
+        <button
+          type="button"
+          className="brand brand-btn"
+          onClick={handleResetHome}
+          title="بازگشت به صفحه‌ی نخست چِهر"
+        >
           <div className="brand-mark" aria-hidden="true">
             <Compass size={22} color="var(--accent-bronze)" />
           </div>
@@ -369,7 +398,7 @@ export function App() {
             <h1 className="brand-title">چِهر</h1>
             <p className="brand-sub">اطلس مستند اساطیر، فلسفه و پیوند سنت‌ها</p>
           </div>
-        </div>
+        </button>
 
         <div className="header-actions">
           <nav className="view-tabs" aria-label="بخش‌های اطلس">
@@ -546,89 +575,89 @@ export function App() {
             </section>
           )}
 
-          {!searchQuery.trim() &&
-            selectedTradition === 'all' &&
-            selectedKind === 'all' &&
-            !onlyMultiTradition &&
-            !onlyBookmarked &&
-            safePage === 1 && (
-              <section className="start-here-section" aria-label="نقطه‌های شروع سریع">
-                <div className="start-here-grid">
-                  <div className="start-here-card">
-                    <h3 className="start-here-title">۴ دنیای باستان در ۲ دقیقه</h3>
-                    <div className="start-here-list">
-                      {QUICK_WORLDS.map((w) => {
-                        const trad = TRADITIONS[w.id];
-                        return (
-                          <button
-                            key={w.id}
-                            type="button"
-                            className="start-here-item"
-                            onClick={() => {
-                              setSelectedTradition(w.id);
-                              mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }}
-                          >
-                            <span className="start-here-item-head">
-                              <span
-                                className="trad-dot"
-                                style={{ backgroundColor: trad.colorVar }}
-                              />
-                              <strong>{w.name}</strong>
-                            </span>
-                            <span className="start-here-item-sub">{w.vibe}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="start-here-card">
-                    <h3 className="start-here-title">اول داستان بخون، نه دانشنامه</h3>
-                    <div className="start-here-list">
-                      {QUICK_STORIES.map((st) => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          className="start-here-item"
-                          onClick={() => {
-                            setActiveStoryId(st.id);
-                            switchView('stories');
-                          }}
-                        >
-                          <span className="start-here-item-head">
-                            <strong>{st.title}</strong>
-                            <span className="start-here-tag">{st.world}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="start-here-card">
-                    <h3 className="start-here-title">مقایسه‌های کنجکاوکننده</h3>
-                    <div className="start-here-list">
-                      {QUICK_COMPARISONS.map((cmp) => (
-                        <button
-                          key={cmp.pair.join('-')}
-                          type="button"
-                          className="start-here-item"
-                          onClick={() => {
-                            setComparePair(cmp.pair);
-                            switchView('compare');
-                          }}
-                        >
-                          <span className="start-here-item-head">
-                            <strong>{cmp.title}</strong>
-                            <ArrowLeft size={13} className="start-here-arrow" />
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+          <section className="start-here-section" aria-label="نقطه‌های شروع سریع">
+            <div className="start-here-grid">
+              <div className="start-here-card">
+                <h3 className="start-here-title">۴ دنیای باستان در ۲ دقیقه</h3>
+                <div className="start-here-list">
+                  {QUICK_WORLDS.map((w) => {
+                    const isSelected =
+                      w.id === 'iran'
+                        ? selectedTradition === 'iran' ||
+                          IRAN_TRADITIONS.includes(selectedTradition as TraditionId)
+                        : selectedTradition === w.id;
+                    return (
+                      <button
+                        key={w.id}
+                        type="button"
+                        className="start-here-item"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedTradition(isSelected ? 'all' : w.id);
+                          if (!isSelected) {
+                            mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }
+                        }}
+                      >
+                        <span className="start-here-item-head">
+                          <span
+                            className="trad-dot"
+                            style={{ backgroundColor: w.colorVar }}
+                          />
+                          <strong>{w.name}</strong>
+                        </span>
+                        <span className="start-here-item-sub">{w.vibe}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </section>
-            )}
+              </div>
+
+              <div className="start-here-card">
+                <h3 className="start-here-title">اول داستان بخون، نه دانشنامه</h3>
+                <div className="start-here-list">
+                  {QUICK_STORIES.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      className="start-here-item"
+                      onClick={() => {
+                        setActiveStoryId(st.id);
+                        switchView('stories');
+                      }}
+                    >
+                      <span className="start-here-item-head">
+                        <strong>{st.title}</strong>
+                        <span className="start-here-tag">{st.world}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="start-here-card">
+                <h3 className="start-here-title">مقایسه‌های کنجکاوکننده</h3>
+                <div className="start-here-list">
+                  {QUICK_COMPARISONS.map((cmp) => (
+                    <button
+                      key={cmp.pair.join('-')}
+                      type="button"
+                      className="start-here-item"
+                      onClick={() => {
+                        setComparePair(cmp.pair);
+                        switchView('compare');
+                      }}
+                    >
+                      <span className="start-here-item-head">
+                        <strong>{cmp.title}</strong>
+                        <ArrowLeft size={13} className="start-here-arrow" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
         </>
       )}
 
@@ -651,12 +680,24 @@ export function App() {
               type="button"
               className="chip"
               aria-expanded={showAdvancedFilters}
-              aria-pressed={showAdvancedFilters || selectedKind !== 'all' || onlyMultiTradition || onlyBookmarked}
+              aria-pressed={
+                showAdvancedFilters ||
+                selectedKind !== 'all' ||
+                onlyMultiTradition ||
+                onlyBookmarked ||
+                selectedTradition === 'vedic-india' ||
+                selectedTradition === 'philosophy'
+              }
               onClick={() => setShowAdvancedFilters((v) => !v)}
             >
               <SlidersHorizontal size={14} />
               فیلترهای بیشتر
-              {(selectedKind !== 'all' || onlyMultiTradition || onlyBookmarked) && ' •'}
+              {(selectedKind !== 'all' ||
+                onlyMultiTradition ||
+                onlyBookmarked ||
+                selectedTradition === 'vedic-india' ||
+                selectedTradition === 'philosophy') &&
+                ' •'}
             </button>
           </div>
 
@@ -696,22 +737,78 @@ export function App() {
             >
               همه
             </button>
-            {Object.values(TRADITIONS).map((trad) => (
+            {QUICK_WORLDS.map((w) => {
+              const isSelected =
+                w.id === 'iran'
+                  ? selectedTradition === 'iran' ||
+                    IRAN_TRADITIONS.includes(selectedTradition as TraditionId)
+                  : selectedTradition === w.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  className="chip"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedTradition(w.id)}
+                >
+                  <span className="trad-dot" style={{ backgroundColor: w.colorVar }} />
+                  {w.name}
+                </button>
+              );
+            })}
+          </div>
+
+          {(selectedTradition === 'iran' ||
+            IRAN_TRADITIONS.includes(selectedTradition as TraditionId)) && (
+            <div className="chip-row iran-subfilter-row">
+              <span className="chip-group-label">لایه‌ی ایران:</span>
               <button
-                key={trad.id}
                 type="button"
                 className="chip"
-                aria-pressed={selectedTradition === trad.id}
-                onClick={() => setSelectedTradition(trad.id)}
+                aria-pressed={selectedTradition === 'iran'}
+                onClick={() => setSelectedTradition('iran')}
               >
-                <span className="trad-dot" style={{ backgroundColor: trad.colorVar }} />
-                {trad.shortLabel}
+                همه‌ی لایه‌های ایران
               </button>
-            ))}
-          </div>
+              {IRAN_TRADITIONS.map((id) => {
+                const trad = TRADITIONS[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={selectedTradition === id}
+                    onClick={() => setSelectedTradition(id)}
+                  >
+                    <span className="trad-dot" style={{ backgroundColor: trad.colorVar }} />
+                    {trad.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {showAdvancedFilters && (
             <div className="advanced-filters-panel">
+              <div className="chip-row">
+                <span className="chip-group-label">حوزه‌های مکمل:</span>
+                {(['vedic-india', 'philosophy'] as TraditionId[]).map((id) => {
+                  const trad = TRADITIONS[id];
+                  const isActive = selectedTradition === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="chip"
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedTradition(isActive ? 'all' : id)}
+                    >
+                      <span className="trad-dot" style={{ backgroundColor: trad.colorVar }} />
+                      {trad.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
               <div className="chip-row">
                 <span className="chip-group-label">گونه:</span>
                 <button
@@ -849,19 +946,20 @@ export function App() {
           ) : viewMode === 'atlas' ? (
             <>
               <div className="atlas-grid">
-                {pagedEntities.map((entity) => {
+                {pagedEntities.map((entity, idx) => {
                   const primaryTrad = TRADITIONS[entity.traditions[0]];
                   return (
                     <article key={entity.id} className="entity-card entity-card-article">
                       {entity.image ? (
                         <div className="card-media">
                           <img
-                            src={entity.image.url}
+                            src={resolveAssetUrl(entity.image.url)}
                             alt=""
                             aria-hidden="true"
                             width={400}
                             height={240}
-                            loading="lazy"
+                            loading={idx < 4 ? 'eager' : 'lazy'}
+                            fetchPriority={idx < 4 ? 'high' : undefined}
                             decoding="async"
                           />
                           <span className="card-media-badge">
