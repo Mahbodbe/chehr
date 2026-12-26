@@ -3,9 +3,22 @@ export interface MapPlace {
   name: string;
   lon: number;
   lat: number;
+  tier: 1 | 2; // 1 = visible at medium zoom (>=1.45), 2 = deep zoom (>=2.2)
   note: string;
   entityId?: string;
   storyId?: string;
+}
+
+export interface LocalMapLink {
+  id: string;
+  fromLon: number;
+  fromLat: number;
+  toLon: number;
+  toLat: number;
+  label: string;
+  color: string;
+  regionId: string;
+  entityId?: string;
 }
 
 export interface MapRegion {
@@ -30,6 +43,7 @@ export interface MapArc {
   from: string;
   to: string;
   color: string;
+  shortLabel: string;
   title: string;
   summary: string;
   entityIds: string[];
@@ -47,7 +61,7 @@ export const REGIONS: MapRegion[] = [
     labelDy: -22,
     color: '#C89B54',
     countryIsos: ['IRN', 'AFG', 'TJK'],
-    landmarks: 'کوه هرا (البرز) · طاق‌بستان · سیستان · دماوند · تخت‌جمشید',
+    landmarks: 'کوه هرا (البرز) · طاق‌بستان · سیستان · دماوند · تخت‌جمشید · تخت سلیمان · توس',
     description:
       'قلب کیهان‌شناسی اوستا و حماسه شاهنامه: از پل چینوَد بر فراز البرز و آشیانه‌ی سیمرغ تا نبرد فریدون در دماوند و هفت‌خوان رستم.',
     entityIds: [
@@ -67,6 +81,7 @@ export const REGIONS: MapRegion[] = [
         name: 'دماوند',
         lon: 52.1,
         lat: 35.95,
+        tier: 1,
         note: 'محل بند شدن ضحاک به دست فریدون و خاستگاه پرتاب تیر آرش کمانگیر.',
         entityId: 'zahhak',
         storyId: 'arash-the-archer',
@@ -76,6 +91,7 @@ export const REGIONS: MapRegion[] = [
         name: 'سیستان',
         lon: 61.5,
         lat: 31.0,
+        tier: 1,
         note: 'زادگاه رستم دستان و خاندان سام و زال در شاهنامه.',
         entityId: 'rostam',
         storyId: 'haft-khan-rostam',
@@ -85,6 +101,7 @@ export const REGIONS: MapRegion[] = [
         name: 'تخت‌جمشید',
         lon: 52.89,
         lat: 29.93,
+        tier: 1,
         note: 'نماد فرّه کیانی، آیین‌های نوروزی و پیوند شاهنشاهی هخامنشی با اهورامزدا.',
         entityId: 'khvarenah',
       },
@@ -93,8 +110,36 @@ export const REGIONS: MapRegion[] = [
         name: 'طاق‌بستان',
         lon: 47.13,
         lat: 34.39,
+        tier: 1,
         note: 'نگاره‌های نامدار ساسانی از آناهیتا، میترا و آیین اعطای حلقه فرّه.',
         entityId: 'anahita',
+      },
+      {
+        id: 'takht-soleyman',
+        name: 'تخت سلیمان (آذرگشسب)',
+        lon: 47.23,
+        lat: 36.6,
+        tier: 2,
+        note: 'آتشکده‌ی شاهیِ ساسانیان (آذرگشسب) و دریاچه‌ی آتشفشانی مقدس.',
+        entityId: 'ahura-mazda',
+      },
+      {
+        id: 'tus',
+        name: 'توس (خراسان)',
+        lon: 59.51,
+        lat: 36.48,
+        tier: 2,
+        note: 'زادگاه فردوسی و کانون زنده نگه‌داشتن حماسه‌ی شاهنامه و پهلوانان.',
+        entityId: 'simurgh',
+      },
+      {
+        id: 'balkh',
+        name: 'بلخ باستان',
+        lon: 66.89,
+        lat: 36.75,
+        tier: 2,
+        note: 'مرکز کهن کیانیان و خاستگاه بسیاری از روایت‌های اوستایی و گشتاسپ.',
+        entityId: 'chinvat-bridge',
       },
     ],
   },
@@ -133,6 +178,7 @@ export const REGIONS: MapRegion[] = [
         name: 'شوش',
         lon: 48.25,
         lat: 32.19,
+        tier: 1,
         note: 'پایتخت کهن عیلام و کانون پرستش اینشوشیناک، داور مردگان.',
         entityId: 'inshushinak',
       },
@@ -141,6 +187,7 @@ export const REGIONS: MapRegion[] = [
         name: 'چغازنبیل',
         lon: 48.52,
         lat: 32.01,
+        tier: 1,
         note: 'زیگورات بزرگ عیلامی ساخته‌شده برای ناپیرشا و اینشوشیناک.',
         entityId: 'chogha-zanbil-kurangun',
       },
@@ -149,8 +196,18 @@ export const REGIONS: MapRegion[] = [
         name: 'کول‌فرح (ایذه)',
         lon: 49.87,
         lat: 31.83,
+        tier: 2,
         note: 'نیایشگاه صخره‌ای عیلامی با نقش‌برجسته‌های آیین قربانی و موسیقی.',
         entityId: 'kul-e-farah-shekaft-salman',
+      },
+      {
+        id: 'anshan',
+        name: 'انشان (ملیان)',
+        lon: 52.4,
+        lat: 30.01,
+        tier: 2,
+        note: 'پایتخت کوهستانی عیلام در فارس و خاستگاه عنوان «شاه انشان» کوروش.',
+        entityId: 'humban',
       },
     ],
   },
@@ -164,7 +221,7 @@ export const REGIONS: MapRegion[] = [
     labelDy: 24,
     color: '#3A7D8C',
     countryIsos: ['EGY'],
-    landmarks: 'فلات جیزه · کارناک · دره‌ی پادشاهان · ابیدوس · اسوان',
+    landmarks: 'فلات جیزه · کارناک · دره‌ی پادشاهان · ابیدوس · هلیوپولیس · اسوان',
     description:
       'تمدنِ خورشید و جاودانگی در کرانه‌ی نیل: از آفرینش بر تپه‌ی بن‌بن و سفر شبانه‌ی رع تا تالار ترازوی قلب و کتاب مردگان.',
     entityIds: [
@@ -186,6 +243,7 @@ export const REGIONS: MapRegion[] = [
         name: 'جیزه',
         lon: 31.13,
         lat: 29.97,
+        tier: 1,
         note: 'اهرام بزرگ و ابوالهول؛ نگهبان آستانه‌ی خورشید و فرعون.',
         entityId: 'sphinx-egypt',
       },
@@ -194,6 +252,7 @@ export const REGIONS: MapRegion[] = [
         name: 'ابیدوس',
         lon: 31.92,
         lat: 26.18,
+        tier: 1,
         note: 'مقدس‌ترین زیارتگاه اوزیریس و مرکز آیین‌های رستاخیز در مصر.',
         entityId: 'osiris',
         storyId: 'story-osiris-myth',
@@ -203,9 +262,28 @@ export const REGIONS: MapRegion[] = [
         name: 'تبس و دره‌ی پادشاهان',
         lon: 32.6,
         lat: 25.74,
+        tier: 1,
         note: 'آرامگاه‌های پادشاهان با متون آم‌دوات و سفر شبانه‌ی رع.',
         entityId: 'ra',
         storyId: 'story-ra-night-journey',
+      },
+      {
+        id: 'heliopolis',
+        name: 'هلیوپولیس',
+        lon: 31.32,
+        lat: 30.13,
+        tier: 2,
+        note: 'شهر خورشید و خاستگاه کیهان‌شناسی نُه‌خدایی (اِنِئاد) و تپه‌ی بن‌بن.',
+        entityId: 'maat',
+      },
+      {
+        id: 'aswan',
+        name: 'اسوان و معبد فیله',
+        lon: 32.88,
+        lat: 24.02,
+        tier: 2,
+        note: 'آخرین نیایشگاه بزرگ ایزیس در جنوب مصر باستان.',
+        entityId: 'isis',
       },
     ],
   },
@@ -239,6 +317,7 @@ export const REGIONS: MapRegion[] = [
         name: 'کوه المپ',
         lon: 22.35,
         lat: 40.08,
+        tier: 1,
         note: 'تختگاه زئوس و دوازده ایزد بزرگ المپ‌نشین در اساطیر یونان.',
         entityId: 'zeus',
       },
@@ -247,6 +326,7 @@ export const REGIONS: MapRegion[] = [
         name: 'دلفی',
         lon: 22.5,
         lat: 38.48,
+        tier: 1,
         note: 'نیایشگاه آپولو و پیشگوی نامدار دلفی (ناف جهان).',
         entityId: 'apollo',
       },
@@ -255,6 +335,7 @@ export const REGIONS: MapRegion[] = [
         name: 'آتن',
         lon: 23.72,
         lat: 37.98,
+        tier: 1,
         note: 'شهر آتنا، پارتنون و خاستگاه تراژدی‌های سوفوکل و فلسفه‌ی یونان.',
         entityId: 'athena',
       },
@@ -263,8 +344,27 @@ export const REGIONS: MapRegion[] = [
         name: 'رم',
         lon: 12.49,
         lat: 41.9,
+        tier: 1,
         note: 'کانون میترائیسم رومی و بازآفرینی اساطیر یونانی در جهان لاتین.',
         entityId: 'mithra',
+      },
+      {
+        id: 'crete',
+        name: 'جزیره‌ی کرت',
+        lon: 25.14,
+        lat: 35.3,
+        tier: 2,
+        note: 'کاخ کنوسوس، لابیرنت مینوتور و زادگاه افسانه‌ای زئوس.',
+        entityId: 'heracles',
+      },
+      {
+        id: 'troy',
+        name: 'تروا',
+        lon: 26.24,
+        lat: 39.95,
+        tier: 2,
+        note: 'صحنه‌ی جنگ ده‌ساله‌ی ایلیاد و نیرنگ اسب تروای اودیسه.',
+        entityId: 'odysseus',
       },
     ],
   },
@@ -289,6 +389,7 @@ export const REGIONS: MapRegion[] = [
         name: 'اوپسالا',
         lon: 17.63,
         lat: 59.89,
+        tier: 1,
         note: 'بزرگ‌ترین نیایشگاه تاریخی اودین، ثور و فریر در سوئد باستان.',
         entityId: 'odin',
       },
@@ -297,6 +398,7 @@ export const REGIONS: MapRegion[] = [
         name: 'ایسلند',
         lon: -19.0,
         lat: 64.9,
+        tier: 1,
         note: 'سرزمینی که ادای منظوم و منثور (منابع اصلی اساطیر نورس) در آن ثبت شدند.',
         entityId: 'yggdrasil',
         storyId: 'ragnarok-full-story',
@@ -306,8 +408,18 @@ export const REGIONS: MapRegion[] = [
         name: 'آبدره‌های نروژ',
         lon: 8.5,
         lat: 61.0,
+        tier: 1,
         note: 'خاستگاه افسانه‌های ثور، غول‌های یخی یوتون‌هایم و سفرهای وایکینگ‌ها.',
         entityId: 'thor',
+      },
+      {
+        id: 'denmark',
+        name: 'شبه جزیره‌ی دانمارک',
+        lon: 9.5,
+        lat: 56.1,
+        tier: 2,
+        note: 'کانون سنگ‌نوشته‌های رونی و افسانه‌های پهلوانی شمال اروپا.',
+        entityId: 'loki',
       },
     ],
   },
@@ -332,8 +444,18 @@ export const REGIONS: MapRegion[] = [
         name: 'دره‌ی سند و پنجاب',
         lon: 72.5,
         lat: 31.2,
+        tier: 1,
         note: 'خاستگاه سرودهای ریگ‌ودا و هم‌ریشگی هوم/سومه و دیو/دِوا.',
         entityId: 'daeva-deva',
+      },
+      {
+        id: 'sarasvati',
+        name: 'حوضه‌ی سرسوتی',
+        lon: 75.8,
+        lat: 29.4,
+        tier: 2,
+        note: 'رود مقدس سرودهای ودایی و همتای زبانی هَرَخوئیتی (آناهیتا).',
+        entityId: 'haoma-soma',
       },
     ],
   },
@@ -357,6 +479,7 @@ export const ARCS: MapArc[] = [
     from: 'egypt',
     to: 'iran',
     color: '#3A7D8C',
+    shortLabel: 'اَشَه ↔ ماعت (ترازوی داوری)',
     title: 'پیوند ایران و مصر: نظم کیهانی و ترازوی پس از مرگ',
     summary:
       'در هر دو تمدن، جهان بر پایه‌ی یک اصلِ اخلاقی-کیهانی می‌چرخد (اَشَه در ایران و ماعت در مصر) و روح پس از مرگ در داوریِ ترازو (پل چینوَد و تالار دو ماعت) سنجیده می‌شود.',
@@ -368,6 +491,7 @@ export const ARCS: MapArc[] = [
     from: 'greece',
     to: 'iran',
     color: '#B0745D',
+    shortLabel: 'سفر میترا · رستم و هرکول',
     title: 'پیوند ایران و یونان/روم: سفر میترا و هم‌الگویی پهلوانان',
     summary:
       'آیین میترا از فلات ایران تا قلب امپراتوری روم گسترش یافت؛ هم‌زمان، الگوهای پهلوانیِ رستم و هفت‌خوان او شباهت‌های شگفتی با هراکلس (هرکول) و دوازده خوان دارد.',
@@ -379,6 +503,7 @@ export const ARCS: MapArc[] = [
     from: 'iran',
     to: 'india',
     color: '#D48A3B',
+    shortLabel: 'اوستا ↔ ریگ‌ودا (دیو/دِوا)',
     title: 'پیوند ایران و هند ودایی: ریشه‌ی مشترک هندوایرانی',
     summary:
       'اوستا و ریگ‌ودا از یک ریشه‌ی زبانی-اسطوره‌ای می‌آیند: میترا/میتره، هوم/سومه و ییمه/یمه مشترک‌اند، اما واژگان «اهورا/اسورا» و «دیو/دِوا» در دو سو معنای وارونه پیدا کردند.',
@@ -390,6 +515,7 @@ export const ARCS: MapArc[] = [
     from: 'norse',
     to: 'greece',
     color: '#7C94AD',
+    shortLabel: 'زئوس ↔ اودین (پادشاهان آسمان)',
     title: 'پیوند نورس و یونان: پادشاهان آسمان و تقدیر',
     summary:
       'هر دو سنتِ هندواروپایی از خدایان طوفان و آسمان (زئوس و ثور/اودین)، نبرد با غول‌ها و تیتان‌ها و مفهومِ تقدیرِ گریزناپذیر سخن می‌گویند.',
@@ -401,11 +527,82 @@ export const ARCS: MapArc[] = [
     from: 'elam',
     to: 'iran',
     color: '#6B8E7E',
+    shortLabel: 'کی‌تِن ↔ فرّه کیانی',
     title: 'پیوند عیلام و ایران باستان: تداوم فرهنگی فلات ایران',
     summary:
       'تمدن عیلام در شوش و انشان پیش از هخامنشیان زیست و مفاهیمی چون «کی‌تِن» (فرّ و حمایت الهی) و سنت‌های اداری و دینی‌اش در ایرانِ هخامنشی تداوم یافت.',
     entityIds: ['kiten-elam', 'khvarenah', 'humban', 'inshushinak'],
     comparePair: ['kiten-elam', 'khvarenah'],
+  },
+];
+
+// Outgoing local mythic corridors visible at deep zoom (>= 2.0)
+export const LOCAL_MAP_LINKS: LocalMapLink[] = [
+  {
+    id: 'damavand-sistan',
+    fromLon: 52.1,
+    fromLat: 35.95,
+    toLon: 61.5,
+    toLat: 31.0,
+    label: 'مسیر حماسی شاهنامه',
+    color: '#C89B54',
+    regionId: 'iran',
+    entityId: 'rostam',
+  },
+  {
+    id: 'susa-persepolis',
+    fromLon: 48.25,
+    fromLat: 32.19,
+    toLon: 52.89,
+    toLat: 29.93,
+    label: 'تداوم کی‌تِن تا فرّه هخامنشی',
+    color: '#6B8E7E',
+    regionId: 'elam',
+    entityId: 'kiten-elam',
+  },
+  {
+    id: 'taqbostan-rome',
+    fromLon: 47.13,
+    fromLat: 34.39,
+    toLon: 12.49,
+    toLat: 41.9,
+    label: 'گسترش آیین میترا به روم',
+    color: '#B0745D',
+    regionId: 'iran',
+    entityId: 'mithra',
+  },
+  {
+    id: 'giza-abydos',
+    fromLon: 31.13,
+    fromLat: 29.97,
+    toLon: 31.92,
+    toLat: 26.18,
+    label: 'زیارتگاه اوزیریس و رستاخیز',
+    color: '#3A7D8C',
+    regionId: 'egypt',
+    entityId: 'osiris',
+  },
+  {
+    id: 'olympus-delphi',
+    fromLon: 22.35,
+    fromLat: 40.08,
+    toLon: 22.5,
+    toLat: 38.48,
+    label: 'وحی آپولو و فرمان زئوس',
+    color: '#B0745D',
+    regionId: 'greece',
+    entityId: 'apollo',
+  },
+  {
+    id: 'uppsala-iceland',
+    fromLon: 17.63,
+    fromLat: 59.89,
+    toLon: -19.0,
+    toLat: 64.9,
+    label: 'انتقال و ثبت ادای منظوم',
+    color: '#7C94AD',
+    regionId: 'norse',
+    entityId: 'yggdrasil',
   },
 ];
 

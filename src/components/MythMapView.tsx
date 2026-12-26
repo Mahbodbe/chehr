@@ -1,16 +1,37 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, BookOpen, Compass, MapPin, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { TRADITIONS } from '../data/taxonomy';
 import { MAP_BOUNDS, projectGeo, WORLD_COUNTRIES, WORLD_LAKE_PATHS } from '../data/worldMapPaths';
-import { ARCS, COUNTRY_TO_REGION, REGIONS, SEA_LABELS, type MapArc, type MapPlace } from '../data/mapRegions';
+import {
+  ARCS,
+  COUNTRY_TO_REGION,
+  LOCAL_MAP_LINKS,
+  REGIONS,
+  SEA_LABELS,
+  type MapArc,
+  type MapPlace,
+} from '../data/mapRegions';
+import { toFaDigits } from '../utils/formatText';
 
 interface MythMapViewProps {
   allEntities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
   onOpenStory: (storyId: string) => void;
   onComparePair?: (leftId: string, rightId: string) => void;
+}
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4.2;
+
+function clampViewport(zoom: number, vx: number, vy: number) {
+  const vw = MAP_BOUNDS.width / zoom;
+  const vh = MAP_BOUNDS.height / zoom;
+  return {
+    vx: Math.max(0, Math.min(MAP_BOUNDS.width - vw, vx)),
+    vy: Math.max(0, Math.min(MAP_BOUNDS.height - vh, vy)),
+  };
 }
 
 export function MythMapView({
@@ -22,24 +43,49 @@ export function MythMapView({
   const [activeId, setActiveId] = useState<string>('iran');
   const [selectedArcId, setSelectedArcId] = useState<string | null>(null);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState<number>(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [view, setView] = useState({ zoom: 1, vx: 0, vy: 0 });
+
+  const svgRef = useRef<SVGSVGElement>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
     startX: number;
     startY: number;
-    origPanX: number;
-    origPanY: number;
-  }>({ active: false, moved: false, startX: 0, startY: 0, origPanX: 0, origPanY: 0 });
+    origVx: number;
+    origVy: number;
+  }>({ active: false, moved: false, startX: 0, startY: 0, origVx: 0, origVy: 0 });
+
+  const pinchRef = useRef<{
+    active: boolean;
+    startDist: number;
+    startZoom: number;
+    midWorldX: number;
+    midWorldY: number;
+    midRatioX: number;
+    midRatioY: number;
+  }>({
+    active: false,
+    startDist: 0,
+    startZoom: 1,
+    midWorldX: 0,
+    midWorldY: 0,
+    midRatioX: 0.5,
+    midRatioY: 0.5,
+  });
 
   const active = REGIONS.find((r) => r.id === activeId) ?? REGIONS[0];
   const activeArc: MapArc | null = selectedArcId
     ? ARCS.find((a) => a.id === selectedArcId) ?? null
     : null;
-  const activePlace: MapPlace | null = selectedPlaceId
-    ? active.places.find((p) => p.id === selectedPlaceId) ?? null
+
+  const allPlaces = REGIONS.flatMap((r) => r.places.map((p) => ({ ...p, region: r })));
+  const activePlaceEntry = selectedPlaceId
+    ? allPlaces.find((p) => p.id === selectedPlaceId) ?? null
     : null;
+  const activePlace: MapPlace | null = activePlaceEntry ?? null;
 
   const projected = Object.fromEntries(
     REGIONS.map((r) => [r.id, projectGeo(r.lon, r.lat)])
@@ -60,40 +106,156 @@ export function MythMapView({
         .filter((e): e is AtlasEntity => Boolean(e))
     : [];
 
-  const selectRegion = (id: string) => {
-    setActiveId(id);
-    setSelectedArcId(null);
-    setSelectedPlaceId(null);
-    setPan({ x: 0, y: 0 });
-  };
+  const zoomAroundRatio = useCallback((nextZoomRaw: number, rx: number, ry: number) => {
+    setView((prev) => {
+      const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +nextZoomRaw.toFixed(3)));
+      if (nextZoom === MIN_ZOOM) {
+        return { zoom: 1, vx: 0, vy: 0 };
+      }
+      const prevVw = MAP_BOUNDS.width / prev.zoom;
+      const prevVh = MAP_BOUNDS.height / prev.zoom;
+      const worldX = prev.vx + rx * prevVw;
+      const worldY = prev.vy + ry * prevVh;
+      const nextVw = MAP_BOUNDS.width / nextZoom;
+      const nextVh = MAP_BOUNDS.height / nextZoom;
+      const clamped = clampViewport(nextZoom, worldX - rx * nextVw, worldY - ry * nextVh);
+      return { zoom: nextZoom, vx: clamped.vx, vy: clamped.vy };
+    });
+  }, []);
 
-  const resetViewport = () => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  };
+  const focusOnRegion = useCallback(
+    (regionId: string, targetZoom?: number) => {
+      setActiveId(regionId);
+      setSelectedArcId(null);
+      setSelectedPlaceId(null);
+      const pt = projected[regionId];
+      if (!pt) return;
+      setView((prev) => {
+        const nextZoom = targetZoom ?? prev.zoom;
+        if (nextZoom <= 1) return { zoom: 1, vx: 0, vy: 0 };
+        const vw = MAP_BOUNDS.width / nextZoom;
+        const vh = MAP_BOUNDS.height / nextZoom;
+        const clamped = clampViewport(nextZoom, pt.x - vw / 2, pt.y - vh / 2);
+        return { zoom: nextZoom, vx: clamped.vx, vy: clamped.vy };
+      });
+    },
+    [projected]
+  );
 
-  const focusPt = projected[active.id];
+  // Non-passive wheel & two-finger touch pinch zoom on the map SVG
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+      zoomAroundRatio(viewRef.current.zoom * factor, rx, ry);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        dragRef.current.active = false;
+        const rect = svg.getBoundingClientRect();
+        const [t1, t2] = [e.touches[0], e.touches[1]];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+        const rx = Math.max(0, Math.min(1, (midX - rect.left) / Math.max(rect.width, 1)));
+        const ry = Math.max(0, Math.min(1, (midY - rect.top) / Math.max(rect.height, 1)));
+        const cur = viewRef.current;
+        const curVw = MAP_BOUNDS.width / cur.zoom;
+        const curVh = MAP_BOUNDS.height / cur.zoom;
+        pinchRef.current = {
+          active: true,
+          startDist: Math.max(dist, 1),
+          startZoom: cur.zoom,
+          midWorldX: cur.vx + rx * curVw,
+          midWorldY: cur.vy + ry * curVh,
+          midRatioX: rx,
+          midRatioY: ry,
+        };
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchRef.current.active) {
+        e.preventDefault();
+        const [t1, t2] = [e.touches[0], e.touches[1]];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const ratio = dist / pinchRef.current.startDist;
+        const nextZoom = Math.max(
+          MIN_ZOOM,
+          Math.min(MAX_ZOOM, +(pinchRef.current.startZoom * ratio).toFixed(3))
+        );
+        if (nextZoom <= 1) {
+          setView({ zoom: 1, vx: 0, vy: 0 });
+          return;
+        }
+        const nextVw = MAP_BOUNDS.width / nextZoom;
+        const nextVh = MAP_BOUNDS.height / nextZoom;
+        const clamped = clampViewport(
+          nextZoom,
+          pinchRef.current.midWorldX - pinchRef.current.midRatioX * nextVw,
+          pinchRef.current.midWorldY - pinchRef.current.midRatioY * nextVh
+        );
+        setView({ zoom: nextZoom, vx: clamped.vx, vy: clamped.vy });
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchRef.current.active = false;
+      }
+    };
+
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    svg.addEventListener('touchstart', onTouchStart, { passive: false });
+    svg.addEventListener('touchmove', onTouchMove, { passive: false });
+    svg.addEventListener('touchend', onTouchEnd);
+    return () => {
+      svg.removeEventListener('wheel', onWheel);
+      svg.removeEventListener('touchstart', onTouchStart);
+      svg.removeEventListener('touchmove', onTouchMove);
+      svg.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [zoomAroundRatio]);
+
+  const { zoom, vx, vy } = view;
   const vw = MAP_BOUNDS.width / zoom;
   const vh = MAP_BOUNDS.height / zoom;
-  const baseVx = zoom === 1 ? 0 : Math.max(0, Math.min(MAP_BOUNDS.width - vw, focusPt.x - vw / 2));
-  const baseVy = zoom === 1 ? 0 : Math.max(0, Math.min(MAP_BOUNDS.height - vh, focusPt.y - vh / 2));
-  const vx = Math.max(0, Math.min(MAP_BOUNDS.width - vw, baseVx - pan.x));
-  const vy = Math.max(0, Math.min(MAP_BOUNDS.height - vh, baseVy - pan.y));
+
+  // Semantic Level-of-Detail (Google Maps style)
+  const lodLevel: 1 | 2 | 3 = zoom >= 2.2 ? 3 : zoom >= 1.45 ? 2 : 1;
+  const lodLabel =
+    lodLevel === 3
+      ? 'جزئیات عمیق و مسیرهای محلی'
+      : lodLevel === 2
+        ? 'مکان‌های نامدار و پیوندها'
+        : 'نمای کلی جهان';
+
+  // Scale-compensated icon/font factor so labels stay crisp as you zoom in
+  const invScale = 1 / Math.pow(zoom, 0.72);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0 || zoom <= 1) return;
+    if (e.button !== 0 || zoom <= 1 || pinchRef.current.active) return;
     dragRef.current = {
       active: true,
       moved: false,
       startX: e.clientX,
       startY: e.clientY,
-      origPanX: pan.x,
-      origPanY: pan.y,
+      origVx: vx,
+      origVy: vy,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current.active) return;
+    if (!dragRef.current.active || pinchRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 5) {
@@ -103,10 +265,12 @@ export function MythMapView({
       const rect = e.currentTarget.getBoundingClientRect();
       const scaleX = vw / Math.max(rect.width, 1);
       const scaleY = vh / Math.max(rect.height, 1);
-      setPan({
-        x: dragRef.current.origPanX + dx * scaleX,
-        y: dragRef.current.origPanY + dy * scaleY,
-      });
+      const clamped = clampViewport(
+        zoom,
+        dragRef.current.origVx - dx * scaleX,
+        dragRef.current.origVy - dy * scaleY
+      );
+      setView((prev) => ({ ...prev, vx: clamped.vx, vy: clamped.vy }));
     }
   };
 
@@ -123,7 +287,7 @@ export function MythMapView({
             نقشه‌ی تاریخی-جغرافیایی اساطیر
           </strong>
           <div className="section-sub-muted">
-            روی هر تمدن، مکانِ نامدار (نقطه‌های سفید) یا خط‌چینِ پیوند میان تمدن‌ها کلیک کنید؛ در حالت زوم می‌توانید نقشه را با موس بکشید.
+            با اسکرول موس یا دو انگشت زوم کنید: هرچه نزدیک‌تر شوید مکان‌های اسطوره‌ای بیشتر و خط‌های ارتباطی با شرحشان نمایان می‌شوند.
           </div>
         </div>
         <div className="chip-row">
@@ -133,7 +297,7 @@ export function MythMapView({
               type="button"
               className="chip"
               aria-pressed={!activeArc && active.id === r.id}
-              onClick={() => selectRegion(r.id)}
+              onClick={() => focusOnRegion(r.id, Math.max(zoom, 1.85))}
             >
               <span className="trad-dot" style={{ backgroundColor: r.color }} />
               {r.shortName}
@@ -144,11 +308,17 @@ export function MythMapView({
 
       <div className="myth-map-layout">
         <div className="myth-map-stage">
+          <div className="myth-map-lod-badge" aria-live="polite">
+            <strong>{toFaDigits(zoom.toFixed(1))}×</strong>
+            <span>•</span>
+            <span>{lodLabel}</span>
+          </div>
+
           <div className="myth-map-zoom-controls" role="group" aria-label="کنترل بزرگ‌نمایی نقشه">
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => setZoom((z) => Math.min(2.6, +(z + 0.4).toFixed(2)))}
+              onClick={() => zoomAroundRatio(zoom * 1.35, 0.5, 0.5)}
               aria-label="بزرگ‌نمایی نقشه"
               title="بزرگ‌نمایی"
             >
@@ -157,13 +327,7 @@ export function MythMapView({
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => {
-                setZoom((z) => {
-                  const next = Math.max(1, +(z - 0.4).toFixed(2));
-                  if (next === 1) setPan({ x: 0, y: 0 });
-                  return next;
-                });
-              }}
+              onClick={() => zoomAroundRatio(zoom / 1.35, 0.5, 0.5)}
               aria-label="کوچک‌نمایی نقشه"
               title="کوچک‌نمایی"
             >
@@ -172,7 +336,7 @@ export function MythMapView({
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={resetViewport}
+              onClick={() => setView({ zoom: 1, vx: 0, vy: 0 })}
               aria-label="بازنشانی بزرگ‌نمایی نقشه"
               title="بازنشانی"
             >
@@ -181,6 +345,7 @@ export function MythMapView({
           </div>
 
           <svg
+            ref={svgRef}
             viewBox={`${vx} ${vy} ${vw} ${vh}`}
             className={`myth-map-svg${zoom > 1 ? ' is-pannable' : ''}`}
             role="img"
@@ -202,6 +367,7 @@ export function MythMapView({
                   y2={p.y}
                   stroke="#9bc0d9"
                   strokeOpacity="0.14"
+                  strokeWidth={0.8 * invScale}
                   strokeDasharray="3 5"
                 />
               );
@@ -217,13 +383,14 @@ export function MythMapView({
                   y2={MAP_BOUNDS.height}
                   stroke="#9bc0d9"
                   strokeOpacity="0.14"
+                  strokeWidth={0.8 * invScale}
                   strokeDasharray="3 5"
                 />
               );
             })}
 
             {/* Countries */}
-            <g stroke="#1a2c3a" strokeWidth="0.8" strokeLinejoin="round">
+            <g stroke="#1a2c3a" strokeWidth={0.8 * invScale} strokeLinejoin="round">
               {WORLD_COUNTRIES.map((c) => {
                 const isActiveCountry = !activeArc && active.countryIsos.includes(c.iso);
                 const isArcCountry =
@@ -238,7 +405,7 @@ export function MythMapView({
                     : owner
                       ? owner.color
                       : '#2d373d';
-                const fillOpacity = isActiveCountry || isArcCountry ? 0.82 : owner ? 0.34 : 0.92;
+                const fillOpacity = isActiveCountry || isArcCountry ? 0.8 : owner ? 0.34 : 0.92;
                 return (
                   <path
                     key={c.iso + c.name}
@@ -251,7 +418,7 @@ export function MythMapView({
                     }}
                     onClick={() => {
                       if (dragRef.current.moved) return;
-                      if (owner) selectRegion(owner.id);
+                      if (owner) focusOnRegion(owner.id);
                     }}
                   >
                     <title>{owner ? owner.name : c.name}</title>
@@ -261,14 +428,20 @@ export function MythMapView({
             </g>
 
             {/* Inland Lakes */}
-            <g fill="#162a3a" stroke="#2c495e" strokeWidth="0.9">
+            <g fill="#162a3a" stroke="#2c495e" strokeWidth={0.9 * invScale}>
               {WORLD_LAKE_PATHS.map((d, i) => (
                 <path key={i} d={d} />
               ))}
             </g>
 
             {/* Sea Labels */}
-            <g fill="#a9cce3" fontSize="11" opacity="0.84" textAnchor="middle" style={{ pointerEvents: 'none' }}>
+            <g
+              fill="#a9cce3"
+              fontSize={10.5 * invScale}
+              opacity={lodLevel === 3 ? 0.55 : 0.82}
+              textAnchor="middle"
+              style={{ pointerEvents: 'none' }}
+            >
               {SEA_LABELS.map((s) => {
                 const p = projectGeo(s.lon, s.lat);
                 return (
@@ -279,15 +452,17 @@ export function MythMapView({
               })}
             </g>
 
-            {/* Clickable Cross-cultural connection arcs */}
+            {/* Clickable Cross-cultural connection arcs (with on-line labels when zoomed or selected!) */}
             <g fill="none">
               {ARCS.map((arc) => {
                 const a = projected[arc.from];
                 const b = projected[arc.to];
                 const mx = (a.x + b.x) / 2;
                 const my = (a.y + b.y) / 2 - 28;
+                const labelY = (a.y + 2 * my + b.y) / 4; // exact quadratic Bezier midpoint t=0.5
                 const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
                 const isSelected = activeArc?.id === arc.id;
+                const showArcLabel = isSelected || lodLevel >= 2;
                 return (
                   <g
                     key={arc.id}
@@ -300,84 +475,146 @@ export function MythMapView({
                     }}
                   >
                     <title>{arc.title} (برای مشاهده‌ی پیوند کلیک کنید)</title>
-                    <path d={d} stroke="transparent" strokeWidth="14" />
+                    <path d={d} stroke="transparent" strokeWidth={14 * invScale} />
                     <path
                       d={d}
                       stroke={isSelected ? '#fffaf3' : arc.color}
-                      strokeWidth={isSelected ? '3' : '1.9'}
-                      strokeDasharray={isSelected ? undefined : '5 4'}
-                      opacity={isSelected ? 1 : 0.8}
+                      strokeWidth={(isSelected ? 3 : 1.9) * invScale}
+                      strokeDasharray={isSelected ? undefined : `${5 * invScale} ${4 * invScale}`}
+                      opacity={isSelected ? 1 : 0.84}
                     />
                     <circle
                       cx={mx}
-                      cy={my + 14}
-                      r={isSelected ? 6 : 4.2}
+                      cy={labelY}
+                      r={(isSelected ? 5.5 : 3.8) * invScale}
                       fill={isSelected ? '#fffaf3' : arc.color}
                       stroke="#11161b"
-                      strokeWidth="1.2"
+                      strokeWidth={1.1 * invScale}
                     />
+                    {showArcLabel && (
+                      <text
+                        x={mx}
+                        y={labelY - 7 * invScale}
+                        textAnchor="middle"
+                        fill={isSelected ? '#fffaf3' : '#f4efe6'}
+                        fontSize={9.2 * invScale}
+                        fontWeight={isSelected ? '700' : '600'}
+                        stroke="#11161b"
+                        strokeWidth={2.8 * invScale}
+                        paintOrder="stroke"
+                        style={{ pointerEvents: 'none' }}
+                      >
+                        {arc.shortLabel}
+                      </text>
+                    )}
                   </g>
                 );
               })}
             </g>
 
-            {/* Compass Rose */}
-            <g transform="translate(52, 474)" opacity="0.75" stroke="#d1a45c" fill="none">
-              <circle r="18" strokeWidth="1" />
-              <path d="M 0 -22 L 4 -4 L 22 0 L 4 4 L 0 22 L -4 4 L -22 0 L -4 -4 Z" strokeWidth="1" />
-              <polygon points="0,-20 3.5,-4 0,-7 -3.5,-4" fill="#d1a45c" />
-              <text x="0" y="-26" textAnchor="middle" fontSize="10" fill="#d1a45c" stroke="none">
-                N
-              </text>
-            </g>
-
-            {/* Active Region Landmark Pins */}
-            {!activeArc &&
-              active.places.map((pl) => {
-                const pt = projectGeo(pl.lon, pl.lat);
-                const isPlaceActive = activePlace?.id === pl.id;
-                return (
-                  <g
-                    key={pl.id}
-                    style={{ cursor: 'pointer' }}
-                    onClick={(ev) => {
-                      ev.stopPropagation();
-                      if (dragRef.current.moved) return;
-                      setSelectedPlaceId(isPlaceActive ? null : pl.id);
-                    }}
-                  >
-                    <title>{pl.name}: {pl.note}</title>
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isPlaceActive ? 7.5 : 5}
-                      fill={isPlaceActive ? '#fffaf3' : '#f4efe6'}
-                      stroke={active.color}
-                      strokeWidth={isPlaceActive ? '2.5' : '1.8'}
-                    />
-                    <text
-                      x={pt.x}
-                      y={pt.y - 9}
-                      textAnchor="middle"
-                      fill="#fffaf3"
-                      fontSize={zoom > 1.3 ? '8.5' : '9.5'}
-                      fontWeight={isPlaceActive ? '700' : '600'}
-                      stroke="#11161b"
-                      strokeWidth="2.4"
-                      paintOrder="stroke"
-                      style={{ pointerEvents: 'none' }}
+            {/* LOD 3 (>= 2.2x): Outgoing Local Mythic Connection Lines with labels right on the line */}
+            {lodLevel >= 3 && (
+              <g fill="none">
+                {LOCAL_MAP_LINKS.map((lnk) => {
+                  const a = projectGeo(lnk.fromLon, lnk.fromLat);
+                  const b = projectGeo(lnk.toLon, lnk.toLat);
+                  const mx = (a.x + b.x) / 2;
+                  const my = (a.y + b.y) / 2 - 14 * invScale;
+                  const midY = (a.y + 2 * my + b.y) / 4;
+                  const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+                  return (
+                    <g
+                      key={lnk.id}
+                      style={{ cursor: lnk.entityId ? 'pointer' : 'default' }}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (dragRef.current.moved) return;
+                        if (lnk.entityId) onSelectEntity(lnk.entityId);
+                      }}
                     >
-                      {pl.name}
-                    </text>
-                  </g>
-                );
-              })}
+                      <path d={d} stroke="transparent" strokeWidth={10 * invScale} />
+                      <path
+                        d={d}
+                        stroke={lnk.color}
+                        strokeWidth={1.5 * invScale}
+                        strokeDasharray={`${3.5 * invScale} ${2.5 * invScale}`}
+                        opacity={0.92}
+                      />
+                      <text
+                        x={mx}
+                        y={midY - 4 * invScale}
+                        textAnchor="middle"
+                        fill="#fffaf3"
+                        fontSize={8.2 * invScale}
+                        fontWeight="600"
+                        stroke="#11161b"
+                        strokeWidth={2.4 * invScale}
+                        paintOrder="stroke"
+                        style={{ pointerEvents: 'none' }}
+                      >
+                        {lnk.label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
+            {/* LOD 2 & LOD 3: Landmark Pins (Tier 1 at >=1.45x, Tier 2 at >=2.2x) */}
+            {lodLevel >= 2 &&
+              !activeArc &&
+              allPlaces
+                .filter((pl) => pl.tier === 1 || lodLevel >= 3)
+                .map((pl) => {
+                  const pt = projectGeo(pl.lon, pl.lat);
+                  const isPlaceActive = activePlace?.id === pl.id;
+                  const rColor = pl.region.color;
+                  return (
+                    <g
+                      key={pl.id}
+                      style={{ cursor: 'pointer' }}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (dragRef.current.moved) return;
+                        setActiveId(pl.region.id);
+                        setSelectedArcId(null);
+                        setSelectedPlaceId(isPlaceActive ? null : pl.id);
+                      }}
+                    >
+                      <title>{pl.name}: {pl.note}</title>
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={(isPlaceActive ? 6.5 : pl.tier === 1 ? 4.4 : 3.5) * invScale}
+                        fill={isPlaceActive ? '#fffaf3' : pl.tier === 1 ? '#f4efe6' : rColor}
+                        stroke={isPlaceActive ? rColor : '#11161b'}
+                        strokeWidth={1.6 * invScale}
+                      />
+                      <text
+                        x={pt.x}
+                        y={pt.y - 7.5 * invScale}
+                        textAnchor="middle"
+                        fill="#fffaf3"
+                        fontSize={(pl.tier === 1 ? 9.2 : 8.2) * invScale}
+                        fontWeight={isPlaceActive || pl.tier === 1 ? '700' : '500'}
+                        stroke="#11161b"
+                        strokeWidth={2.5 * invScale}
+                        paintOrder="stroke"
+                        style={{ pointerEvents: 'none' }}
+                      >
+                        {pl.name}
+                      </text>
+                    </g>
+                  );
+                })}
 
             {/* Interactive Region Pins */}
             {REGIONS.map((r) => {
               const p = projected[r.id];
               const isSelected = !activeArc && r.id === active.id;
-              const dy = r.labelDy ?? -22;
+              const dy = (r.labelDy ?? -22) * invScale;
+              const boxW = 84 * invScale;
+              const boxH = 20 * invScale;
               return (
                 <g
                   key={r.id}
@@ -385,7 +622,7 @@ export function MythMapView({
                   onClick={(ev) => {
                     ev.stopPropagation();
                     if (dragRef.current.moved) return;
-                    selectRegion(r.id);
+                    focusOnRegion(r.id, zoom < 1.7 ? 1.85 : zoom);
                   }}
                   role="button"
                   tabIndex={0}
@@ -393,41 +630,49 @@ export function MythMapView({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      selectRegion(r.id);
+                      focusOnRegion(r.id, zoom < 1.7 ? 1.85 : zoom);
                     }
                   }}
                 >
                   {isSelected && (
                     <>
-                      <circle cx={p.x} cy={p.y} r={24} fill={r.color} fillOpacity="0.22" />
-                      <circle cx={p.x} cy={p.y} r={15} fill="none" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.82" />
+                      <circle cx={p.x} cy={p.y} r={22 * invScale} fill={r.color} fillOpacity="0.22" />
+                      <circle
+                        cx={p.x}
+                        cy={p.y}
+                        r={14 * invScale}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeWidth={1.4 * invScale}
+                        strokeOpacity="0.82"
+                      />
                     </>
                   )}
                   <circle
                     cx={p.x}
                     cy={p.y}
-                    r={isSelected ? 8.5 : 6.5}
+                    r={(isSelected ? 8 : 6) * invScale}
                     fill={r.color}
                     stroke="#ffffff"
-                    strokeWidth="2"
+                    strokeWidth={1.8 * invScale}
                   />
                   <rect
-                    x={p.x - 42}
-                    y={p.y + dy - 13}
-                    width="84"
-                    height="20"
-                    rx="6"
+                    x={p.x - boxW / 2}
+                    y={p.y + dy - 13 * invScale}
+                    width={boxW}
+                    height={boxH}
+                    rx={6 * invScale}
                     fill="#11161b"
                     fillOpacity="0.9"
                     stroke={isSelected ? r.color : 'rgba(255,255,255,0.22)'}
-                    strokeWidth={isSelected ? '1.5' : '1'}
+                    strokeWidth={(isSelected ? 1.5 : 1) * invScale}
                   />
                   <text
                     x={p.x}
-                    y={p.y + dy + 1}
+                    y={p.y + dy + 1 * invScale}
                     textAnchor="middle"
                     fill="#f4efe6"
-                    fontSize={isSelected ? '11.5' : '10.5'}
+                    fontSize={(isSelected ? 11.2 : 10.2) * invScale}
                     fontWeight={isSelected ? '700' : '500'}
                   >
                     {r.shortName}
@@ -498,7 +743,9 @@ export function MythMapView({
 
               {active.places.length > 0 && (
                 <div className="map-places-box">
-                  <strong className="map-dossier-label">مکان‌های نامدار روی نقشه:</strong>
+                  <strong className="map-dossier-label">
+                    مکان‌های نامدار ({toFaDigits(active.places.length)} مکان — برای دیدن جزئیات زوم یا کلیک کنید):
+                  </strong>
                   <div className="chip-row" style={{ marginBottom: activePlace ? 10 : 0 }}>
                     {active.places.map((pl) => (
                       <button
@@ -506,7 +753,18 @@ export function MythMapView({
                         type="button"
                         className="chip"
                         aria-pressed={activePlace?.id === pl.id}
-                        onClick={() => setSelectedPlaceId(activePlace?.id === pl.id ? null : pl.id)}
+                        onClick={() => {
+                          const next = activePlace?.id === pl.id ? null : pl.id;
+                          setSelectedPlaceId(next);
+                          if (next) {
+                            const pt = projectGeo(pl.lon, pl.lat);
+                            const z = Math.max(zoom, pl.tier === 2 ? 2.5 : 2.0);
+                            const nextVw = MAP_BOUNDS.width / z;
+                            const nextVh = MAP_BOUNDS.height / z;
+                            const clamped = clampViewport(z, pt.x - nextVw / 2, pt.y - nextVh / 2);
+                            setView({ zoom: z, vx: clamped.vx, vy: clamped.vy });
+                          }
+                        }}
                       >
                         <MapPin size={12} />
                         {pl.name}
