@@ -65,6 +65,7 @@ const CalendarView = lazy(() =>
 const VIEW_TABS: {
   id: ViewMode;
   label: string;
+  desc?: string;
   pageTitle: string;
   icon: typeof LayoutGrid;
   prefetch?: () => void;
@@ -73,12 +74,41 @@ const VIEW_TABS: {
   { id: 'tree', label: 'نمودار درختی', pageTitle: 'نمودار درختی اساطیر | چِهر', icon: GitFork, prefetch: () => void import('./components/TreeView') },
   { id: 'stories', label: 'داستان‌ها', pageTitle: 'داستان‌های کامل اساطیری | چِهر', icon: BookOpenText, prefetch: () => void import('./components/StoriesView') },
   { id: 'guides', label: 'خط زمان و مفاهیم', pageTitle: 'خط زمان و مفاهیم کلیدی | چِهر', icon: Clock, prefetch: () => void import('./components/TimelineAndGuidesView') },
-  { id: 'compare', label: 'مقایسه', pageTitle: 'مقایسه‌ی جُستارها | چِهر', icon: ArrowLeftRight, prefetch: () => void import('./components/CompareView') },
-  { id: 'graph', label: 'شبکه‌ی پیوندها', pageTitle: 'شبکه‌ی پیوندهای اساطیری | چِهر', icon: Network, prefetch: () => void import('./components/ConstellationGraph') },
+  { id: 'compare', label: 'مقایسه', desc: 'دو شخصیت یا مفهوم رو کنار هم بذار', pageTitle: 'مقایسه‌ی جُستارها | چِهر', icon: ArrowLeftRight, prefetch: () => void import('./components/CompareView') },
+  { id: 'graph', label: 'شبکه‌ی پیوندها', desc: 'ببین کی به کی ربط داره', pageTitle: 'شبکه‌ی پیوندهای اساطیری | چِهر', icon: Network, prefetch: () => void import('./components/ConstellationGraph') },
   { id: 'map', label: 'نقشه', pageTitle: 'نقشه‌ی جغرافیایی اساطیر | چِهر', icon: MapPin, prefetch: () => void import('./components/MythMapView') },
-  { id: 'quiz', label: 'آزمون', pageTitle: 'آزمون اسطوره‌شناسی | چِهر', icon: Sparkles, prefetch: () => void import('./components/QuizView') },
-  { id: 'calendar', label: 'گاه‌شمار', pageTitle: 'گاه‌شمار زرتشتی و تبدیل تاریخ | چِهر', icon: CalendarDays, prefetch: () => void import('./components/CalendarView') },
-  { id: 'questions', label: 'پرسش‌ها', pageTitle: 'پرسش‌های خوانندگان | چِهر', icon: MessagesSquare, prefetch: () => void import('./components/QuestionsView') },
+  { id: 'quiz', label: 'آزمون', desc: 'دانش اسطوره‌ایت رو محک بزن', pageTitle: 'آزمون اسطوره‌شناسی | چِهر', icon: Sparkles, prefetch: () => void import('./components/QuizView') },
+  { id: 'calendar', label: 'گاه‌شمار', desc: 'تبدیل تاریخ و جشن‌های ایرانی', pageTitle: 'گاه‌شمار زرتشتی و تبدیل تاریخ | چِهر', icon: CalendarDays, prefetch: () => void import('./components/CalendarView') },
+  { id: 'questions', label: 'پرسش‌ها', desc: 'سؤال‌های رایج و پاسخ‌های مستند', pageTitle: 'پرسش‌های خوانندگان | چِهر', icon: MessagesSquare, prefetch: () => void import('./components/QuestionsView') },
+];
+
+const QUICK_WORLDS: { id: TraditionId; name: string; vibe: string }[] = [
+  { id: 'iran-ancient', name: 'ایران باستان', vibe: 'نبرد نور و تاریکی، فرّه و نظمِ جهان' },
+  { id: 'egypt', name: 'مصر باستان', vibe: 'ترازوی قلب، دنیای پس از مرگ و خدایان نیل' },
+  { id: 'greece-rome', name: 'یونان و روم', vibe: 'خدایان المپ، قهرمانان و تراژدی سرنوشت' },
+  { id: 'norse', name: 'نورس (اسکاندیناوی)', vibe: 'درخت نُه جهان، اودین، ثور و پایان جهان' },
+];
+
+const QUICK_STORIES: { id: string; title: string; world: string }[] = [
+  { id: 'arash-the-archer', title: 'آرش کمانگیر و تیرِ مرزگشا', world: 'ایران' },
+  { id: 'pandora-box-story', title: 'آتشِ پرومتئوس و کوزه‌ی پاندورا', world: 'یونان' },
+  { id: 'story-osiris-myth', title: 'اسطوره‌ی اوزیریس و ایزیس', world: 'مصر' },
+  { id: 'ragnarok-full-story', title: 'راگناروک: پایان جهانِ نورس', world: 'نورس' },
+];
+
+const QUICK_COMPARISONS: { pair: [string, string]; title: string }[] = [
+  { pair: ['rostam', 'heracles'], title: 'رستم و هرکول چه فرقی دارند؟' },
+  { pair: ['osiris', 'hades'], title: 'دنیای مردگان در مصر و یونان' },
+  { pair: ['asha', 'maat'], title: 'نظمِ جهان در ایران و مصر (اَشَه و ماعت)' },
+  { pair: ['zeus', 'odin'], title: 'زئوس و اودین: دو پادشاهِ متفاوت' },
+];
+
+const QUICK_TOPICS: { label: string; query?: string; kind?: EntityKind }[] = [
+  { label: 'آفرینش جهان', query: 'آفرینش' },
+  { label: 'قهرمانان', kind: 'hero' },
+  { label: 'اژدها و هیولاها', kind: 'creature' },
+  { label: 'دنیای پس از مرگ', query: 'مرگ' },
+  { label: 'خیر و شر', query: 'اهریمن' },
 ];
 
 const STORY_COUNT = 44;
@@ -401,8 +431,11 @@ export function App() {
                       onMouseEnter={tab.prefetch}
                       onFocus={tab.prefetch}
                     >
-                      <Icon size={15} />
-                      {tab.label}
+                      <Icon size={15} className="more-tab-icon" />
+                      <span className="more-tab-copy">
+                        <span className="more-tab-title">{tab.label}</span>
+                        {tab.desc && <span className="more-tab-desc">{tab.desc}</span>}
+                      </span>
                     </button>
                   );
                 })}
@@ -412,7 +445,7 @@ export function App() {
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn"
             onClick={handleRandomExplore}
           >
             <Dices size={16} />
@@ -453,19 +486,19 @@ export function App() {
               <div className="quick-paths-bar">
                 <button
                   type="button"
-                  className="chip"
+                  className="btn btn-primary"
+                  onClick={() => switchView('guides')}
+                >
+                  تازه‌واردید؟ از کجا شروع کنم؟
+                </button>
+                <button
+                  type="button"
+                  className="btn"
                   aria-expanded={showAboutChehr}
                   aria-pressed={showAboutChehr}
                   onClick={() => setShowAboutChehr((v) => !v)}
                 >
                   چِهر چیست و چرا ساخته شد؟
-                </button>
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => switchView('guides')}
-                >
-                  تازه‌واردید؟ از کجا شروع کنم؟
                 </button>
               </div>
             </div>
@@ -481,7 +514,7 @@ export function App() {
               </div>
               <div className="stat-pill">
                 <strong>{toFaDigits(totalLenses)}</strong>
-                <span>لنز و روایت</span>
+                <span>زاویه‌دید سنت‌ها</span>
               </div>
               <div className="stat-pill">
                 <strong>{toFaDigits(totalRelations)}</strong>
@@ -512,6 +545,90 @@ export function App() {
               </div>
             </section>
           )}
+
+          {!searchQuery.trim() &&
+            selectedTradition === 'all' &&
+            selectedKind === 'all' &&
+            !onlyMultiTradition &&
+            !onlyBookmarked &&
+            safePage === 1 && (
+              <section className="start-here-section" aria-label="نقطه‌های شروع سریع">
+                <div className="start-here-grid">
+                  <div className="start-here-card">
+                    <h3 className="start-here-title">۴ دنیای باستان در ۲ دقیقه</h3>
+                    <div className="start-here-list">
+                      {QUICK_WORLDS.map((w) => {
+                        const trad = TRADITIONS[w.id];
+                        return (
+                          <button
+                            key={w.id}
+                            type="button"
+                            className="start-here-item"
+                            onClick={() => {
+                              setSelectedTradition(w.id);
+                              mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }}
+                          >
+                            <span className="start-here-item-head">
+                              <span
+                                className="trad-dot"
+                                style={{ backgroundColor: trad.colorVar }}
+                              />
+                              <strong>{w.name}</strong>
+                            </span>
+                            <span className="start-here-item-sub">{w.vibe}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="start-here-card">
+                    <h3 className="start-here-title">اول داستان بخون، نه دانشنامه</h3>
+                    <div className="start-here-list">
+                      {QUICK_STORIES.map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          className="start-here-item"
+                          onClick={() => {
+                            setActiveStoryId(st.id);
+                            switchView('stories');
+                          }}
+                        >
+                          <span className="start-here-item-head">
+                            <strong>{st.title}</strong>
+                            <span className="start-here-tag">{st.world}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="start-here-card">
+                    <h3 className="start-here-title">مقایسه‌های کنجکاوکننده</h3>
+                    <div className="start-here-list">
+                      {QUICK_COMPARISONS.map((cmp) => (
+                        <button
+                          key={cmp.pair.join('-')}
+                          type="button"
+                          className="start-here-item"
+                          onClick={() => {
+                            setComparePair(cmp.pair);
+                            switchView('compare');
+                          }}
+                        >
+                          <span className="start-here-item-head">
+                            <strong>{cmp.title}</strong>
+                            <ArrowLeft size={13} className="start-here-arrow" />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
         </>
       )}
 
@@ -525,7 +642,7 @@ export function App() {
                 className="search-input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="جست‌وجو در نام، ریشه، دوره، متن یا منبع (مثلاً: میترا، بندهش، آناهیتا، فرّه...)"
+                placeholder="جست‌وجو در نام، داستان یا موضوع (مثلاً: رستم، زئوس، آنوبیس، ثور، سیمرغ...)"
                 aria-label="جست‌وجو در جُستارها"
               />
             </div>
@@ -544,7 +661,33 @@ export function App() {
           </div>
 
           <div className="chip-row">
-            <span className="chip-group-label">سنت و حوزه:</span>
+            <span className="chip-group-label">موضوع‌های پرطرفدار:</span>
+            {QUICK_TOPICS.map((topic) => {
+              const isActive = topic.kind
+                ? selectedKind === topic.kind
+                : searchQuery.trim() === topic.query;
+              return (
+                <button
+                  key={topic.label}
+                  type="button"
+                  className="chip"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    if (topic.kind) {
+                      setSelectedKind(isActive ? 'all' : topic.kind);
+                    } else if (topic.query) {
+                      setSearchQuery(isActive ? '' : topic.query);
+                    }
+                  }}
+                >
+                  {topic.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="chip-row">
+            <span className="chip-group-label">تمدن و فرهنگ:</span>
             <button
               type="button"
               className="chip"
@@ -749,17 +892,13 @@ export function App() {
                           {renderRichText(entity.title, searchQuery)}
                         </button>
                       </h3>
-                      <span className="entity-native">{entity.nativeScript}</span>
-                      <p className="entity-subtitle">
-                        {renderRichText(entity.subtitle, searchQuery)}
-                      </p>
                       <p className="entity-summary">
                         {renderRichText(entity.summary, searchQuery)}
                       </p>
 
                       <div className="entity-card-footer">
                         <div className="lens-pills">
-                          {entity.traditions.map((tId) => {
+                          {entity.traditions.slice(0, 2).map((tId) => {
                             const t = TRADITIONS[tId];
                             return (
                               <span key={tId} className="lens-mini-pill">
@@ -773,11 +912,6 @@ export function App() {
                           })}
                         </div>
 
-                        {entity.lenses.length > 1 && (
-                          <span className="multi-lens-tag">
-                            {toFaDigits(entity.lenses.length)} روایت
-                          </span>
-                        )}
                         {bookmarkSet.has(entity.id) && (
                           <Bookmark
                             size={14}
