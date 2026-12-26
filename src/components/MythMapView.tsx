@@ -23,7 +23,7 @@ interface MythMapViewProps {
 }
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 4.2;
+const MAX_ZOOM = 10;
 
 function clampViewport(zoom: number, vx: number, vy: number) {
   const vw = MAP_BOUNDS.width / zoom;
@@ -230,9 +230,9 @@ export function MythMapView({
   const vw = MAP_BOUNDS.width / zoom;
   const vh = MAP_BOUNDS.height / zoom;
 
-  // Semantic Level-of-Detail (Google Maps style, 4 progressive tiers!)
+  // Semantic Level-of-Detail (Google Maps style, 4 progressive tiers up to 10x!)
   const lodLevel: 1 | 2 | 3 | 4 =
-    zoom >= 2.9 ? 4 : zoom >= 2.1 ? 3 : zoom >= 1.45 ? 2 : 1;
+    zoom >= 4.8 ? 4 : zoom >= 2.8 ? 3 : zoom >= 1.6 ? 2 : 1;
   const lodLabel =
     lodLevel === 4
       ? 'جزئیات کامل (همه‌ی مکان‌ها و مسیرها)'
@@ -242,8 +242,8 @@ export function MythMapView({
           ? 'مکان‌های نامدار و پیوندها'
           : 'نمای کلی جهان';
 
-  // Scale-compensated icon/font factor so labels stay crisp as you zoom in
-  const invScale = 1 / Math.pow(zoom, 0.72);
+  // Scale-compensated icon/font factor so labels stay crisp and spread apart as you zoom in
+  const invScale = 1 / Math.pow(zoom, 0.86);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0 || zoom <= 1 || pinchRef.current.active) return;
@@ -629,8 +629,8 @@ export function MythMapView({
                   );
                 })}
 
-            {/* Interactive Region Pins */}
-            {REGIONS.map((r) => {
+            {/* Interactive Region Pins — auto-hide large country boxes at deep zoom (>= 2.8x) like Google Maps */}
+            {lodLevel < 3 && REGIONS.map((r) => {
               const p = projected[r.id];
               const isSelected = !activeArc && r.id === active.id;
               const dy = (r.labelDy ?? -22) * invScale;
@@ -779,7 +779,7 @@ export function MythMapView({
                           setSelectedPlaceId(next);
                           if (next) {
                             const pt = projectGeo(pl.lon, pl.lat);
-                            const z = Math.max(zoom, pl.tier === 3 ? 3.1 : pl.tier === 2 ? 2.4 : 2.0);
+                            const z = Math.max(zoom, pl.tier === 3 ? 5.4 : pl.tier === 2 ? 3.2 : 2.1);
                             const nextVw = MAP_BOUNDS.width / z;
                             const nextVh = MAP_BOUNDS.height / z;
                             const clamped = clampViewport(z, pt.x - nextVw / 2, pt.y - nextVh / 2);

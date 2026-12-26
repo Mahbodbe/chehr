@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bookmark, BookOpen, Check, Download, ExternalLink, GitBranch, Languages, Layers, Link2, ScrollText, Sparkles, X } from 'lucide-react';
+import { Bookmark, BookOpen, Check, Download, ExternalLink, GitBranch, Languages, Layers, Link2, Network, ScrollText, Sparkles, X } from 'lucide-react';
 import type { AtlasEntity } from '../types/atlas';
 import { ATLAS_STORIES } from '../data/stories';
 import { ENTITY_KINDS, RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -15,6 +15,7 @@ interface EntityDialogProps {
   onClose: () => void;
   onSelectEntity: (id: string) => void;
   onOpenStory: (storyId: string) => void;
+  onOpenInGraph?: (entityId: string) => void;
 }
 
 export function EntityDialog({
@@ -25,6 +26,7 @@ export function EntityDialog({
   onClose,
   onSelectEntity,
   onOpenStory,
+  onOpenInGraph,
 }: EntityDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -285,6 +287,18 @@ export function EntityDialog({
             </div>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              {onOpenInGraph && (
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                  onClick={() => onOpenInGraph(entity.id)}
+                  title="نمایش این جُستار در مرکز شبکه‌ی پیوندها"
+                >
+                  <Network size={15} />
+                  در شبکه‌ی پیوندها
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-icon"

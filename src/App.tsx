@@ -415,7 +415,7 @@ export function App() {
         <div className="header-actions">
           <nav className="view-tabs" aria-label="بخش‌های اطلس">
             {VIEW_TABS.filter((t) =>
-              ['atlas', 'stories', 'guides', 'tree', 'map'].includes(t.id)
+              ['atlas', 'stories', 'guides', 'tree', 'map', 'calendar'].includes(t.id)
             ).map((tab) => {
               const Icon = tab.icon;
               return (
@@ -445,7 +445,7 @@ export function App() {
               aria-expanded={showMoreMenu}
               aria-pressed={
                 showMoreMenu ||
-                ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(viewMode)
+                ['compare', 'graph', 'quiz', 'questions'].includes(viewMode)
               }
               onClick={() => setShowMoreMenu((v) => !v)}
             >
@@ -455,7 +455,7 @@ export function App() {
             {showMoreMenu && (
               <div className="more-tabs-menu" role="menu">
                 {VIEW_TABS.filter((t) =>
-                  ['compare', 'graph', 'quiz', 'calendar', 'questions'].includes(t.id)
+                  ['compare', 'graph', 'quiz', 'questions'].includes(t.id)
                 ).map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -1034,19 +1034,6 @@ export function App() {
                             aria-label="نشانه‌گذاری‌شده"
                           />
                         )}
-                        <button
-                          type="button"
-                          className="card-graph-btn"
-                          title="مشاهده در مرکز شبکه‌ی پیوندها"
-                          aria-label={`نمایش ${entity.title} در مرکز شبکه‌ی پیوندها`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openInGraph(entity.id);
-                          }}
-                        >
-                          <Network size={13} />
-                          <span>شبکه</span>
-                        </button>
                         <span className="card-read-more" aria-hidden="true">
                           ادامه مطلب
                           <ArrowLeft size={13} />
@@ -1116,6 +1103,7 @@ export function App() {
               setActiveStoryId(storyId);
               switchView('stories');
             }}
+            onOpenInGraph={(id) => openInGraph(id)}
           />
         </Suspense>
       )}
