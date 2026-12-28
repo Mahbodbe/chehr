@@ -423,11 +423,11 @@ export const IRAN_COMPLETION_PACK: AtlasEntity[] = [
   },
   {
     id: 'taurvi-zairich',
-    title: 'تَئوروی و زَریش',
+    title: 'تَئوروی و زَریش (تَریز و زَریز)',
     subtitle: 'دیوانِ گرسنگی، تشنگی و زهر — رقیبان خرداد و امرداد',
     nativeScript: 'Taurvi & Zairi • Tārēw & Zērīz',
     etymology:
-      'Taurvi («درهم‌شکننده / گزندرسان») و Zairi («زردکننده / زهرآلودکننده»، هم‌ریشه‌ی «زرد» و «زهر» در فارسی).',
+      'Taurvi («درهم‌شکننده / گزندرسان»، در پهلوی تَریو / تَریز) و Zairi («زردکننده / زهرآلودکننده»، در پهلوی زَریش / زَریز؛ هم‌ریشه‌ی «زرد» و «زهر» در فارسی).',
     kind: 'creature',
     emblem: 'polarity-mask',
     traditions: ['iran-ancient'],

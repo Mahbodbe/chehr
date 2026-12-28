@@ -118,6 +118,7 @@ export const AVESTA_EXTRA_PACK: AtlasEntity[] = [
     relations: [
       { targetId: 'amesha-spentas', type: 'concept', note: 'پنجمین و ششمین امشاسپند در جمع شش‌گانه' },
       { targetId: 'haoma-soma', type: 'concept', note: 'پیوند امرداد با گیاه بی‌مرگی و هوم سپید' },
+      { targetId: 'taurvi-zairich', type: 'antagonist', note: 'دو کماریکانِ (کماله‌دیوِ) رقیب: تَئوروی/تَریز (دشمن خرداد) و زَریش/زَریز (دشمن امرداد)' },
     ],
   },
   {
