@@ -5,7 +5,6 @@ import {
   Bookmark,
   BookOpenText,
   CalendarDays,
-  ChevronDown,
   Clock,
   Compass,
   Dices,
@@ -232,16 +231,19 @@ export function App() {
   }, [activeEntityId, fullEntities]);
 
   const didMountTrackRef = useRef(false);
+  const lastTrackedPathRef = useRef<string | null>(null);
+  const lastBaseTrackPathRef = useRef<string | null>(null);
 
   // Dynamic document.title, meta description & GoatCounter SPA virtual pageviews
   useEffect(() => {
     const metaDesc = document.querySelector('meta[name="description"]');
-    let trackPath = `/#${viewMode}`;
+    const base = getBasePath(window.location.pathname);
+    let route = '';
     let trackTitle = document.title;
 
     if (activeEntity) {
       trackTitle = `${activeEntity.title} | چِهر`;
-      trackPath = `/entity/${activeEntity.id}`;
+      route = `entity/${activeEntity.id}`;
       document.title = trackTitle;
       if (metaDesc) metaDesc.setAttribute('content', `${activeEntity.title} — ${activeEntity.summary}`);
     } else {
@@ -251,17 +253,45 @@ export function App() {
         document.title = trackTitle;
       }
       if (viewMode === 'stories' && activeStoryId) {
-        trackPath = `/story/${activeStoryId}`;
+        route = `story/${activeStoryId}`;
+      } else if (viewMode === 'guides' && guidesSubTab !== 'paths') {
+        route = `guides/${guidesSubTab}`;
+      } else if (viewMode !== 'atlas') {
+        route = viewMode;
       }
     }
 
+    const rawPath = `${base}${route}`;
+    const trackPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+
     if (!didMountTrackRef.current) {
       didMountTrackRef.current = true;
+      lastTrackedPathRef.current = trackPath;
+      if (!activeEntity) {
+        lastBaseTrackPathRef.current = trackPath;
+      }
       return;
     }
+
+    // Avoid duplicate count when fullEntities finishes lazy-loading for the same entity
+    if (trackPath === lastTrackedPathRef.current) {
+      return;
+    }
+
+    // Avoid recounting the underlying tab when simply closing an entity modal
+    if (!activeEntity && trackPath === lastBaseTrackPathRef.current) {
+      lastTrackedPathRef.current = trackPath;
+      return;
+    }
+
+    lastTrackedPathRef.current = trackPath;
+    if (!activeEntity) {
+      lastBaseTrackPathRef.current = trackPath;
+    }
+
     const gc = (window as unknown as { goatcounter?: { count?: (opts: { path: string; title?: string }) => void } }).goatcounter;
     gc?.count?.({ path: trackPath, title: trackTitle });
-  }, [activeEntity, viewMode, activeStoryId]);
+  }, [activeEntity, viewMode, activeStoryId, guidesSubTab]);
 
   const switchView = (next: ViewMode) => {
     setNotFoundHash(null);
@@ -396,27 +426,41 @@ export function App() {
         پرش به محتوای اصلی
       </a>
 
-      <header className="site-header">
-        <button
-          type="button"
-          className="brand brand-btn"
-          onClick={handleResetHome}
-          title="بازگشت به صفحه‌ی نخست چِهر"
-        >
-          <div className="brand-mark" aria-hidden="true">
-            <Compass size={22} color="var(--accent-bronze)" />
-          </div>
-          <div>
-            <h1 className="brand-title">چِهر</h1>
-            <p className="brand-sub">اطلس مستند اساطیر، فلسفه و پیوند سنت‌ها</p>
-          </div>
-        </button>
+      <header className="site-header site-header--two-row">
+        <div className="header-top-row">
+          <button
+            type="button"
+            className="brand brand-btn"
+            onClick={handleResetHome}
+            title="بازگشت به صفحه‌ی نخست چِهر"
+          >
+            <div className="brand-mark" aria-hidden="true">
+              <Compass size={22} color="var(--accent-bronze)" />
+            </div>
+            <div>
+              <h1 className="brand-title">چِهر</h1>
+              <p className="brand-sub">اطلس مستند اساطیر، فلسفه و پیوند سنت‌ها</p>
+            </div>
+          </button>
 
-        <div className="header-actions">
-          <nav className="view-tabs" aria-label="بخش‌های اطلس">
-            {VIEW_TABS.filter((t) =>
-              ['atlas', 'stories', 'guides', 'tree', 'map', 'calendar'].includes(t.id)
-            ).map((tab) => {
+          <div className="header-utility-actions">
+            <button
+              type="button"
+              className="btn btn-icon"
+              onClick={handleRandomExplore}
+              title="کاوش تصادفی"
+              aria-label="کاوش تصادفی"
+            >
+              <Dices size={17} />
+            </button>
+
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div className="header-nav-row">
+          <nav className="view-tabs view-tabs--wide" aria-label="بخش‌های اطلس">
+            {VIEW_TABS.map((tab) => {
               const Icon = tab.icon;
               return (
                 <button
@@ -437,64 +481,6 @@ export function App() {
               );
             })}
           </nav>
-
-          <div className="more-tabs-wrap" ref={moreMenuRef}>
-            <button
-              type="button"
-              className="btn"
-              aria-expanded={showMoreMenu}
-              aria-pressed={
-                showMoreMenu ||
-                ['compare', 'graph', 'quiz', 'questions'].includes(viewMode)
-              }
-              onClick={() => setShowMoreMenu((v) => !v)}
-            >
-              بیشتر
-              <ChevronDown size={14} />
-            </button>
-            {showMoreMenu && (
-              <div className="more-tabs-menu" role="menu">
-                {VIEW_TABS.filter((t) =>
-                  ['compare', 'graph', 'quiz', 'questions'].includes(t.id)
-                ).map((tab) => {
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="menuitem"
-                      className="more-tab-item"
-                      aria-pressed={viewMode === tab.id}
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        switchView(tab.id);
-                      }}
-                      onMouseEnter={tab.prefetch}
-                      onFocus={tab.prefetch}
-                    >
-                      <Icon size={15} className="more-tab-icon" />
-                      <span className="more-tab-copy">
-                        <span className="more-tab-title">{tab.label}</span>
-                        {tab.desc && <span className="more-tab-desc">{tab.desc}</span>}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-icon"
-            onClick={handleRandomExplore}
-            title="کاوش تصادفی"
-            aria-label="کاوش تصادفی"
-          >
-            <Dices size={17} />
-          </button>
-
-          <ThemeToggle />
         </div>
       </header>
 
@@ -529,7 +515,10 @@ export function App() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => switchView('guides')}
+                  onClick={() => {
+                    setGuidesSubTab('roadmap');
+                    switchView('guides');
+                  }}
                 >
                   تازه‌واردید؟ از کجا شروع کنم؟
                 </button>

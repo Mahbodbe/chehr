@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Clock, ExternalLink, HelpCircle, Route } from 'lucide-react';
+import { BookOpen, Clock, ExternalLink, GitFork, HelpCircle, Route } from 'lucide-react';
 import { CONCEPT_GUIDES, EGYPT_TIMELINE, GREECE_TIMELINE, IRAN_TIMELINE, NORSE_TIMELINE, READING_PATHS } from '../data/guides';
 import { ENTITY_KINDS, TRADITIONS } from '../data/taxonomy';
 import type { AtlasEntity } from '../types/atlas';
@@ -7,11 +7,45 @@ import { toFaDigits } from '../utils/formatText';
 
 export type GuidesSubTab =
   | 'paths'
+  | 'roadmap'
   | 'guides'
   | 'timeline-iran'
   | 'timeline-norse'
   | 'timeline-greece'
   | 'timeline-egypt';
+
+const IRAN_ROADMAP_BRANCHES = [
+  {
+    id: 'zoroastrian',
+    title: '۱. دین زرتشتی و کیهان‌شناسی',
+    subtitle: 'از اهورامزدا تا اَشَه، فروشی و پل چینوَد',
+    accent: '#c89b54',
+    groups: [
+      { label: 'بنیاد آفرینش', ids: ['ahura-mazda', 'amesha-spentas', 'asha', 'druj'] },
+      { label: 'روان و فرجام', ids: ['fravashi', 'chinvat-bridge'] },
+    ],
+  },
+  {
+    id: 'ancient-myths',
+    title: '۲. ایزدان و اساطیر کهن ایران',
+    subtitle: 'از میترا و آناهیتا تا تیشتر، جمشید و آرش',
+    accent: '#4e7264',
+    groups: [
+      { label: 'ایزدان بزرگ اوستا', ids: ['mithra', 'anahita', 'tishtrya', 'verethraghna'] },
+      { label: 'نخستین شهریاران', ids: ['gayomart', 'jamshid', 'arash'] },
+    ],
+  },
+  {
+    id: 'shahnameh',
+    title: '۳. حماسه و اساطیر شاهنامه',
+    subtitle: 'از ضحاک و فریدون تا سیمرغ، رستم و اسفندیار',
+    accent: '#b36b3f',
+    groups: [
+      { label: 'نبرد بیداد و داد', ids: ['zahhak', 'fereydun-kaveh'] },
+      { label: 'پهلوانان سیستان', ids: ['simurgh', 'rostam', 'esfandiyar'] },
+    ],
+  },
+];
 
 interface TimelineAndGuidesViewProps {
   allEntities: AtlasEntity[];
@@ -28,6 +62,7 @@ export function TimelineAndGuidesView({
 }: TimelineAndGuidesViewProps) {
   const [subTab, setSubTab] = useState<GuidesSubTab>(initialSubTab ?? 'paths');
   const [openGuideId, setOpenGuideId] = useState<string>(CONCEPT_GUIDES[0].id);
+  const [openBranchId, setOpenBranchId] = useState<string>('zoroastrian');
 
   useEffect(() => {
     if (initialSubTab && initialSubTab !== subTab) {
@@ -104,6 +139,15 @@ export function TimelineAndGuidesView({
               <button
                 type="button"
                 className="guides-sub-tab"
+                aria-pressed={subTab === 'roadmap'}
+                onClick={() => handleSelectSubTab('roadmap')}
+              >
+                <GitFork size={15} />
+                درخت تازه‌واردها (آزمایشی)
+              </button>
+              <button
+                type="button"
+                className="guides-sub-tab"
                 aria-pressed={subTab === 'guides'}
                 onClick={() => handleSelectSubTab('guides')}
               >
@@ -154,7 +198,123 @@ export function TimelineAndGuidesView({
         </div>
       </div>
 
-      {subTab === 'paths' ? (
+      {subTab === 'roadmap' ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 18,
+            padding: '18px 16px',
+            borderRadius: 16,
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-surface)',
+          }}
+        >
+          <div style={{ textAlign: 'center' }}>
+            <span
+              style={{
+                display: 'inline-block',
+                padding: '7px 18px',
+                borderRadius: 999,
+                border: '1.5px solid var(--accent-bronze)',
+                background: 'var(--bg-elevated)',
+                fontWeight: 700,
+                fontSize: '0.96rem',
+              }}
+            >
+              تنه اصلی: جهانِ اساطیر ایران (از کجا شروع کنم؟)
+            </span>
+            <p style={{ margin: '8px 0 0', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+              ایران باستان به سه شاخه‌ی پیوسته تقسیم می‌شود؛ روی هر شاخه و گره‌هایش کلیک کنید:
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: 14,
+              alignItems: 'start',
+            }}
+          >
+            {IRAN_ROADMAP_BRANCHES.map((branch) => {
+              const isOpen = openBranchId === branch.id;
+              return (
+                <div
+                  key={branch.id}
+                  style={{
+                    borderRadius: 14,
+                    border: `1.5px solid ${isOpen ? branch.accent : 'var(--border-subtle)'}`,
+                    background: 'var(--bg-elevated)',
+                    padding: 14,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenBranchId(branch.id)}
+                    style={{
+                      textAlign: 'right',
+                      background: 'transparent',
+                      border: 0,
+                      padding: 0,
+                      cursor: 'pointer',
+                      color: 'inherit',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
+                    }}
+                  >
+                    <strong style={{ color: branch.accent, fontSize: '0.95rem' }}>{branch.title}</strong>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>{branch.subtitle}</span>
+                  </button>
+
+                  <div
+                    style={{
+                      borderRight: `2px dashed ${branch.accent}`,
+                      paddingRight: 12,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
+                    }}
+                  >
+                    {branch.groups.map((grp) => (
+                      <div key={grp.label} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--ink-muted)' }}>
+                          {grp.label}
+                        </span>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                          {grp.ids.map((id) => {
+                            const ent = entityMap.get(id);
+                            if (!ent) return null;
+                            return (
+                              <button
+                                key={id}
+                                type="button"
+                                className="chip"
+                                onClick={() => onSelectEntity(id)}
+                                style={{ fontSize: '0.8rem' }}
+                              >
+                                <span
+                                  className="trad-dot"
+                                  style={{ backgroundColor: branch.accent }}
+                                />
+                                {ent.title}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : subTab === 'paths' ? (
         <div className="paths-grid">
           {READING_PATHS.map((path) => (
             <article key={path.id} className="path-card">

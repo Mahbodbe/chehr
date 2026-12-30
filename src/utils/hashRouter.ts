@@ -12,6 +12,7 @@ export type ViewMode =
 
 export type GuidesSubTab =
   | 'paths'
+  | 'roadmap'
   | 'guides'
   | 'timeline-iran'
   | 'timeline-norse'
@@ -20,6 +21,7 @@ export type GuidesSubTab =
 
 export const GUIDES_SUBTABS: GuidesSubTab[] = [
   'paths',
+  'roadmap',
   'guides',
   'timeline-iran',
   'timeline-norse',
@@ -59,7 +61,9 @@ export function safeDecode(value: string): string {
 
 export function parseHashString(hash: string, validEntityIds: Set<string>): ParsedHash {
   const raw = hash.replace(/^#\/?/, '').trim();
-  if (!raw) return { view: 'atlas', entityId: null, storyId: null, notFound: null };
+  if (!raw || raw === 'toggle-goatcounter') {
+    return { view: 'atlas', entityId: null, storyId: null, notFound: null };
+  }
 
   if (raw.startsWith('entity/')) {
     const id = safeDecode(raw.slice('entity/'.length));

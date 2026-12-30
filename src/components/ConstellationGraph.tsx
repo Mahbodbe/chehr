@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Focus, Maximize2, RotateCcw, Search, Share2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { AtlasEntity, TraditionId } from '../types/atlas';
 import { RELATION_LABELS, TRADITIONS } from '../data/taxonomy';
@@ -11,7 +11,7 @@ interface ConstellationGraphProps {
   initialFocusId?: string | null;
 }
 
-type GraphMode = 'focus' | 'bridges';
+type GraphMode = 'focus' | 'bridges' | 'semantic';
 
 interface NodePos {
   entity: AtlasEntity;
@@ -35,6 +35,25 @@ const CX = W / 2;
 const CY = H / 2;
 
 const STARTER_FOCUS_IDS = ['ahura-mazda', 'rostam', 'zeus', 'odin', 'osiris'];
+
+const SEMANTIC_MACRO_DEFS = [
+  { id: 'iran-zoroastrian', label: 'دین زرتشتی و اوستا', color: 'var(--trad-iran)', hex: '#c89b54', cx: 560, cy: 125 },
+  { id: 'iran-epic', label: 'شاهنامه و پهلوانان', color: 'var(--trad-shahnameh)', hex: '#b36b3f', cx: 875, cy: 185 },
+  { id: 'elam', label: 'ایلام و شوش', color: 'var(--trad-elam)', hex: '#8f6f4e', cx: 940, cy: 395 },
+  { id: 'egypt', label: 'مصر باستان', color: 'var(--trad-egypt)', hex: '#4e7264', cx: 725, cy: 515 },
+  { id: 'greece', label: 'یونان و روم', color: 'var(--trad-greece)', hex: '#3a7d8c', cx: 395, cy: 515 },
+  { id: 'norse', label: 'اساطیر نورس', color: 'var(--trad-norse)', hex: '#5f6f8a', cx: 180, cy: 395 },
+  { id: 'vedic-bridges', label: 'پیوندهای هندوایرانی', color: '#a86454', hex: '#a86454', cx: 245, cy: 185 },
+] as const;
+
+const VEDIC_BRIDGE_IDS = new Set([
+  'mithra',
+  'daeva-deva',
+  'haoma-soma',
+  'verethraghna',
+  'apam-napat',
+  'yama-yima',
+]);
 
 function majorCivilization(t: TraditionId): string {
   if (t === 'iran-ancient' || t === 'shahnameh' || t === 'elam') return 'iran';
@@ -64,9 +83,31 @@ export function ConstellationGraph({
   }, [initialFocusId]);
   const [focusSearch, setFocusSearch] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredMacroId, setHoveredMacroId] = useState<string | null>(null);
+  const [activeMacroId, setActiveMacroId] = useState<string | null>(null);
   const [selectedEdgeKey, setSelectedEdgeKey] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const viewportRef = useRef({ zoom: 1, pan: { x: 0, y: 0 }, mode: 'focus' as GraphMode, activeMacroId: null as string | null });
+  viewportRef.current = { zoom, pan, mode, activeMacroId };
+  const pinchRef = useRef<{
+    active: boolean;
+    startDist: number;
+    startZoom: number;
+    midWorldX: number;
+    midWorldY: number;
+    midRatioX: number;
+    midRatioY: number;
+  }>({
+    active: false,
+    startDist: 1,
+    startZoom: 1,
+    midWorldX: CX,
+    midWorldY: CY,
+    midRatioX: 0.5,
+    midRatioY: 0.5,
+  });
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
@@ -289,8 +330,210 @@ export function ConstellationGraph({
     return { nodes, edges, clusterHeaders };
   }, [entities, entityMap, adjacency, showAllCluster]);
 
-  const activeNodes = mode === 'focus' ? focusLayout.nodes : overviewLayout.nodes;
-  const activeEdges = mode === 'focus' ? focusLayout.edges : overviewLayout.edges;
+  const semanticLayout = useMemo(() => {
+    const assignMacro = (e: AtlasEntity): string => {
+      if (VEDIC_BRIDGE_IDS.has(e.id)) return 'vedic-bridges';
+      const t = e.traditions[0];
+      if (t === 'shahnameh') return 'iran-epic';
+      if (t === 'elam') return 'elam';
+      if (t === 'egypt') return 'egypt';
+      if (t === 'greece-rome') return 'greece';
+      if (t === 'norse') return 'norse';
+      return 'iran-zoroastrian';
+    };
+
+    const macroById = new Map<string, (typeof SEMANTIC_MACRO_DEFS)[number]>(
+      SEMANTIC_MACRO_DEFS.map((m) => [m.id, m])
+    );
+
+    const byMacro = new Map<string, AtlasEntity[]>();
+    SEMANTIC_MACRO_DEFS.forEach((m) => byMacro.set(m.id, []));
+    entities.forEach((e) => byMacro.get(assignMacro(e))?.push(e));
+
+    const degCount = (e: AtlasEntity) => (adjacency.get(e.id) ?? []).length;
+
+    const macroNodes = SEMANTIC_MACRO_DEFS.map((m) => ({
+      ...m,
+      count: byMacro.get(m.id)?.length ?? 0,
+    }));
+
+    const seenEntityPairs = new Set<string>();
+    const macroEdgeMap = new Map<string, { a: string; b: string; count: number; sampleNote: string }>();
+    for (const e of entities) {
+      const ma = assignMacro(e);
+      for (const r of adjacency.get(e.id) ?? []) {
+        const target = entityMap.get(r.targetId);
+        if (!target) continue;
+        const pairKey = [e.id, target.id].sort().join('--');
+        if (seenEntityPairs.has(pairKey)) continue;
+        seenEntityPairs.add(pairKey);
+        const mb = assignMacro(target);
+        if (ma === mb) continue;
+        const key = [ma, mb].sort().join('__');
+        const existing = macroEdgeMap.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          macroEdgeMap.set(key, { a: ma, b: mb, count: 1, sampleNote: r.note });
+        }
+      }
+    }
+
+    // Full-canvas focused view for a single zoomed-in macro cluster + its preserved cross-tradition bridges
+    const detailNodes: NodePos[] = [];
+    const detailEdges: GraphEdge[] = [];
+    const activeMacro = activeMacroId ? macroById.get(activeMacroId) ?? null : null;
+
+    if (activeMacro) {
+      const isLevel3 = zoom >= 1.95;
+      const maxCore = isLevel3 ? 16 : 8;
+      const maxExternal = isLevel3 ? 14 : 10;
+
+      const ownEntities = byMacro.get(activeMacro.id) ?? [];
+
+      // Collect cross-tradition bridges per partner cluster so NO partner bridge (e.g. Shahnameh <-> Greece) disappears
+      const partnerBuckets = new Map<string, { core: AtlasEntity; ext: AtlasEntity; score: number }[]>();
+      for (const e of ownEntities) {
+        for (const r of adjacency.get(e.id) ?? []) {
+          const other = entityMap.get(r.targetId);
+          if (!other) continue;
+          const otherMacro = assignMacro(other);
+          if (otherMacro === activeMacro.id) continue;
+          if (!partnerBuckets.has(otherMacro)) partnerBuckets.set(otherMacro, []);
+          partnerBuckets.get(otherMacro)!.push({
+            core: e,
+            ext: other,
+            score: degCount(e) + degCount(other),
+          });
+        }
+      }
+      partnerBuckets.forEach((list) => list.sort((a, b) => b.score - a.score));
+
+      // Seed core entities with at least 1 bridge anchor per partner cluster, then fill by degree
+      const coreSelectedIds = new Set<string>();
+      const coreList: AtlasEntity[] = [];
+      const addCore = (ent: AtlasEntity) => {
+        if (coreSelectedIds.has(ent.id) || coreList.length >= maxCore) return;
+        coreSelectedIds.add(ent.id);
+        coreList.push(ent);
+      };
+      partnerBuckets.forEach((list) => {
+        if (list[0]) addCore(list[0].core);
+      });
+      [...ownEntities].sort((a, b) => degCount(b) - degCount(a)).forEach(addCore);
+
+      // Round-robin external bridge entities across every connected partner tradition
+      const extSelectedIds = new Set<string>();
+      const extList: { entity: AtlasEntity; macroId: string }[] = [];
+      const partnerOrder = Array.from(partnerBuckets.keys());
+      let round = 0;
+      while (extList.length < maxExternal && round < 12) {
+        let addedInRound = false;
+        for (const pId of partnerOrder) {
+          if (extList.length >= maxExternal) break;
+          const candidates = (partnerBuckets.get(pId) ?? []).filter(
+            (c) => coreSelectedIds.has(c.core.id) && !extSelectedIds.has(c.ext.id)
+          );
+          if (candidates[0]) {
+            extSelectedIds.add(candidates[0].ext.id);
+            extList.push({ entity: candidates[0].ext, macroId: pId });
+            addedInRound = true;
+          }
+        }
+        if (!addedInRound) break;
+        round += 1;
+      }
+
+      // Position core entities across the full canvas center
+      if (isLevel3 && coreList.length > 8) {
+        const inner = coreList.slice(0, 6);
+        const mid = coreList.slice(6);
+        inner.forEach((entity, i) => {
+          const ang = (i / Math.max(1, inner.length)) * Math.PI * 2 - Math.PI / 2;
+          detailNodes.push({
+            entity,
+            x: CX + Math.cos(ang) * 135,
+            y: CY + Math.sin(ang) * 92,
+            color: activeMacro.hex,
+            isMulti: entity.traditions.length > 1,
+          });
+        });
+        mid.forEach((entity, i) => {
+          const ang = (i / Math.max(1, mid.length)) * Math.PI * 2 - Math.PI / 2 + Math.PI / mid.length;
+          detailNodes.push({
+            entity,
+            x: CX + Math.cos(ang) * 268,
+            y: CY + Math.sin(ang) * 176,
+            color: activeMacro.hex,
+            isMulti: entity.traditions.length > 1,
+          });
+        });
+      } else {
+        coreList.forEach((entity, i) => {
+          const ang = (i / Math.max(1, coreList.length)) * Math.PI * 2 - Math.PI / 2;
+          detailNodes.push({
+            entity,
+            x: CX + Math.cos(ang) * 205,
+            y: CY + Math.sin(ang) * 140,
+            color: activeMacro.hex,
+            isMulti: entity.traditions.length > 1,
+          });
+        });
+      }
+
+      // Group external bridges by partner tradition along the outer celestial ring
+      extList.sort((a, b) => a.macroId.localeCompare(b.macroId));
+      extList.forEach(({ entity, macroId }, i) => {
+        const ang = (i / Math.max(1, extList.length)) * Math.PI * 2 - Math.PI / 2 + 0.14;
+        const partnerColor = macroById.get(macroId)?.hex ?? TRADITIONS[entity.traditions[0]].hex;
+        detailNodes.push({
+          entity,
+          x: CX + Math.cos(ang) * 445,
+          y: CY + Math.sin(ang) * 262,
+          color: partnerColor,
+          isMulti: entity.traditions.length > 1,
+        });
+      });
+
+      const detailPos = new Map(detailNodes.map((n) => [n.entity.id, n]));
+      const detailSeen = new Set<string>();
+      for (const n of detailNodes) {
+        for (const r of adjacency.get(n.entity.id) ?? []) {
+          const t = detailPos.get(r.targetId);
+          if (!t) continue;
+          const key = [n.entity.id, t.entity.id].sort().join('--');
+          if (detailSeen.has(key)) continue;
+          detailSeen.add(key);
+          detailEdges.push({ key, from: n, to: t, type: r.type, note: r.note });
+        }
+      }
+    }
+
+    return {
+      macroNodes,
+      macroEdges: Array.from(macroEdgeMap.values()),
+      activeMacro,
+      detailNodes,
+      detailEdges,
+    };
+  }, [entities, entityMap, adjacency, zoom, activeMacroId]);
+
+  const activeNodes =
+    mode === 'focus'
+      ? focusLayout.nodes
+      : mode === 'bridges'
+        ? overviewLayout.nodes
+        : activeMacroId
+          ? semanticLayout.detailNodes
+          : [];
+  const activeEdges =
+    mode === 'focus'
+      ? focusLayout.edges
+      : mode === 'bridges'
+        ? overviewLayout.edges
+        : activeMacroId
+          ? semanticLayout.detailEdges
+          : [];
 
   const activeRelation: GraphEdge | null = useMemo(() => {
     if (selectedEdgeKey) {
@@ -328,18 +571,195 @@ export function ConstellationGraph({
     return set;
   }, [hoveredId, activeEdges]);
 
+  const MIN_ZOOM = 0.75;
+  const MAX_ZOOM = 3.6;
+
   const viewW = W / zoom;
   const viewH = H / zoom;
   const viewX = (W - viewW) / 2 - pan.x;
   const viewY = (H - viewH) / 2 - pan.y;
 
+  const enterMacroCluster = useCallback((macroId: string) => {
+    setActiveMacroId(macroId);
+    setHoveredMacroId(null);
+    setSelectedEdgeKey(null);
+    setZoom(1.35);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  const exitMacroCluster = useCallback(() => {
+    setActiveMacroId(null);
+    setHoveredMacroId(null);
+    setSelectedEdgeKey(null);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  const zoomAroundRatio = useCallback(
+    (nextZoomRaw: number, rx: number, ry: number) => {
+      const cur = viewportRef.current;
+      const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +nextZoomRaw.toFixed(3)));
+      const prevVw = W / cur.zoom;
+      const prevVh = H / cur.zoom;
+      const prevVx = (W - prevVw) / 2 - cur.pan.x;
+      const prevVy = (H - prevVh) / 2 - cur.pan.y;
+      const worldX = prevVx + rx * prevVw;
+      const worldY = prevVy + ry * prevVh;
+
+      // In semantic mode, zooming in past 1.32 isolates the nearest cluster onto the full canvas
+      if (cur.mode === 'semantic' && !cur.activeMacroId && nextZoom >= 1.32) {
+        let nearest: (typeof SEMANTIC_MACRO_DEFS)[number] = SEMANTIC_MACRO_DEFS[0];
+        let bestDist = Infinity;
+        for (const m of SEMANTIC_MACRO_DEFS) {
+          const d = Math.hypot(m.cx - worldX, m.cy - worldY);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = m;
+          }
+        }
+        enterMacroCluster(nearest.id);
+        return;
+      }
+
+      // Zooming back out below 1.12 returns seamlessly to the 7-cluster macro view
+      if (cur.mode === 'semantic' && cur.activeMacroId && nextZoom < 1.12) {
+        exitMacroCluster();
+        return;
+      }
+
+      const nextVw = W / nextZoom;
+      const nextVh = H / nextZoom;
+      const nextVx = worldX - rx * nextVw;
+      const nextVy = worldY - ry * nextVh;
+      setZoom(nextZoom);
+      setPan({
+        x: (W - nextVw) / 2 - nextVx,
+        y: (H - nextVh) / 2 - nextVy,
+      });
+    },
+    [enterMacroCluster, exitMacroCluster]
+  );
+
+  // Non-passive wheel (mouse + touchpad pinch) and two-finger touch pinch on the SVG
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const factor = e.ctrlKey
+        ? Math.exp(-e.deltaY * 0.012)
+        : e.deltaY < 0
+          ? 1.16
+          : 1 / 1.16;
+      zoomAroundRatio(viewportRef.current.zoom * factor, rx, ry);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        dragRef.current.active = false;
+        const rect = svg.getBoundingClientRect();
+        const [t1, t2] = [e.touches[0], e.touches[1]];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+        const rx = Math.max(0, Math.min(1, (midX - rect.left) / Math.max(rect.width, 1)));
+        const ry = Math.max(0, Math.min(1, (midY - rect.top) / Math.max(rect.height, 1)));
+        const cur = viewportRef.current;
+        const curVw = W / cur.zoom;
+        const curVh = H / cur.zoom;
+        const curVx = (W - curVw) / 2 - cur.pan.x;
+        const curVy = (H - curVh) / 2 - cur.pan.y;
+        pinchRef.current = {
+          active: true,
+          startDist: Math.max(dist, 1),
+          startZoom: cur.zoom,
+          midWorldX: curVx + rx * curVw,
+          midWorldY: curVy + ry * curVh,
+          midRatioX: rx,
+          midRatioY: ry,
+        };
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchRef.current.active) {
+        e.preventDefault();
+        const [t1, t2] = [e.touches[0], e.touches[1]];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const ratio = dist / pinchRef.current.startDist;
+        const nextZoom = Math.max(
+          MIN_ZOOM,
+          Math.min(MAX_ZOOM, +(pinchRef.current.startZoom * ratio).toFixed(3))
+        );
+        const cur = viewportRef.current;
+        if (cur.mode === 'semantic' && !cur.activeMacroId && nextZoom >= 1.32) {
+          let nearest: (typeof SEMANTIC_MACRO_DEFS)[number] = SEMANTIC_MACRO_DEFS[0];
+          let bestDist = Infinity;
+          for (const m of SEMANTIC_MACRO_DEFS) {
+            const d = Math.hypot(m.cx - pinchRef.current.midWorldX, m.cy - pinchRef.current.midWorldY);
+            if (d < bestDist) {
+              bestDist = d;
+              nearest = m;
+            }
+          }
+          pinchRef.current.active = false;
+          enterMacroCluster(nearest.id);
+          return;
+        }
+        if (cur.mode === 'semantic' && cur.activeMacroId && nextZoom < 1.12) {
+          pinchRef.current.active = false;
+          exitMacroCluster();
+          return;
+        }
+        const nextVw = W / nextZoom;
+        const nextVh = H / nextZoom;
+        const nextVx = pinchRef.current.midWorldX - pinchRef.current.midRatioX * nextVw;
+        const nextVy = pinchRef.current.midWorldY - pinchRef.current.midRatioY * nextVh;
+        setZoom(nextZoom);
+        setPan({
+          x: (W - nextVw) / 2 - nextVx,
+          y: (H - nextVh) / 2 - nextVy,
+        });
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchRef.current.active = false;
+      }
+    };
+
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    svg.addEventListener('touchstart', onTouchStart, { passive: false });
+    svg.addEventListener('touchmove', onTouchMove, { passive: false });
+    svg.addEventListener('touchend', onTouchEnd);
+    return () => {
+      svg.removeEventListener('wheel', onWheel);
+      svg.removeEventListener('touchstart', onTouchStart);
+      svg.removeEventListener('touchmove', onTouchMove);
+      svg.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [zoomAroundRatio]);
+
+  // Scale-compensated sizing for semantic detail nodes/labels so zooming expands space cleanly
+  const semScale =
+    mode === 'semantic' && activeMacroId ? 1 / Math.pow(Math.max(1, zoom / 1.15), 0.72) : 1;
+
   const resetViewport = () => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
+    setHoveredMacroId(null);
+    setActiveMacroId(null);
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || pinchRef.current.active) return;
     dragRef.current = {
       active: true,
       moved: false,
@@ -351,7 +771,7 @@ export function ConstellationGraph({
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragRef.current.active) return;
+    if (!dragRef.current.active || pinchRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 5) {
@@ -382,14 +802,24 @@ export function ConstellationGraph({
       <div className="graph-toolbar">
         <div>
           <strong style={{ fontSize: '0.96rem' }}>
-            شبکه‌ی پیوندها ({toFaDigits(activeNodes.length)} گره • {toFaDigits(activeEdges.length)} پیوند)
+            {mode === 'semantic' && !activeMacroId
+              ? `شبکه‌ی کلان (${toFaDigits(semanticLayout.macroNodes.length)} حوزه | ${toFaDigits(semanticLayout.macroEdges.length)} پل)`
+              : mode === 'semantic' && semanticLayout.activeMacro
+                ? `${semanticLayout.activeMacro.label} (${toFaDigits(activeNodes.length)} گره | ${toFaDigits(activeEdges.length)} پیوند)`
+                : `شبکه‌ی پیوندها (${toFaDigits(activeNodes.length)} گره | ${toFaDigits(activeEdges.length)} پیوند)`}
           </strong>
           <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
             {mode === 'focus'
-              ? 'روی هر خط یا گره کلیک کنید تا دلیل پیوند را ببینید؛ برای جابه‌جایی صفحه، گراف را با موس بکشید.'
-              : showAllCluster
-                ? 'نمای خوشه‌ای کل شبکه: موس را روی هر گره ببرید یا روی خط‌ها کلیک کنید.'
-                : 'پل‌های میان‌تمدنی: فقط پیوندهایی که دو تمدن مختلف را به هم وصل می‌کنند.'}
+              ? 'روی هر خط یا گره کلیک کنید تا دلیل پیوند را ببینید؛ برای جابه‌جایی گراف را بکشید.'
+              : mode === 'semantic'
+                ? !activeMacroId
+                  ? 'نمای کلان: روی هر حوزه کلیک یا زوم کنید تا کل صفحه به همان حوزه اختصاص یابد.'
+                  : zoom < 1.95
+                    ? 'نمای حوزه + پل‌های میان‌تمدنی: زوم بیشتر = چهره‌های بیشتر | زوم به بیرون = بازگشت به ۷ حوزه.'
+                    : 'نمای عمیق حوزه: همه‌ی چهره‌های کلیدی و پل‌های میان‌تمدنی با برچسب رابطه‌ها فعال است.'
+                : showAllCluster
+                  ? 'نمای خوشه‌ای کل شبکه: موس را روی هر گره ببرید یا روی خط‌ها کلیک کنید.'
+                  : 'پل‌های میان‌تمدنی: فقط پیوندهایی که دو تمدن مختلف را به هم وصل می‌کنند.'}
           </div>
         </div>
 
@@ -421,6 +851,19 @@ export function ConstellationGraph({
               <Share2 size={14} />
               پل‌های میان‌تمدنی
             </button>
+            <button
+              type="button"
+              className="view-tab"
+              aria-pressed={mode === 'semantic'}
+              onClick={() => {
+                setMode('semantic');
+                setSelectedEdgeKey(null);
+                resetViewport();
+              }}
+            >
+              <Maximize2 size={14} />
+              زوم مرحله‌ای (آزمایشی)
+            </button>
           </div>
 
           {mode === 'bridges' && (
@@ -443,7 +886,7 @@ export function ConstellationGraph({
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => setZoom((z) => Math.min(2.4, +(z + 0.3).toFixed(2)))}
+              onClick={() => zoomAroundRatio(zoom * 1.28, 0.5, 0.5)}
               aria-label="بزرگ‌نمایی گراف"
               title="بزرگ‌نمایی"
             >
@@ -452,7 +895,7 @@ export function ConstellationGraph({
             <button
               type="button"
               className="btn btn-icon map-zoom-btn"
-              onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.3).toFixed(2)))}
+              onClick={() => zoomAroundRatio(zoom / 1.28, 0.5, 0.5)}
               aria-label="کوچک‌نمایی گراف"
               title="کوچک‌نمایی"
             >
@@ -533,45 +976,101 @@ export function ConstellationGraph({
         </div>
       )}
 
-      {activeRelation && (
-        <div className="graph-relation-card" aria-live="polite">
-          <div className="graph-relation-head">
-            <span className="graph-relation-pair">
-              <strong>{activeRelation.from.entity.title}</strong>
-              <span className="graph-relation-badge">
-                {RELATION_LABELS[activeRelation.type]}
-              </span>
-              <strong>{activeRelation.to.entity.title}</strong>
-            </span>
-            <div className="graph-relation-actions">
-              {onComparePair && (
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ padding: '4px 11px', fontSize: '0.78rem' }}
-                  onClick={() =>
-                    onComparePair(activeRelation.from.entity.id, activeRelation.to.entity.id)
-                  }
-                >
-                  <ArrowLeftRight size={13} />
-                  مقایسه‌ی این دو
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn"
-                style={{ padding: '4px 11px', fontSize: '0.78rem' }}
-                onClick={() =>
-                  onSelectEntity(
-                    mode === 'focus' ? effectiveFocusId : activeRelation.from.entity.id
-                  )
-                }
-              >
-                باز کردن پرونده
-              </button>
-            </div>
-          </div>
-          <p className="graph-relation-note">{activeRelation.note}</p>
+      {(activeRelation || mode === 'semantic') && (
+        <div className="graph-relation-card" style={{ minHeight: 74 }} aria-live="polite">
+          {mode === 'semantic' && !activeMacroId ? (
+            (() => {
+              const hoveredMacro = hoveredMacroId
+                ? semanticLayout.macroNodes.find((m) => m.id === hoveredMacroId) ?? null
+                : null;
+              const hoveredBridgeCount = hoveredMacro
+                ? semanticLayout.macroEdges
+                    .filter((me) => me.a === hoveredMacro.id || me.b === hoveredMacro.id)
+                    .reduce((sum, me) => sum + me.count, 0)
+                : 0;
+              return (
+                <>
+                  <div className="graph-relation-head">
+                    <span className="graph-relation-pair">
+                      <strong>{hoveredMacro ? hoveredMacro.label : 'نمای کلان ۷ حوزه‌ی اساطیری'}</strong>
+                      <span className="graph-relation-badge">
+                        {hoveredMacro
+                          ? `${toFaDigits(hoveredMacro.count)} جُستار | ${toFaDigits(hoveredBridgeCount)} پل`
+                          : 'سطح ۱ — نمای کلان'}
+                      </span>
+                    </span>
+                    <div className="graph-relation-actions">
+                      {hoveredMacro && (
+                        <button
+                          type="button"
+                          className="btn"
+                          style={{ padding: '4px 11px', fontSize: '0.78rem' }}
+                          onClick={() => enterMacroCluster(hoveredMacro.id)}
+                        >
+                          ورود به این حوزه
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="graph-relation-note">
+                    {hoveredMacro
+                      ? `روی «${hoveredMacro.label}» کلیک یا زوم کنید تا بقیه‌ی حوزه‌ها کنار بروند و چهره‌های محوری آن همراه با پل‌هایش با تمدن‌های دیگر نمایش داده شوند.`
+                      : 'روی هر حوزه هاور کنید تا پل‌هایش با بقیه‌ی تمدن‌ها روشن شود؛ با کلیک یا زوم روی آن، کل صفحه به همان حوزه اختصاص می‌یابد.'}
+                  </p>
+                </>
+              );
+            })()
+          ) : activeRelation ? (
+            <>
+              <div className="graph-relation-head">
+                <span className="graph-relation-pair">
+                  <strong>{activeRelation.from.entity.title}</strong>
+                  <span className="graph-relation-badge">
+                    {RELATION_LABELS[activeRelation.type]}
+                  </span>
+                  <strong>{activeRelation.to.entity.title}</strong>
+                </span>
+                <div className="graph-relation-actions">
+                  {mode === 'semantic' && activeMacroId && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ padding: '4px 11px', fontSize: '0.78rem' }}
+                      onClick={exitMacroCluster}
+                    >
+                      بازگشت به ۷ حوزه
+                    </button>
+                  )}
+                  {onComparePair && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ padding: '4px 11px', fontSize: '0.78rem' }}
+                      onClick={() =>
+                        onComparePair(activeRelation.from.entity.id, activeRelation.to.entity.id)
+                      }
+                    >
+                      <ArrowLeftRight size={13} />
+                      مقایسه‌ی این دو
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ padding: '4px 11px', fontSize: '0.78rem' }}
+                    onClick={() =>
+                      onSelectEntity(
+                        mode === 'focus' ? effectiveFocusId : activeRelation.from.entity.id
+                      )
+                    }
+                  >
+                    باز کردن پرونده
+                  </button>
+                </div>
+              </div>
+              <p className="graph-relation-note">{activeRelation.note}</p>
+            </>
+          ) : null}
         </div>
       )}
 
@@ -604,7 +1103,9 @@ export function ConstellationGraph({
 
       <div className="graph-svg-wrap" dir="ltr">
         <svg
+          ref={svgRef}
           className="graph-svg is-pannable"
+          style={{ touchAction: 'none' }}
           viewBox={`${viewX} ${viewY} ${viewW} ${viewH}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
@@ -614,6 +1115,198 @@ export function ConstellationGraph({
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
         >
+          {mode === 'semantic' && !activeMacroId && (
+            <>
+              {/* Subtle celestial reference ring in macro mode */}
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx={385}
+                ry={200}
+                fill="none"
+                stroke="var(--border-subtle)"
+                strokeWidth="1"
+                strokeDasharray="3 8"
+                opacity={0.45}
+              />
+
+              {/* Curved macro chords when zoomed out */}
+              {semanticLayout.macroEdges.map((me) => {
+                const fromM = semanticLayout.macroNodes.find((m) => m.id === me.a);
+                const toM = semanticLayout.macroNodes.find((m) => m.id === me.b);
+                if (!fromM || !toM) return null;
+                const isHighlighted =
+                  hoveredMacroId !== null && (me.a === hoveredMacroId || me.b === hoveredMacroId);
+                const mx = (fromM.cx + toM.cx) / 2;
+                const my = (fromM.cy + toM.cy) / 2;
+                const qx = mx + (CX - mx) * 0.36;
+                const qy = my + (CY - my) * 0.36;
+                const bx = 0.25 * fromM.cx + 0.5 * qx + 0.25 * toM.cx;
+                const by = 0.25 * fromM.cy + 0.5 * qy + 0.25 * toM.cy;
+                const baseOpacity = Math.min(0.52, 0.18 + me.count * 0.015);
+                const strokeOpacity =
+                  hoveredMacroId === null ? baseOpacity : isHighlighted ? 0.88 : 0.06;
+
+                return (
+                  <g key={`${me.a}-${me.b}`}>
+                    <path
+                      d={`M ${fromM.cx} ${fromM.cy} Q ${qx} ${qy} ${toM.cx} ${toM.cy}`}
+                      fill="none"
+                      stroke={isHighlighted ? 'var(--accent-ochre)' : 'var(--accent-bronze)'}
+                      strokeWidth={
+                        isHighlighted
+                          ? Math.min(5.2, 2 + me.count * 0.14)
+                          : Math.min(4.2, 1.1 + me.count * 0.11)
+                      }
+                      strokeOpacity={strokeOpacity}
+                      strokeLinecap="round"
+                    />
+                    {isHighlighted && (
+                      <g transform={`translate(${bx}, ${by})`} style={{ pointerEvents: 'none' }}>
+                        <rect
+                          x="-16"
+                          y="-10"
+                          width="32"
+                          height="20"
+                          rx="10"
+                          fill="var(--bg-surface)"
+                          stroke="var(--accent-ochre)"
+                          strokeWidth="1.2"
+                        />
+                        <text
+                          y="4"
+                          textAnchor="middle"
+                          fill="var(--ink-primary)"
+                          fontSize="10.5"
+                          fontWeight="700"
+                        >
+                          {toFaDigits(me.count)}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Macro cluster bubbles (Level 1) */}
+              {semanticLayout.macroNodes.map((m) => {
+                const isMacroHovered = hoveredMacroId === m.id;
+                const macroDimmed =
+                  hoveredMacroId !== null &&
+                  !isMacroHovered &&
+                  !semanticLayout.macroEdges.some(
+                    (me) =>
+                      (me.a === hoveredMacroId && me.b === m.id) ||
+                      (me.b === hoveredMacroId && me.a === m.id)
+                  );
+
+                return (
+                  <g
+                    key={m.id}
+                    transform={`translate(${m.cx}, ${m.cy})`}
+                    opacity={macroDimmed ? 0.32 : 1}
+                    style={{ cursor: 'pointer' }}
+                    onMouseEnter={() => setHoveredMacroId(m.id)}
+                    onMouseLeave={() => setHoveredMacroId(null)}
+                    onClick={() => {
+                      if (dragRef.current.moved) return;
+                      enterMacroCluster(m.id);
+                    }}
+                  >
+                    <circle
+                      r={isMacroHovered ? 66 : 62}
+                      fill="none"
+                      stroke={m.hex}
+                      strokeWidth={isMacroHovered ? 1.4 : 0.9}
+                      strokeDasharray="3 5"
+                      opacity={isMacroHovered ? 0.85 : 0.45}
+                    />
+                    <circle r={55} fill="var(--bg-surface)" />
+                    <circle
+                      r={55}
+                      fill={m.hex}
+                      fillOpacity={isMacroHovered ? 0.22 : 0.13}
+                      stroke={m.hex}
+                      strokeWidth={isMacroHovered ? 2.6 : 1.8}
+                    />
+                    <text
+                      y="-4"
+                      textAnchor="middle"
+                      direction="rtl"
+                      unicodeBidi="plaintext"
+                      fill="var(--ink-primary)"
+                      fontSize="12"
+                      fontWeight="700"
+                    >
+                      {m.label}
+                    </text>
+                    <text
+                      y="16"
+                      textAnchor="middle"
+                      direction="rtl"
+                      unicodeBidi="plaintext"
+                      fill="var(--ink-muted)"
+                      fontSize="10.8"
+                    >
+                      {`${toFaDigits(m.count)} جُستار`}
+                    </text>
+                  </g>
+                );
+              })}
+            </>
+          )}
+
+          {mode === 'semantic' && semanticLayout.activeMacro && (
+            <g style={{ pointerEvents: 'none' }}>
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx={zoom >= 1.95 ? 295 : 235}
+                ry={zoom >= 1.95 ? 196 : 162}
+                fill={semanticLayout.activeMacro.hex}
+                fillOpacity={0.04}
+                stroke={semanticLayout.activeMacro.hex}
+                strokeWidth={1.2 * semScale}
+                strokeDasharray="5 6"
+                strokeOpacity={0.6}
+              />
+              <text
+                x={CX}
+                y={CY - (zoom >= 1.95 ? 203 : 169)}
+                textAnchor="middle"
+                direction="rtl"
+                unicodeBidi="plaintext"
+                fill={semanticLayout.activeMacro.hex}
+                fontSize={12.5 * semScale}
+                fontWeight="700"
+              >
+                {semanticLayout.activeMacro.label}
+              </text>
+              <ellipse
+                cx={CX}
+                cy={CY}
+                rx={445}
+                ry={262}
+                fill="none"
+                stroke="var(--border-subtle)"
+                strokeWidth={1 * semScale}
+                strokeDasharray="3 7"
+                opacity={0.55}
+              />
+              <text
+                x={CX}
+                y={CY - 269}
+                textAnchor="middle"
+                direction="rtl"
+                unicodeBidi="plaintext"
+                fill="var(--ink-muted)"
+                fontSize={10.5 * semScale}
+              >
+                پل‌های میان‌تمدنی با حوزه‌های دیگر
+              </text>
+            </g>
+          )}
+
           {mode === 'focus' && (
             <>
               <ellipse
@@ -723,19 +1416,29 @@ export function ConstellationGraph({
                         ? 'var(--accent-bronze)'
                         : 'var(--border-strong)'
                   }
-                  strokeWidth={isSelectedEdge ? 3.2 : isDirect ? 2.2 : 1.1}
+                  strokeWidth={
+                    (isSelectedEdge ? 3.2 : isDirect ? 2.2 : 1.1) * semScale
+                  }
                   strokeOpacity={opacity}
                   strokeDasharray={edge.type === 'antagonist' ? '5 4' : undefined}
                 />
-                {isDirect && (mode === 'focus' || isSelectedEdge) && zoom >= 0.9 && (
+                {isDirect && (mode === 'focus' || isSelectedEdge || (mode === 'semantic' && zoom >= 1.95)) && zoom >= 0.9 && (
                   <text
                     x={mx}
-                    y={my - 4}
+                    y={my - 4 * semScale}
                     textAnchor="middle"
+                    direction="rtl"
+                    unicodeBidi="plaintext"
                     fill="var(--accent-ochre)"
-                    fontSize="11"
+                    fontSize={11 * semScale}
                     fontWeight="600"
-                    style={{ pointerEvents: 'none' }}
+                    style={{
+                      pointerEvents: 'none',
+                      paintOrder: 'stroke',
+                      stroke: 'var(--bg-surface)',
+                      strokeWidth: 3 * semScale,
+                      strokeLinejoin: 'round',
+                    }}
                   >
                     {RELATION_LABELS[edge.type]}
                   </text>
@@ -749,12 +1452,25 @@ export function ConstellationGraph({
             const isCenter = mode === 'focus' && node.entity.id === effectiveFocusId;
             const isHovered = hoveredId === node.entity.id;
             const dimmed = connectedIds !== null && !connectedIds.has(node.entity.id);
-            const r = isCenter ? 24 : mode === 'focus' ? 15 : showAllCluster ? 9 : 12;
+            const r = isCenter
+              ? 24
+              : mode === 'focus'
+                ? 15
+                : mode === 'semantic'
+                  ? 9.5 * semScale
+                  : showAllCluster
+                    ? 9
+                    : 12;
             const showLabel =
               mode === 'focus' ||
+              mode === 'semantic' ||
               !showAllCluster ||
               isHovered ||
               (connectedIds?.has(node.entity.id) ?? false);
+            const displayTitle =
+              mode === 'semantic' && !isHovered && node.entity.title.length > 21
+                ? `${node.entity.title.slice(0, 20)}…`
+                : node.entity.title;
 
             return (
               <g
@@ -782,32 +1498,42 @@ export function ConstellationGraph({
               >
                 {node.isMulti && (
                   <circle
-                    r={r + 5}
+                    r={r + 4.5 * semScale}
                     fill="none"
                     stroke={node.color}
-                    strokeWidth="1.2"
+                    strokeWidth={1.2 * semScale}
                     strokeDasharray="3 3"
                     opacity={0.75}
                   />
                 )}
                 <circle
-                  r={isHovered ? r + 3 : r}
+                  r={isHovered ? r + 3 * semScale : r}
                   fill="var(--bg-surface)"
                   stroke={node.color}
-                  strokeWidth={isCenter || isHovered ? 3.2 : 2}
+                  strokeWidth={(isCenter || isHovered ? 3 : 1.9) * semScale}
                 />
-                <circle r={isCenter ? 7 : 4} fill={node.color} />
+                <circle r={(isCenter ? 7 : 3.8) * semScale} fill={node.color} />
 
                 {showLabel && (
                   <text
-                    y={r + 16}
+                    y={r + 13 * semScale}
                     textAnchor="middle"
+                    direction="rtl"
+                    unicodeBidi="plaintext"
                     fill="var(--ink-primary)"
-                    fontSize={isCenter ? '14.5' : mode === 'focus' ? '12.5' : '11.2'}
+                    fontSize={
+                      isCenter ? 14.5 : mode === 'focus' ? 12.5 : 11.2 * semScale
+                    }
                     fontWeight={isCenter || isHovered ? '700' : '500'}
-                    style={{ pointerEvents: 'none' }}
+                    style={{
+                      pointerEvents: 'none',
+                      paintOrder: 'stroke',
+                      stroke: 'var(--bg-surface)',
+                      strokeWidth: mode === 'semantic' ? 3.2 * semScale : 0,
+                      strokeLinejoin: 'round',
+                    }}
                   >
-                    {node.entity.title}
+                    {displayTitle}
                   </text>
                 )}
               </g>
