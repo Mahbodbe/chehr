@@ -866,22 +866,6 @@ export function ConstellationGraph({
             </button>
           </div>
 
-          {mode === 'bridges' && (
-            <button
-              type="button"
-              className="chip"
-              aria-pressed={showAllCluster}
-              onClick={() => {
-                setShowAllCluster((v) => !v);
-                setSelectedEdgeKey(null);
-                resetViewport();
-              }}
-            >
-              <Maximize2 size={13} />
-              نمایش همه‌ی {toFaDigits(entities.length)} جُستار
-            </button>
-          )}
-
           <div style={{ display: 'inline-flex', gap: 6 }}>
             <button
               type="button"
@@ -914,70 +898,134 @@ export function ConstellationGraph({
         </div>
       </div>
 
-      {mode === 'focus' && (
-        <div className="graph-focus-bar">
-          <div className="graph-search-wrap">
-            <Search size={14} className="graph-search-icon" />
-            <input
-              type="search"
-              className="graph-search-input"
-              value={focusSearch}
-              onChange={(e) => setFocusSearch(e.target.value)}
-              placeholder={`تغییر مرکز (فعلی: ${entityMap.get(effectiveFocusId)?.title ?? ''})`}
-              aria-label="جست‌وجوی جُستار مرکزی"
-            />
-            {focusMatches.length > 0 && (
-              <div className="graph-search-dropdown" role="listbox">
-                {focusMatches.map((ent) => (
-                  <button
-                    key={ent.id}
-                    type="button"
-                    className="graph-search-option"
-                    onClick={() => {
-                      setFocusId(ent.id);
-                      setFocusSearch('');
-                      setSelectedEdgeKey(null);
-                      resetViewport();
-                    }}
-                  >
-                    <span
-                      className="trad-dot"
-                      style={{ backgroundColor: TRADITIONS[ent.traditions[0]].colorVar }}
-                    />
-                    <span>{ent.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+      {/* Unified secondary bar kept mounted in all 3 modes so switching tabs never causes layout jump */}
+      <div className="graph-focus-bar" style={{ minHeight: 46 }}>
+        {mode === 'focus' && (
+          <>
+            <div className="graph-search-wrap">
+              <Search size={14} className="graph-search-icon" />
+              <input
+                type="search"
+                className="graph-search-input"
+                value={focusSearch}
+                onChange={(e) => setFocusSearch(e.target.value)}
+                placeholder={`تغییر مرکز (فعلی: ${entityMap.get(effectiveFocusId)?.title ?? ''})`}
+                aria-label="جست‌وجوی جُستار مرکزی"
+              />
+              {focusMatches.length > 0 && (
+                <div className="graph-search-dropdown" role="listbox">
+                  {focusMatches.map((ent) => (
+                    <button
+                      key={ent.id}
+                      type="button"
+                      className="graph-search-option"
+                      onClick={() => {
+                        setFocusId(ent.id);
+                        setFocusSearch('');
+                        setSelectedEdgeKey(null);
+                        resetViewport();
+                      }}
+                    >
+                      <span
+                        className="trad-dot"
+                        style={{ backgroundColor: TRADITIONS[ent.traditions[0]].colorVar }}
+                      />
+                      <span>{ent.title}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
+            <div className="chip-row">
+              <span className="chip-group-label">شروع پیشنهادی:</span>
+              {starterEntities.map((ent) => (
+                <button
+                  key={ent.id}
+                  type="button"
+                  className="chip"
+                  aria-pressed={effectiveFocusId === ent.id}
+                  onClick={() => {
+                    setFocusId(ent.id);
+                    setSelectedEdgeKey(null);
+                    resetViewport();
+                  }}
+                >
+                  <span
+                    className="trad-dot"
+                    style={{ backgroundColor: TRADITIONS[ent.traditions[0]].colorVar }}
+                  />
+                  {ent.title}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {mode === 'bridges' && (
           <div className="chip-row">
-            <span className="chip-group-label">شروع پیشنهادی:</span>
-            {starterEntities.map((ent) => (
-              <button
-                key={ent.id}
-                type="button"
-                className="chip"
-                aria-pressed={effectiveFocusId === ent.id}
-                onClick={() => {
-                  setFocusId(ent.id);
+            <span className="chip-group-label">دامنه‌ی نمایش:</span>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={!showAllCluster}
+              onClick={() => {
+                if (showAllCluster) {
+                  setShowAllCluster(false);
                   setSelectedEdgeKey(null);
                   resetViewport();
-                }}
+                }
+              }}
+            >
+              فقط پل‌های میان‌تمدنی
+            </button>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={showAllCluster}
+              onClick={() => {
+                if (!showAllCluster) {
+                  setShowAllCluster(true);
+                  setSelectedEdgeKey(null);
+                  resetViewport();
+                }
+              }}
+            >
+              <Maximize2 size={13} />
+              نمایش همه‌ی {toFaDigits(entities.length)} جُستار
+            </button>
+          </div>
+        )}
+
+        {mode === 'semantic' && (
+          <div className="chip-row">
+            <span className="chip-group-label">پرش سریع به حوزه:</span>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={activeMacroId === null}
+              onClick={exitMacroCluster}
+            >
+              نمای کلان ({toFaDigits(SEMANTIC_MACRO_DEFS.length)})
+            </button>
+            {SEMANTIC_MACRO_DEFS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className="chip"
+                aria-pressed={activeMacroId === m.id}
+                onClick={() => enterMacroCluster(m.id)}
               >
-                <span
-                  className="trad-dot"
-                  style={{ backgroundColor: TRADITIONS[ent.traditions[0]].colorVar }}
-                />
-                {ent.title}
+                <span className="trad-dot" style={{ backgroundColor: m.hex }} />
+                {m.label}
               </button>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {(activeRelation || mode === 'semantic') && (
-        <div className="graph-relation-card" style={{ minHeight: 74 }} aria-live="polite">
+        <div className="graph-relation-card" style={{ minHeight: 82 }} aria-live="polite">
           {mode === 'semantic' && !activeMacroId ? (
             (() => {
               const hoveredMacro = hoveredMacroId
@@ -990,7 +1038,7 @@ export function ConstellationGraph({
                 : 0;
               return (
                 <>
-                  <div className="graph-relation-head">
+                  <div className="graph-relation-head" style={{ minHeight: 30 }}>
                     <span className="graph-relation-pair">
                       <strong>{hoveredMacro ? hoveredMacro.label : 'نمای کلان ۷ حوزه‌ی اساطیری'}</strong>
                       <span className="graph-relation-badge">
@@ -1022,7 +1070,7 @@ export function ConstellationGraph({
             })()
           ) : activeRelation ? (
             <>
-              <div className="graph-relation-head">
+              <div className="graph-relation-head" style={{ minHeight: 30 }}>
                 <span className="graph-relation-pair">
                   <strong>{activeRelation.from.entity.title}</strong>
                   <span className="graph-relation-badge">

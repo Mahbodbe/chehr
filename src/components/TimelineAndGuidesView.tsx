@@ -14,19 +14,75 @@ export type GuidesSubTab =
   | 'timeline-greece'
   | 'timeline-egypt';
 
-const IRAN_ROADMAP_BRANCHES = [
+type RoadmapWorld = 'iran' | 'elam' | 'egypt' | 'greece' | 'norse';
+
+const ROADMAP_WORLDS: {
+  id: RoadmapWorld;
+  label: string;
+  trunkTitle: string;
+  trunkSubtitle: string;
+  accent: string;
+}[] = [
+  {
+    id: 'iran',
+    label: 'ایران و شاهنامه',
+    trunkTitle: 'تنه اصلی: جهانِ اساطیر ایران (از کجا شروع کنم؟)',
+    trunkSubtitle: 'ایران باستان به سه شاخه‌ی پیوسته تقسیم می‌شود؛ روی هر شاخه و گره‌هایش کلیک کنید:',
+    accent: '#c89b54',
+  },
+  {
+    id: 'elam',
+    label: 'ایلام باستان',
+    trunkTitle: 'تنه اصلی: ایلام باستان و شوش (هَلتَمتی)',
+    trunkSubtitle: 'کهن‌ترین تمدن فلات ایران در دو شاخه‌ی ایزدان و جغرافیای مقدس:',
+    accent: '#8f6f4e',
+  },
+  {
+    id: 'egypt',
+    label: 'مصر باستان',
+    trunkTitle: 'تنه اصلی: اساطیر مصر باستان و کرانه‌ی نیل',
+    trunkSubtitle: 'از خورشید و نظم کیهانی تا افسانه‌ی اوزیریس و ترازوی قلب در سه شاخه:',
+    accent: '#4e7264',
+  },
+  {
+    id: 'greece',
+    label: 'یونان و روم',
+    trunkTitle: 'تنه اصلی: اساطیر یونان و روم باستان',
+    trunkSubtitle: 'از خائوس و تیتان‌ها تا دوازده خدای المپ و جهان زیرین در سه شاخه:',
+    accent: '#3a7d8c',
+  },
+  {
+    id: 'norse',
+    label: 'اساطیر نورس',
+    trunkTitle: 'تنه اصلی: اساطیر نورس و نُه جهان شمال',
+    trunkSubtitle: 'از درخت ایگدراسیل و خدایان آسگارد تا نبرد پایانی راگناروک در سه شاخه:',
+    accent: '#5f6f8a',
+  },
+];
+
+const NEWCOMER_ROADMAP_BRANCHES: {
+  id: string;
+  world: RoadmapWorld;
+  title: string;
+  subtitle: string;
+  accent: string;
+  groups: { label: string; ids: string[] }[];
+}[] = [
+  // Iran (3 branches)
   {
     id: 'zoroastrian',
+    world: 'iran',
     title: '۱. دین زرتشتی و کیهان‌شناسی',
     subtitle: 'از اهورامزدا تا اَشَه، فروشی و پل چینوَد',
     accent: '#c89b54',
     groups: [
       { label: 'بنیاد آفرینش', ids: ['ahura-mazda', 'amesha-spentas', 'asha', 'druj'] },
-      { label: 'روان و فرجام', ids: ['fravashi', 'chinvat-bridge'] },
+      { label: 'روان و فرجام', ids: ['fravashi', 'chinvat-bridge', 'frashokereti'] },
     ],
   },
   {
     id: 'ancient-myths',
+    world: 'iran',
     title: '۲. ایزدان و اساطیر کهن ایران',
     subtitle: 'از میترا و آناهیتا تا تیشتر، جمشید و آرش',
     accent: '#4e7264',
@@ -37,12 +93,142 @@ const IRAN_ROADMAP_BRANCHES = [
   },
   {
     id: 'shahnameh',
-    title: '۳. حماسه و اساطیر شاهنامه',
+    world: 'iran',
+    title: '۳. حماسه و پهلوانان شاهنامه',
     subtitle: 'از ضحاک و فریدون تا سیمرغ، رستم و اسفندیار',
     accent: '#b36b3f',
     groups: [
-      { label: 'نبرد بیداد و داد', ids: ['zahhak', 'fereydun-kaveh'] },
-      { label: 'پهلوانان سیستان', ids: ['simurgh', 'rostam', 'esfandiyar'] },
+      { label: 'نبرد بیداد و داد', ids: ['zahhak', 'fereydun-kaveh', 'siyavash'] },
+      { label: 'پهلوانان سیستان', ids: ['simurgh', 'rostam', 'sohrab', 'esfandiyar'] },
+    ],
+  },
+
+  // Elam (2 branches)
+  {
+    id: 'elam-gods',
+    world: 'elam',
+    title: '۱. ایزدان بزرگ شوش و انشان',
+    subtitle: 'سه‌گانه‌ی آسمانی و ایزدبانوان کهن ایلام',
+    accent: '#8f6f4e',
+    groups: [
+      { label: 'شناخت تمدن و خدایان', ids: ['haltamti-elam', 'inshushinak', 'humban'] },
+      { label: 'ایزدبانوان و فرمانروایان کیهان', ids: ['kiririsha-pinikir', 'napirisha', 'nahhunte'] },
+    ],
+  },
+  {
+    id: 'elam-sacred',
+    world: 'elam',
+    title: '۲. جغرافیای مقدس، آیین و خط',
+    subtitle: 'از زیگورات چغازنبیل تا راز خط ایلامی',
+    accent: '#b36b3f',
+    groups: [
+      { label: 'نیایشگاه‌ها و فرّ الهی', ids: ['chogha-zanbil-kurangun', 'kul-e-farah-shekaft-salman', 'kiten-elam'] },
+      { label: 'دبیره‌ی کهن', ids: ['linear-elamite'] },
+    ],
+  },
+
+  // Egypt (3 branches)
+  {
+    id: 'egypt-cosmos',
+    world: 'egypt',
+    title: '۱. خورشید، آفرینش و نظم کیهانی',
+    subtitle: 'از رع و پتاح تا قانون ماعت و آسمان و زمین',
+    accent: '#c89b54',
+    groups: [
+      { label: 'آفرینندگان و خورشید', ids: ['ra', 'ptah', 'amun'] },
+      { label: 'نظم کیهان', ids: ['maat', 'nut-geb'] },
+    ],
+  },
+  {
+    id: 'egypt-osiris',
+    world: 'egypt',
+    title: '۲. چرخه‌ی اوزیریس و نبرد خدایان',
+    subtitle: 'از اوزیریس و ایزیس تا حوروس و نبرد با سِت',
+    accent: '#4e7264',
+    groups: [
+      { label: 'خاندان اوزیریس', ids: ['osiris', 'isis', 'horus'] },
+      { label: 'آشوب و قدرت', ids: ['set-egypt', 'sekhmet'] },
+    ],
+  },
+  {
+    id: 'egypt-afterlife',
+    world: 'egypt',
+    title: '۳. جهان پس از مرگ و داوری روان',
+    subtitle: 'از آنوبیس و تحوت تا ترازوی قلب و کتاب مردگان',
+    accent: '#3a7d8c',
+    groups: [
+      { label: 'نگهبانان و کاتبان', ids: ['anubis', 'thoth', 'duat'] },
+      { label: 'آیین داوری', ids: ['weighing-of-the-heart', 'book-of-the-dead'] },
+    ],
+  },
+
+  // Greece & Rome (3 branches)
+  {
+    id: 'greece-origins',
+    world: 'greece',
+    title: '۱. آفرینش، تیتان‌ها و آتش تمدن',
+    subtitle: 'از خائوس و گایا تا نبرد تیتان‌ها و پرومتئوس',
+    accent: '#c89b54',
+    groups: [
+      { label: 'آغاز جهان', ids: ['chaos-gaia-uranus', 'titans-kronos'] },
+      { label: 'سرنوشت انسان', ids: ['prometheus-pandora'] },
+    ],
+  },
+  {
+    id: 'greece-olympians',
+    world: 'greece',
+    title: '۲. خدایان بزرگ المپ',
+    subtitle: 'از زئوس و آتنا تا پوزئیدون، آپولو و هرمس',
+    accent: '#3a7d8c',
+    groups: [
+      { label: 'فرمانروایان آسمان و دریا', ids: ['zeus', 'hera', 'poseidon', 'athena'] },
+      { label: 'هنر، عشق و پیام‌رسانی', ids: ['apollo', 'artemis', 'aphrodite', 'hermes'] },
+    ],
+  },
+  {
+    id: 'greece-underworld',
+    world: 'greece',
+    title: '۳. جهان زیرین و آیین‌های رازآمیز',
+    subtitle: 'از هادس و پرسیفونه تا دیونیسوس و هفائستوس',
+    accent: '#b36b3f',
+    groups: [
+      { label: 'جهان زیرین و فصل‌ها', ids: ['hades', 'demeter-persephone'] },
+      { label: 'آیین، آتش و جنگ', ids: ['dionysus', 'hephaestus', 'ares'] },
+    ],
+  },
+
+  // Norse (3 branches)
+  {
+    id: 'norse-cosmos',
+    world: 'norse',
+    title: '۱. آفرینش و درخت نُه جهان',
+    subtitle: 'از گینونگاگاپ و ییمیر تا ایگدراسیل و چشمه‌ی خرد',
+    accent: '#4e7264',
+    groups: [
+      { label: 'پیدایش جهان', ids: ['ymir-audhumla', 'yggdrasil'] },
+      { label: 'چشمه‌ی خرد', ids: ['mimir'] },
+    ],
+  },
+  {
+    id: 'norse-aesir',
+    world: 'norse',
+    title: '۲. خدایان آسگارد و واناهیم',
+    subtitle: 'از اودین و ثور تا لوکی، فریا و هایمدال',
+    accent: '#5f6f8a',
+    groups: [
+      { label: 'آسگارد', ids: ['odin', 'thor', 'loki', 'frigg'] },
+      { label: 'واناهیم و نگهبانان', ids: ['freya-freyr', 'tyr-heimdall'] },
+    ],
+  },
+  {
+    id: 'norse-ragnarok',
+    world: 'norse',
+    title: '۳. سرنوشت، والهالا و راگناروک',
+    subtitle: 'از مرگ بالدر و فنریر تا پایان جهان نورس',
+    accent: '#b36b3f',
+    groups: [
+      { label: 'نشانه‌های پایان', ids: ['baldr', 'fenrir', 'jormungandr'] },
+      { label: 'نبرد پایانی', ids: ['hel-valhalla', 'ragnarok'] },
     ],
   },
 ];
@@ -63,6 +249,7 @@ export function TimelineAndGuidesView({
   const [subTab, setSubTab] = useState<GuidesSubTab>(initialSubTab ?? 'paths');
   const [openGuideId, setOpenGuideId] = useState<string>(CONCEPT_GUIDES[0].id);
   const [openBranchId, setOpenBranchId] = useState<string>('zoroastrian');
+  const [roadmapWorld, setRoadmapWorld] = useState<RoadmapWorld>('iran');
 
   useEffect(() => {
     if (initialSubTab && initialSubTab !== subTab) {
@@ -198,7 +385,10 @@ export function TimelineAndGuidesView({
         </div>
       </div>
 
-      {subTab === 'roadmap' ? (
+      {subTab === 'roadmap' ? (() => {
+        const activeWorld = ROADMAP_WORLDS.find((w) => w.id === roadmapWorld) ?? ROADMAP_WORLDS[0];
+        const visibleBranches = NEWCOMER_ROADMAP_BRANCHES.filter((b) => b.world === activeWorld.id);
+        return (
         <div
           style={{
             display: 'flex',
@@ -210,22 +400,81 @@ export function TimelineAndGuidesView({
             background: 'var(--bg-surface)',
           }}
         >
+          {/* Prominent civilization tabs */}
+          <div
+            role="tablist"
+            aria-label="انتخاب تمدن در درخت تازه‌واردها"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+              gap: 8,
+              padding: 6,
+              borderRadius: 14,
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            {ROADMAP_WORLDS.map((w) => {
+              const isSelected = w.id === activeWorld.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    setRoadmapWorld(w.id);
+                    const first = NEWCOMER_ROADMAP_BRANCHES.find((b) => b.world === w.id);
+                    if (first) setOpenBranchId(first.id);
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    padding: '10px 14px',
+                    borderRadius: 10,
+                    border: `1.5px solid ${isSelected ? w.accent : 'transparent'}`,
+                    background: isSelected ? 'var(--bg-elevated)' : 'transparent',
+                    color: isSelected ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+                    fontWeight: isSelected ? 700 : 500,
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                    boxShadow: isSelected ? `0 2px 10px -2px ${w.accent}44` : 'none',
+                  }}
+                >
+                  <span
+                    className="trad-dot"
+                    style={{
+                      backgroundColor: w.accent,
+                      width: 9,
+                      height: 9,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>{w.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <div style={{ textAlign: 'center' }}>
             <span
               style={{
                 display: 'inline-block',
                 padding: '7px 18px',
                 borderRadius: 999,
-                border: '1.5px solid var(--accent-bronze)',
+                border: `1.5px solid ${activeWorld.accent}`,
                 background: 'var(--bg-elevated)',
                 fontWeight: 700,
                 fontSize: '0.96rem',
               }}
             >
-              تنه اصلی: جهانِ اساطیر ایران (از کجا شروع کنم؟)
+              {activeWorld.trunkTitle}
             </span>
             <p style={{ margin: '8px 0 0', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-              ایران باستان به سه شاخه‌ی پیوسته تقسیم می‌شود؛ روی هر شاخه و گره‌هایش کلیک کنید:
+              {activeWorld.trunkSubtitle}
             </p>
           </div>
 
@@ -234,10 +483,10 @@ export function TimelineAndGuidesView({
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
               gap: 14,
-              alignItems: 'start',
+              alignItems: 'stretch',
             }}
           >
-            {IRAN_ROADMAP_BRANCHES.map((branch) => {
+            {visibleBranches.map((branch) => {
               const isOpen = openBranchId === branch.id;
               return (
                 <div
@@ -250,6 +499,7 @@ export function TimelineAndGuidesView({
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
+                    height: '100%',
                   }}
                 >
                   <button
@@ -278,6 +528,7 @@ export function TimelineAndGuidesView({
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 10,
+                      flex: 1,
                     }}
                   >
                     {branch.groups.map((grp) => (
@@ -314,7 +565,8 @@ export function TimelineAndGuidesView({
             })}
           </div>
         </div>
-      ) : subTab === 'paths' ? (
+        );
+      })() : subTab === 'paths' ? (
         <div className="paths-grid">
           {READING_PATHS.map((path) => (
             <article key={path.id} className="path-card">
