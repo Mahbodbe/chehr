@@ -11,11 +11,13 @@ import {
   GitFork,
   LayoutGrid,
   MapPin,
+  Menu,
   MessagesSquare,
   Network,
   Search,
   SlidersHorizontal,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { ATLAS_ENTITY_INDEX } from './data/entityIndex.generated';
 import { ENTITY_KINDS, TRADITIONS } from './data/taxonomy';
@@ -69,13 +71,13 @@ const VIEW_TABS: {
   icon: typeof LayoutGrid;
   prefetch?: () => void;
 }[] = [
-  { id: 'atlas', label: 'اطلس', pageTitle: 'چِهر | اطلس تعاملی اساطیر ایران، مصر، یونان، نورس و گاه‌شمار زرتشتی', icon: LayoutGrid },
-  { id: 'tree', label: 'نمودار درختی', pageTitle: 'نمودار درختی اساطیر | چِهر', icon: GitFork, prefetch: () => void import('./components/TreeView') },
-  { id: 'stories', label: 'داستان‌ها', pageTitle: 'داستان‌های کامل اساطیری | چِهر', icon: BookOpenText, prefetch: () => void import('./components/StoriesView') },
-  { id: 'guides', label: 'خط زمان و مفاهیم', pageTitle: 'خط زمان و مفاهیم کلیدی | چِهر', icon: Clock, prefetch: () => void import('./components/TimelineAndGuidesView') },
+  { id: 'atlas', label: 'اطلس', desc: '۲۸۹ جُستار مستند و چندسنتی', pageTitle: 'چِهر | اطلس تعاملی اساطیر ایران، مصر، یونان، نورس و گاه‌شمار زرتشتی', icon: LayoutGrid },
+  { id: 'tree', label: 'نمودار درختی', desc: 'شجره‌نامه‌ی خدایان و خاندان‌ها', pageTitle: 'نمودار درختی اساطیر | چِهر', icon: GitFork, prefetch: () => void import('./components/TreeView') },
+  { id: 'stories', label: 'داستان‌ها', desc: '۴۴ روایت کامل و فصل‌بندی‌شده', pageTitle: 'داستان‌های کامل اساطیری | چِهر', icon: BookOpenText, prefetch: () => void import('./components/StoriesView') },
+  { id: 'guides', label: 'خط زمان و مفاهیم', desc: 'درخت تازه‌واردها، خط زمان و راهنماها', pageTitle: 'خط زمان و مفاهیم کلیدی | چِهر', icon: Clock, prefetch: () => void import('./components/TimelineAndGuidesView') },
   { id: 'compare', label: 'مقایسه', desc: 'دو شخصیت یا مفهوم رو کنار هم بذار', pageTitle: 'مقایسه‌ی جُستارها | چِهر', icon: ArrowLeftRight, prefetch: () => void import('./components/CompareView') },
   { id: 'graph', label: 'شبکه‌ی پیوندها', desc: 'ببین کی به کی ربط داره', pageTitle: 'شبکه‌ی پیوندهای اساطیری | چِهر', icon: Network, prefetch: () => void import('./components/ConstellationGraph') },
-  { id: 'map', label: 'نقشه', pageTitle: 'نقشه‌ی جغرافیایی اساطیر | چِهر', icon: MapPin, prefetch: () => void import('./components/MythMapView') },
+  { id: 'map', label: 'نقشه', desc: '۶ کانون جغرافیایی جهان باستان', pageTitle: 'نقشه‌ی جغرافیایی اساطیر | چِهر', icon: MapPin, prefetch: () => void import('./components/MythMapView') },
   { id: 'quiz', label: 'آزمون', desc: 'دانش اسطوره‌ایت رو محک بزن', pageTitle: 'آزمون اسطوره‌شناسی | چِهر', icon: Sparkles, prefetch: () => void import('./components/QuizView') },
   { id: 'calendar', label: 'گاه‌شمار', desc: 'تبدیل تاریخ و جشن‌های ایرانی', pageTitle: 'گاه‌شمار زرتشتی و تبدیل تاریخ | چِهر', icon: CalendarDays, prefetch: () => void import('./components/CalendarView') },
   { id: 'questions', label: 'پرسش‌ها', desc: 'سؤال‌های رایج و پاسخ‌های مستند', pageTitle: 'پرسش‌های خوانندگان | چِهر', icon: MessagesSquare, prefetch: () => void import('./components/QuestionsView') },
@@ -144,14 +146,13 @@ export function App() {
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showAboutChehr, setShowAboutChehr] = useState(false);
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const { bookmarks, toggleBookmark } = useBookmarks(VALID_ENTITY_IDS);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
   const [graphFocusId, setGraphFocusId] = useState<string | null>(null);
   const [fullEntities, setFullEntities] = useState<AtlasEntity[] | null>(null);
   const mainRef = useRef<HTMLElement>(null);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
 
   // Lazy-load full entity narratives/lenses only when opening a dialog or CompareView
   useEffect(() => {
@@ -162,22 +163,24 @@ export function App() {
   }, [activeEntityId, viewMode, fullEntities]);
 
   useEffect(() => {
-    if (!showMoreMenu) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-        setShowMoreMenu(false);
-      }
-    };
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowMoreMenu(false);
+      if (e.key === 'Escape') setMobileMenuOpen(false);
     };
-    document.addEventListener('pointerdown', onPointerDown);
+    const mq = window.matchMedia('(min-width: 861px)');
+    const onMediaChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
     document.addEventListener('keydown', onKeyDown);
+    mq.addEventListener('change', onMediaChange);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      mq.removeEventListener('change', onMediaChange);
     };
-  }, [showMoreMenu]);
+  }, [mobileMenuOpen]);
 
   // Reset pagination whenever filters change
   useEffect(() => {
@@ -323,7 +326,7 @@ export function App() {
     setOnlyBookmarked(false);
     setShowAdvancedFilters(false);
     setShowAboutChehr(false);
-    setShowMoreMenu(false);
+    setMobileMenuOpen(false);
     setCurrentPage(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -455,6 +458,19 @@ export function App() {
             </button>
 
             <ThemeToggle />
+
+            <button
+              type="button"
+              className="btn mobile-menu-trigger"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label="باز کردن فهرست بخش‌ها"
+              title="فهرست بخش‌ها"
+            >
+              <Menu size={18} />
+              <span className="mobile-menu-trigger-label">فهرست</span>
+            </button>
           </div>
         </div>
 
@@ -468,10 +484,7 @@ export function App() {
                   type="button"
                   className="view-tab"
                   aria-pressed={viewMode === tab.id}
-                  onClick={() => {
-                    setShowMoreMenu(false);
-                    switchView(tab.id);
-                  }}
+                  onClick={() => switchView(tab.id)}
                   onMouseEnter={tab.prefetch}
                   onFocus={tab.prefetch}
                 >
@@ -483,6 +496,72 @@ export function App() {
           </nav>
         </div>
       </header>
+
+      {mobileMenuOpen && (
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          role="presentation"
+        >
+          <aside
+            id="mobile-nav-drawer"
+            className="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="فهرست بخش‌های چِهر"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mobile-drawer-head">
+              <div className="brand">
+                <div className="brand-mark" aria-hidden="true">
+                  <Compass size={20} color="var(--accent-bronze)" />
+                </div>
+                <div>
+                  <div className="brand-title" style={{ fontSize: '1.15rem' }}>چِهر</div>
+                  <div className="brand-sub">فهرست بخش‌های اطلس</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-icon"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="بستن فهرست"
+                title="بستن"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <nav className="mobile-drawer-nav" aria-label="ناوبری موبایل">
+              {VIEW_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={`mobile-drawer-item${isActive ? ' is-active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => {
+                      switchView(tab.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    onFocus={tab.prefetch}
+                  >
+                    <span className="mobile-drawer-icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                    <span className="mobile-drawer-text">
+                      <strong>{tab.label}</strong>
+                      {tab.desc && <small>{tab.desc}</small>}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+        </div>
+      )}
 
       {notFoundHash && (
         <div className="not-found-banner" role="alert">
