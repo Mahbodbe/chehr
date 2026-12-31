@@ -77,9 +77,11 @@ dialog::backdrop {
 
 /* Layout Shell */
 .app-shell {
+  width: 100%;
   max-width: 1240px;
   margin: 0 auto;
   padding: 20px 20px 64px;
+  overflow-x: clip;
 }
 
 /* Header */
@@ -112,6 +114,9 @@ dialog::backdrop {
   align-items: stretch;
   gap: 10px;
   padding: 12px 18px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .header-top-row {
@@ -120,12 +125,15 @@ dialog::backdrop {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .header-utility-actions {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .header-nav-row {
@@ -135,13 +143,21 @@ dialog::backdrop {
   gap: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
-  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .view-tabs--wide {
   width: 100%;
-  justify-content: space-evenly;
+  justify-content: flex-start;
   gap: 6px;
+}
+
+@media (min-width: 1080px) {
+  .view-tabs--wide {
+    justify-content: space-evenly;
+  }
 }
 
 @media (max-width: 1220px) and (min-width: 1080px) {
@@ -154,6 +170,7 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .brand-mark {
@@ -191,13 +208,15 @@ dialog::backdrop {
 
 /* View Switcher Tabs */
 .view-tabs {
-  display: inline-flex;
+  display: flex;
   background: var(--bg-subtle);
   padding: 4px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -2471,9 +2490,18 @@ dialog::backdrop {
   .app-shell {
     padding: 10px 12px 48px;
   }
-  .site-header {
-    padding: 12px 14px;
-    gap: 12px;
+  .site-header,
+  .site-header--two-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .header-top-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    line-height: 1.4;
   }
   .header-actions {
     width: 100%;
