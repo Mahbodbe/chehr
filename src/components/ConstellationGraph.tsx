@@ -862,7 +862,7 @@ export function ConstellationGraph({
               }}
             >
               <Maximize2 size={14} />
-              زوم مرحله‌ای (آزمایشی)
+              زوم مرحله‌ای
             </button>
           </div>
 

@@ -237,6 +237,7 @@ interface TimelineAndGuidesViewProps {
   allEntities: AtlasEntity[];
   onSelectEntity: (id: string) => void;
   initialSubTab?: GuidesSubTab;
+  initialGuideId?: string | null;
   onSubTabChange?: (tab: GuidesSubTab) => void;
 }
 
@@ -244,10 +245,11 @@ export function TimelineAndGuidesView({
   allEntities,
   onSelectEntity,
   initialSubTab,
+  initialGuideId,
   onSubTabChange,
 }: TimelineAndGuidesViewProps) {
   const [subTab, setSubTab] = useState<GuidesSubTab>(initialSubTab ?? 'paths');
-  const [openGuideId, setOpenGuideId] = useState<string>(CONCEPT_GUIDES[0].id);
+  const [openGuideId, setOpenGuideId] = useState<string>(initialGuideId ?? CONCEPT_GUIDES[0].id);
   const [openBranchId, setOpenBranchId] = useState<string>('zoroastrian');
   const [roadmapWorld, setRoadmapWorld] = useState<RoadmapWorld>('iran');
 
@@ -256,6 +258,12 @@ export function TimelineAndGuidesView({
       setSubTab(initialSubTab);
     }
   }, [initialSubTab]);
+
+  useEffect(() => {
+    if (initialGuideId) {
+      setOpenGuideId(initialGuideId);
+    }
+  }, [initialGuideId]);
 
   const handleSelectSubTab = (tab: GuidesSubTab) => {
     setSubTab(tab);

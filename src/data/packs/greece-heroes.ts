@@ -51,6 +51,12 @@ export const GREECE_HEROES_PACK: AtlasEntity[] = [
       'در یونانی Ἀχιλλεύς (احتمالاً مرتبط با achos = اندوه/درد و laos = سپاه/مردم: «آنکه بر سپاه اندوه می‌آورد»).',
     kind: 'hero',
     emblem: 'rostam-club',
+    image: {
+      url: './images/achilles.webp',
+      caption: 'نبرد آشیل با ممنون بر آمفورای باستانی یونانی؛ نگهداری‌شده در موزه‌ی ملی آثار باستانی لیدن',
+      credit: 'Rijksmuseum van Oudheden, Leiden — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Achilles_fighting_against_Memnon_Leiden_Rijksmuseum_voor_Oudheden.jpg',
+    },
     traditions: ['greece-rome', 'shahnameh'],
     era: 'ایلیاد هومر و چرخه‌ی تروا',
     summary:
@@ -155,6 +161,12 @@ export const GREECE_HEROES_PACK: AtlasEntity[] = [
       'Ἑλένη (هلن — احتمالاً مرتبط با نور/مشعل) و Τροία (تروا / ایلیون در شمال‌غرب آناتولی، که بقایای باستان‌شناختی‌اش در تپه‌ی حصارلیک ترکیه کشف شد).',
     kind: 'hero',
     emblem: 'twin-flames',
+    image: {
+      url: './images/helen-paris-troy.webp',
+      caption: 'دیوارنگاره‌ی باستانی «داوری پاریس»؛ پیش‌درآمد ربودن هلن و آغاز جنگ ده‌ساله‌ی تروا',
+      credit: 'Wikimedia Commons (Ancient Fresco)',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fresco_-_Wall_Fragment_with_the_Judgment_of_Paris.jpg',
+    },
     traditions: ['greece-rome'],
     era: 'چرخه‌ی حماسی تروا (ایلیاد و انه‌ئید)',
     summary:

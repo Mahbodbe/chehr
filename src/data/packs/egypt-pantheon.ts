@@ -401,6 +401,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان ꜥꜣpp (آپِپ)؛ «آپوفیس» صورتِ یونانیِ این نام است. در کتیبه‌ها گاهی روی تصویرِ مار چاقو می‌کشیدند تا از نظر جادویی خنثی شود.',
     kind: 'creature',
     emblem: 'serpent-peak',
+    image: {
+      url: './images/apophis.webp',
+      caption: 'نگاره‌ی آپوفیس (آپِپ)، مار کیهانی تاریکی و آشوب در اساطیر مصر باستان',
+      credit: 'Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Apep_%28Deity%29.svg',
+    },
     traditions: ['egypt'],
     era: 'پادشاهی میانه تا دوره‌ی بطلمیوسی',
     summary:
@@ -630,6 +636,12 @@ export const EGYPT_PANTHEON_PACK: AtlasEntity[] = [
       'در مصری باستان Nwt (نوت = آسمانِ شبانه) و Gbb (گِب = زمینِ پهن‌شده)؛ جالب اینکه برعکسِ بسیاری از اساطیر جهان (مثل گایا و اورانوس در یونان)، در مصر آسمان «زن» است و زمین «مرد»!',
     kind: 'cosmology',
     emblem: 'cosmic-wheel',
+    image: {
+      url: './images/nut-geb.webp',
+      caption: 'نگاره‌ی نوت، ایزدبانوی ستاره‌پوش آسمان در کیهان‌شناسی مصر باستان',
+      credit: 'Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Nut.svg',
+    },
     traditions: ['egypt'],
     era: 'پادشاهی کهن تا دوره‌ی روم',
     summary:

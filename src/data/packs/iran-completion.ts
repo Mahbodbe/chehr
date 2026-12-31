@@ -497,6 +497,12 @@ export const IRAN_COMPLETION_PACK: AtlasEntity[] = [
       'در پهلوی Dumbāwand (احتمالاً از ریشه‌ی «دُمبا / دودآلود / بخاردار» به دلیل فوران‌های گوگردی آتشفشانِ نیمه‌خاموش آن).',
     kind: 'cosmology',
     emblem: 'serpent-peak',
+    image: {
+      url: './images/mount-damavand.webp',
+      caption: 'نمای جبهه‌ی جنوبی قله‌ی دماوند در البرز مرکزی؛ بندگاه اژی‌دهاک در اسطوره‌های ایرانی و شاهنامه',
+      credit: 'Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:981012-Damavand-South-IMG_9861-2.jpg',
+    },
     traditions: ['iran-ancient', 'shahnameh'],
     era: 'بندهش تا شاهنامه و ادب معاصر',
     summary:

@@ -117,6 +117,12 @@ export const EGYPT_PHASE2_PACK: AtlasEntity[] = [
       'در مصری باستان Nbt-ḥwt (نِبِت-حوت) به معنای «بانوی عمارت / بانوی نیایشگاه» است.',
     kind: 'deity',
     emblem: 'water-lotus',
+    image: {
+      url: './images/nephthys.webp',
+      caption: 'نگاره‌ی نفتیس (نِبِت-حوت)، بانوی شفق و نگهبان تابوت‌ها در اساطیر مصر باستان',
+      credit: 'Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Nepthys.svg',
+    },
     traditions: ['egypt'],
     era: 'پادشاهی کهن تا دوره‌ی روم',
     summary:

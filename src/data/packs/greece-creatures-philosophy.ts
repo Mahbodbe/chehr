@@ -80,6 +80,12 @@ export const GREECE_CREATURES_PHILOSOPHY_PACK: AtlasEntity[] = [
       'برخی زبان‌شناسان آن را هم‌ریشه‌ی «شَربَره» (Śarbara / خال‌دار — سگ یَمَه در وداها) و سگ‌های چهارچشمِ پل چینود در اوستا می‌دانند!',
     kind: 'creature',
     emblem: 'polarity-mask',
+    image: {
+      url: './images/cerberus.webp',
+      caption: 'هراکلس در حال آوردن سربروس نزد ائوریستئوس؛ هیدریای باستانی کاِرِتان در موزه‌ی لوور پاریس',
+      credit: 'Musée du Louvre (E701) — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Herakles_Kerberos_Eurystheus_Louvre_E701.jpg',
+    },
     traditions: ['greece-rome', 'iran-ancient', 'vedic-india'],
     era: 'هزیود و هومر تا دانته',
     summary:

@@ -62,6 +62,9 @@ const MythMapView = lazy(() =>
 const CalendarView = lazy(() =>
   import('./components/CalendarView').then((m) => ({ default: m.CalendarView }))
 );
+const GlobalSearchModal = lazy(() =>
+  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
+);
 
 const VIEW_TABS: {
   id: ViewMode;
@@ -147,6 +150,8 @@ export function App() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showAboutChehr, setShowAboutChehr] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const { bookmarks, toggleBookmark } = useBookmarks(VALID_ENTITY_IDS);
   const [activeEntityId, setActiveEntityId] = useState<string | null>(initialHash.entityId ?? null);
@@ -181,6 +186,19 @@ export function App() {
       mq.removeEventListener('change', onMediaChange);
     };
   }, [mobileMenuOpen]);
+
+  // Global Ctrl+K / Cmd+K shortcut for quick search
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        setGlobalSearchOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
 
   // Reset pagination whenever filters change
   useEffect(() => {
@@ -449,6 +467,19 @@ export function App() {
           <div className="header-utility-actions">
             <button
               type="button"
+              className="btn global-search-trigger"
+              onClick={() => setGlobalSearchOpen(true)}
+              onMouseEnter={() => void import('./components/GlobalSearchModal')}
+              aria-label="جستجوی سراسری (Ctrl+K)"
+              title="جستجوی سراسری در جُستارها، داستان‌ها و راهنماها (Ctrl+K)"
+            >
+              <Search size={16} />
+              <span className="global-search-trigger-text">جستجو…</span>
+              <kbd className="global-search-kbd" dir="ltr">Ctrl K</kbd>
+            </button>
+
+            <button
+              type="button"
               className="btn btn-icon"
               onClick={handleRandomExplore}
               title="کاوش تصادفی"
@@ -496,6 +527,25 @@ export function App() {
           </nav>
         </div>
       </header>
+
+      {globalSearchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchModal
+            entities={ATLAS_ENTITIES}
+            onClose={() => setGlobalSearchOpen(false)}
+            onSelectEntity={(id) => setActiveEntityId(id)}
+            onSelectStory={(storyId) => {
+              setActiveStoryId(storyId);
+              switchView('stories');
+            }}
+            onSelectGuide={(guideId) => {
+              setActiveGuideId(guideId);
+              setGuidesSubTab('guides');
+              switchView('guides');
+            }}
+          />
+        </Suspense>
+      )}
 
       {mobileMenuOpen && (
         <div
@@ -964,6 +1014,7 @@ export function App() {
               allEntities={ATLAS_ENTITIES}
               onSelectEntity={(id) => setActiveEntityId(id)}
               initialSubTab={guidesSubTab}
+              initialGuideId={activeGuideId}
               onSubTabChange={(tab) => setGuidesSubTab(tab)}
             />
           ) : viewMode === 'compare' ? (

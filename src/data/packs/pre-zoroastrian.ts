@@ -10,6 +10,12 @@ export const PRE_ZOROASTRIAN_PACK: AtlasEntity[] = [
       'ایلامیان سرزمین خود را «هَلتَمتی» (Haltamti / Hatamti) می‌نامیدند. سومریان و اکدیان آن را Elam / Elamtu (سرزمین بلند و کوهستانی) خواندند؛ اما املای «عیلام» با حرف عین، از طریق عبریِ تورات (עֵילָם) و متون عربی وارد فارسی شد.',
     kind: 'cosmology',
     emblem: 'serpent-peak',
+    image: {
+      url: './images/haltamti-elam.webp',
+      caption: 'نقشه‌ی قلمرو تاریخی تمدن ایلام باستان (هَلتَمتی) در خوزستان، فارس و کرانه‌ی خلیج فارس در کنار میان‌رودان',
+      credit: 'Wikimedia Commons (Elam Map)',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Elam_Map-en.svg',
+    },
     traditions: ['elam', 'iran-ancient'],
     era: 'تمدن ایلام باستان (حدود ۲۷۰۰ تا ۵۳۹ پیش از میلاد)',
     summary:
@@ -575,6 +581,12 @@ export const PRE_ZOROASTRIAN_PACK: AtlasEntity[] = [
       'Dur-Untaš به معنای «دژِ اونتاش» (چغازنبیل در شوش، ۱۲۵۰ پ.م.) و «کورانگون» نقش‌برجسته‌ی صخره‌ای ایلامی در ممسنی فارس (حدود ۱۷۰۰ پ.م.).',
     kind: 'cosmology',
     emblem: 'water-lotus',
+    image: {
+      url: './images/chogha-zanbil-kurangun.webp',
+      caption: 'زیگوراتِ آجریِ چغازنبیل (دور-اونتاش) در خوزستان؛ نیایشگاه بزرگ ایلام میانه و نخستین اثر ثبت‌جهانی ایران در یونسکو',
+      credit: 'زیگورات چغازنبیل، خوزستان — Wikimedia Commons',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D8%B2%DB%8C%DA%AF%D9%88%D8%B1%D8%A7%D8%AA_%DA%86%D8%BA%D8%A7_%D8%B2%D9%86%D8%A8%DB%8C%D9%84.jpg',
+    },
     traditions: ['elam'],
     era: '۱۷۰۰ تا ۱۲۵۰ پیش از میلاد (ایلام قدیم و میانه)',
     summary:
